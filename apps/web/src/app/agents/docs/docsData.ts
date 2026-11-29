@@ -631,7 +631,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_stats",
-    purpose: "Returns aggregate account-owned job, application, escalation and outreach statistics.",
+    purpose: "Returns aggregate account-owned job, application (including employer replies, active interviews and items waiting on you) and outreach statistics.",
     calls: "GET /stats",
   },
   {

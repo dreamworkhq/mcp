@@ -25,9 +25,19 @@ export const statsApplicationsSchema = responseComponent(
   z.object({
     total: z.int(),
     applied: z.int(),
-    conversing: z.int(),
-    interview: z.int(),
-    escalated: z.int(),
+    conversing: z
+      .int()
+      .describe(
+        "Submitted applications that received an employer reply (reply_received).",
+      ),
+    interview: z
+      .int()
+      .describe("Applications with an active (non-cancelled) interview record."),
+    escalated: z
+      .int()
+      .describe(
+        "Applications waiting on the user (waiting_for_user_input or failed needing user action).",
+      ),
     failed: z.int(),
     avgFitScore: z
       .union([z.number(), z.string()])
@@ -38,7 +48,7 @@ export const statsApplicationsSchema = responseComponent(
     successRate: z
       .int()
       .describe(
-        "Percentage of jobs whose application reached applied/conversing/interview.",
+        "Submitted applications (applied + reply_received) divided by total jobs as a rounded percentage, capped at 100.",
       ),
   }),
   {

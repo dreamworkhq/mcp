@@ -1254,7 +1254,7 @@ export function createMcpServer(
   registerDreamworkTool("get_stats", {
     title: "Get pipeline stats",
     description:
-      "Returns aggregate account-owned job, application, escalation and outreach statistics.",
+      "Returns aggregate account-owned job, application (including employer replies, active interviews and items waiting on you) and outreach statistics. The escalations block stays in the response at zero for compatibility.",
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: z.object({}),
     outputSchema: statsResponseSchema,
