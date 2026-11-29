@@ -1287,7 +1287,7 @@
     {
       "name": "get_pipeline",
       "title": "Read the pipeline",
-      "description": "Returns saved and applied roles as board cards with column, match percent, salary, application id and last-updated time. total and counts cover all matching records; complete identifies whether cards are truncated by limit. limit defaults to 50 cards and accepts up to 100; there is no next page, so when complete is false narrow the read with status. Column values describe board state and do not establish employer receipt or response.",
+      "description": "Returns saved and applied roles as board cards with column, submissionStatus (send state such as not_started, queued, applying, applied, failed, canceled), match percent, salary, application id and last-updated time. total and counts cover all matching records in the loaded board window (up to 500 cards); complete identifies whether cards are truncated by limit or the 500-card window. limit defaults to 50 cards and accepts up to 100; there is no next page, so when complete is false narrow the read with status. Column values describe board state and do not establish employer receipt or response.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -41,6 +41,13 @@ const pipelineCard = z.object({
    * with get_application_questions.
    */
   awaitingYourAnswers: z.boolean(),
+  /**
+   * Application send state: `not_started` when saved without an apply request,
+   * `queued` or `applying` while still sending, `waiting_for_user_input` when
+   * held for answers, `applied`/`reply_received` once sent, `failed`, or
+   * `canceled`. Optional for older API compatibility.
+   */
+  submissionStatus: z.string().nullable().optional(),
 });
 
 const PIPELINE_LIMIT_DEFAULT = 50;
@@ -53,7 +60,7 @@ export const pipelineActions = [
     risk: "read",
     title: "Read the pipeline",
     description:
-      "Read every role the person has saved, applied to, or heard back about, as board cards with their column, match percent, pay, the application id when one exists, and when each was last updated. Use it for \"what have I applied to\", \"what is still sending\", and to find the application id another action needs. Report `total` as the number and list `cards`, which `complete` says may be only the first `limit`; `counts` covers every column whatever the filter. The column is display state — `get_application_status` is the only action that checks whether an employer received, read or replied to anything.",
+      "Read every role the person has saved, applied to, or heard back about, as board cards with their column, `submissionStatus` (whether an apply is `not_started`, `queued`/`applying`, `waiting_for_user_input`, `applied`, `failed`, or `canceled`), match percent, pay, the application id when one exists, and when each was last updated. Use it for \"what have I applied to\", \"what is still sending\", and to find the application id another action needs. Report `total` as the number and list `cards`, which `complete` says may be only the first `limit` (or capped at the 500-card board window); `counts` covers every column in the loaded window whatever the filter. The column is display state — `get_application_status` is the only action that checks whether an employer received, read or replied to anything.",
     input: z.object({
       status: pipelineStatusSchema.optional(),
       limit: z
@@ -90,7 +97,7 @@ export const pipelineActions = [
     mcp: {
       expose: true,
       description:
-        `Returns saved and applied roles as board cards with column, match percent, salary, application id and last-updated time. total and counts cover all matching records; complete identifies whether cards are truncated by limit. limit defaults to ${PIPELINE_LIMIT_DEFAULT} cards and accepts up to ${PIPELINE_LIMIT_MAX}; there is no next page, so when complete is false narrow the read with status. Column values describe board state and do not establish employer receipt or response.`,
+        `Returns saved and applied roles as board cards with column, submissionStatus (send state such as not_started, queued, applying, applied, failed, canceled), match percent, salary, application id and last-updated time. total and counts cover all matching records in the loaded board window (up to 500 cards); complete identifies whether cards are truncated by limit or the 500-card window. limit defaults to ${PIPELINE_LIMIT_DEFAULT} cards and accepts up to ${PIPELINE_LIMIT_MAX}; there is no next page, so when complete is false narrow the read with status. Column values describe board state and do not establish employer receipt or response.`,
       readOnlyHint: true,
       openWorldHint: false,
     },
