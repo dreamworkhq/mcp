@@ -320,15 +320,22 @@ export const statusActions = [
     risk: "read",
     title: "Read what the plan still allows",
     description:
-      "Read what the person's plan still allows today: packs and applications used against their limits, the tier those limits come from, and when each resets. Read it before promising work that costs an allowance, and to explain a refusal precisely instead of guessing at a paywall. Do NOT use it to offer an upgrade unprompted.",
+      "Read what the person's plan still allows: application packs used today against their daily limit (resets at `resetsAt`), and applications used against the plan's enforced application allowance (`applicationsLimit`, over `applicationsPeriod`: monthly shared across one-tap Apply and Autopilot on paid plans, lifetime credits on Free, or `none` when unmetered or unavailable; resets at `applicationsResetsAt` when monthly). Read it before promising work that costs an allowance, and to explain a refusal precisely instead of guessing at a paywall. Do NOT use it to offer an upgrade unprompted.",
     input: z.object({}),
     output: z.object({
       tier: z.enum(["free", "pro", "dreamer"]),
       packsUsedToday: z.int(),
       packsLimit: z.int().nullable(),
+      /** Applications used in the active `applicationsPeriod` window (kept under this key for client compatibility). */
       applicationsUsedToday: z.int(),
+      /** Enforced application limit for `applicationsPeriod`, or null when unmetered. */
       applicationsLimit: z.int().nullable(),
+      /** When the daily pack allowance resets, or null when packs are unlimited. */
       resetsAt: z.string().nullable(),
+      /** Window that `applicationsUsedToday` and `applicationsLimit` measure. */
+      applicationsPeriod: z.enum(["month", "lifetime", "none"]).optional(),
+      /** When a monthly application allowance resets; null for lifetime credits, unlimited, or unavailable allowances. */
+      applicationsResetsAt: z.string().nullable().optional(),
     }),
     authorization: { mode: "none" },
     invalidates: [],
@@ -336,7 +343,7 @@ export const statusActions = [
     mcp: {
       expose: true,
       description:
-        "Returns packs and applications used today, the account's limit for each and the next reset time. A null limit represents an unlimited allowance.",
+        "Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt). A null limit represents an unlimited allowance.",
       readOnlyHint: true,
       openWorldHint: false,
     },

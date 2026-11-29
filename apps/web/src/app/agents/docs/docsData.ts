@@ -661,7 +661,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_usage",
-    purpose: "Returns packs and applications used today, the account's limit for each and the next reset time.",
+    purpose: "Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt).",
     calls: "POST /assistant/actions/get_usage",
   },
   {
