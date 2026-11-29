@@ -25,7 +25,7 @@ importers:
         version: link:../../packages/assistant-contracts
       '@types/node':
         specifier: ^25.6.0
-        version: 25.9.10
+        version: 25.9.12
       esbuild:
         specifier: 0.28.1
         version: 0.28.1
@@ -222,8 +222,8 @@ packages:
       '@cfworker/json-schema':
         optional: true
 
-  '@types/node@25.9.10':
-    resolution: {integrity: sha512-vNjzbf3gOlO91fEfXCex403DoqITNlhqGr3ALh0JaC+wAWYeDiR21m2e5k+JSl8pboDuQCWQ/9dQduKqLxU3dw==}
+  '@types/node@25.9.12':
+    resolution: {integrity: sha512-49uWGmIcvfuuEnFIm83Pn7MGcDvdY8UQ3v3DF4O0ouWbElWTaT/HudacSntQwFrnLAgiMoKtXEVV5dFC+DZ2cQ==}
 
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
@@ -708,7 +708,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@types/node@25.9.10':
+  '@types/node@25.9.12':
     dependencies:
       undici-types: 7.24.6
 
