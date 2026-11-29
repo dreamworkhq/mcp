@@ -99,7 +99,7 @@ export const autopilotActions = [
       scoreFloor: z.int().nullable(),
       /** Roles in the person's pool at or above that floor right now. */
       eligibleCount: z.int().nullable(),
-      /** Submissions Autopilot started that have not settled. */
+      /** Submissions Autopilot is actively working on (queued/evaluating/applying; excludes applications parked waiting for user answers). */
       inFlightCount: z.int().nullable(),
       /** When the next batch goes out, or the monthly reset when spent.
        *  Null unless `state` is `on`: nothing runs while it is off. */
