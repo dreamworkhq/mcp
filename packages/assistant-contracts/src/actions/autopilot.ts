@@ -5,7 +5,7 @@ import { receiptSchema } from "../receipt.js";
 
 /**
  * `on` is sending. `off` is not sending, however it got there, with the
- * person's settings kept: the two positions of the switch on the Applications
+ * person's settings kept: the two positions of the switch on the Dashboard
  * page. `unavailable` is the plan or the rollout refusing Autopilot, which the
  * switch cannot change.
  */
@@ -30,7 +30,7 @@ export const autopilotActions = [
         .nullable(),
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/dashboard", target: "autopilot.settings" },
+    anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -63,7 +63,7 @@ export const autopilotActions = [
       ),
     output: receiptSchema,
     authorization: { mode: "command", requires: ["explicit_verb"] },
-    anchor: { route: "/dashboard", target: "autopilot.settings" },
+    anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: ["autopilot"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -81,7 +81,7 @@ export const autopilotActions = [
     risk: "read",
     title: "Read Autopilot status",
     description:
-      "Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Applications page), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. `dailyLimit` is today's allowance and `usualDailyLimit` is the plan's usual daily limit. On the first day Autopilot sends in a monthly window, today's allowance is a larger first-day allowance; after that day the usual daily limit applies. When the two differ, say that today is the first-day allowance and name the usual limit for the days that follow. That first day is the first day it sends in the window, not the first day of the calendar month. `unavailable` means the plan does not allow it and `unavailableReason` answers \"why isn't it working\". Read it before saying anything about what Autopilot has done and before turning it on or off. There is no last-run timestamp — narrate cadence from `nextRunAt`, which is null unless the state is `on`. Which roles it applied to is `get_pipeline`.",
+      "Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Dashboard), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. `dailyLimit` is today's allowance and `usualDailyLimit` is the plan's usual daily limit. On the first day Autopilot sends in a monthly window, today's allowance is a larger first-day allowance; after that day the usual daily limit applies. When the two differ, say that today is the first-day allowance and name the usual limit for the days that follow. That first day is the first day it sends in the window, not the first day of the calendar month. `unavailable` means the plan does not allow it and `unavailableReason` answers \"why isn't it working\". Read it before saying anything about what Autopilot has done and before turning it on or off. There is no last-run timestamp — narrate cadence from `nextRunAt`, which is null unless the state is `on`. Which roles it applied to is `get_pipeline`.",
     input: z.object({}),
     output: z.object({
       state: autopilotStateSchema,
@@ -107,7 +107,7 @@ export const autopilotActions = [
       unavailableReason: z.string().nullable(),
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/dashboard", target: "autopilot.switch" },
+    anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -133,7 +133,7 @@ export const autopilotActions = [
     }),
     output: receiptSchema,
     authorization: { mode: "command", requires: ["explicit_verb"] },
-    anchor: { route: "/dashboard", target: "autopilot.switch" },
+    anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: ["autopilot"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {

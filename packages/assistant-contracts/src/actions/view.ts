@@ -181,7 +181,7 @@ export const viewActions = [
       params: openParamsSchema
         .optional()
         .describe(
-          "`job` and `pack` take `listingId`. `profile` takes `section` — `about` (About you), `preferences` (Job preferences), `resume` (Resume), `vault` (Work vault), `ai` (AI writing), `communications` (Notifications, the email settings), `agent` (MCP), `billing` (Subscription), `help` (Help & Feedback) — and, on `about` only, `field`, which opens one row in its editor: `fullName`, `phone`, `currentCompany`, `address`, `linkedin`, `github`, `portfolio`, `website`, `twitter`. The visible label works as a section too (\"notifications\" opens `communications`); a section that is neither is refused, not landed on About. Email is not editable there. `resume_rewriter` takes `start: \"1\"`, which begins a rewrite as the page opens; send it when they asked for the rewrite itself, and leave it out when they only want to look at one already there.",
+          "`job` and `pack` take `listingId`. `applications` takes `settings: \"open\"`, which opens Application settings on the Dashboard: how the Apply button behaves, which resume is sent, and Autopilot's switch and settings. `profile` takes `section` — `about` (About you), `preferences` (Job preferences), `resume` (Resume), `vault` (Work vault), `ai` (AI writing, the voice their documents are written in), `communications` (Notifications, the email settings), `agent` (AI agents: API keys and connecting their own AI agent or MCP client; never `ai`), `billing` (Subscription), `help` (Help & Feedback) — and, on `about` only, `field`, which opens one row in its editor: `fullName`, `phone`, `currentCompany`, `address`, `linkedin`, `github`, `portfolio`, `website`, `twitter`. The visible label works as a section too (\"notifications\" opens `communications`); a section that is neither is refused, not landed on About. Email is not editable there. `resume_rewriter` takes `start: \"1\"`, which begins a rewrite as the page opens; send it when they asked for the rewrite itself, and leave it out when they only want to look at one already there.",
         ),
     }),
     output: z.object({ route: z.string() }),
@@ -233,7 +233,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Open an application on the board",
     description:
-      "Open one row of the Applications board — its review station if nothing has been sent yet, its record if something has — and select `doc` inside it. Use it for \"open the Anthropic one\", \"show me the description for that role\", \"let me see the resume you wrote\". `description` is the employer's posting, which on a sent row sits behind a disclosure this opens for them. `get_job` is how you read a posting yourself, without moving their page.",
+      "Open one row of the Dashboard — its review station if nothing has been sent yet, its record if something has — and select `doc` inside it. Use it for \"open the Anthropic one\", \"show me the description for that role\", \"let me see the resume you wrote\". `description` is the employer's posting, which on a sent row sits behind a disclosure this opens for them. `get_job` is how you read a posting yourself, without moving their page.",
     input: z.object({
       matchId: z
         .string()
@@ -310,7 +310,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Close the open application",
     description:
-      "Close whichever row of the Applications board is open and put the person back on the list. Use it for \"close this\", \"back to the list\". Nothing is archived, withdrawn, or sent by closing a station, and unsaved text in it keeps the row open instead. There is no argument: the board has one open row, and `open_application` is how a different one gets opened.",
+      "Close whichever row of the Dashboard is open and put the person back on the list. Use it for \"close this\", \"back to the list\". Nothing is archived, withdrawn, or sent by closing a station, and unsaved text in it keeps the row open instead. There is no argument: the board has one open row, and `open_application` is how a different one gets opened.",
     input: z.object({}),
     output: z.object({ closed: z.boolean() }),
     authorization: { mode: "none" },
@@ -326,7 +326,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Reveal a group of the board",
     description:
-      "Scroll one group of the Applications board into view, and with `expand: true` open what it has folded away — Applied's \"Show N more\", the ones that did not go through, the closed roles, Autopilot's recommendations. Use it for \"show me what I applied to\", \"open up the failed ones\", \"show me the rest\". The situation says how many each group holds and hides, so check there before calling one empty. `get_pipeline` is what ANSWERS a question about the rows.",
+      "Scroll one group of the Dashboard into view, and with `expand: true` open what it has folded away — the sent applications' \"Show N more\", the ones that did not go through (their own group, folded inside Archived), the closed roles, Autopilot's recommendations. The page shows one heading, Live applications, over `up_next` (not sent yet) and then `applied` (sent). Use it for \"show me what I applied to\", \"open up the failed ones\", \"show me the rest\". The situation says how many each group holds and hides, so check there before calling one empty. `get_pipeline` is what ANSWERS a question about the rows.",
     input: z.object({
       section: z
         .enum(["up_next", "applied", "unsent", "closed", "autopilot"])
@@ -377,7 +377,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Scroll to something",
     description:
-      "Bring an anchor into view without marking it. Use it when what you are discussing is on the page but below the fold; the situation says which rows are off screen. On the Applications board, `open_application` and `reveal_section` scroll themselves, so reach for this only when what you want in view is neither a row nor a group — and not at all when you mean `highlight`, which scrolls too.",
+      "Bring an anchor into view without marking it. Use it when what you are discussing is on the page but below the fold; the situation says which rows are off screen. On the Dashboard, `open_application` and `reveal_section` scroll themselves, so reach for this only when what you want in view is neither a row nor a group — and not at all when you mean `highlight`, which scrolls too.",
     input: z.object({
       target: z.string(),
     }),
@@ -394,7 +394,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Open a document",
     description:
-      "Open one of an application's materials in the review station so the person can read it. This is the pack page's action and it takes an `applicationId`, which exists only once a real application does. Opening a document is what makes its revision reviewed, the precondition `apply` checks, so open the materials before proposing to send them. On the Applications board prefer `open_application`: it takes a `matchId`, which every row has, and can select the employer's description as well.",
+      "Open one of an application's materials in the review station so the person can read it. This is the pack page's action and it takes an `applicationId`, which exists only once a real application does. Opening a document is what makes its revision reviewed, the precondition `apply` checks, so open the materials before proposing to send them. On the Dashboard prefer `open_application`: it takes a `matchId`, which every row has, and can select the employer's description as well.",
     input: z.object({
       applicationId: z.string(),
       asset: z.enum(["resume", "cover_letter", "answers"]),

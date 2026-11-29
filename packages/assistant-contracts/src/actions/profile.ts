@@ -671,7 +671,7 @@ export const profileActions = [
       hypotheses: z.array(hypothesisSchema),
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/profile", target: "profile.about" },
+    anchor: { route: "/profile", target: "profile.ai" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -699,7 +699,7 @@ export const profileActions = [
     }),
     output: receiptSchema,
     authorization: { mode: "receipt" },
-    anchor: { route: "/profile", target: "profile.about" },
+    anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -724,7 +724,7 @@ export const profileActions = [
     }),
     output: receiptSchema,
     authorization: { mode: "receipt" },
-    anchor: { route: "/profile", target: "profile.about" },
+    anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -749,7 +749,7 @@ export const profileActions = [
     }),
     output: receiptSchema,
     authorization: { mode: "receipt" },
-    anchor: { route: "/profile", target: "profile.about" },
+    anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -781,7 +781,7 @@ export const profileActions = [
       mimeType: z.string().nullable(),
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/profile", target: "profile.about" },
+    anchor: { route: "/profile", target: "profile.resume" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -836,7 +836,7 @@ export const profileActions = [
         ),
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/profile", target: "profile.about" },
+    anchor: { route: "/profile", target: "profile.resume" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -905,7 +905,7 @@ export const profileActions = [
       jobAlertEligibility: jobAlertEligibilitySchema,
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/profile", target: "profile.preferences" },
+    anchor: { route: "/profile", target: "profile.communications" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
@@ -935,7 +935,7 @@ export const profileActions = [
     }),
     output: receiptSchema,
     authorization: { mode: "receipt", undoWindowMs: 8_000 },
-    anchor: { route: "/profile", target: "profile.preferences" },
+    anchor: { route: "/profile", target: "profile.communications" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {
