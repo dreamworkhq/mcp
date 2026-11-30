@@ -84,6 +84,10 @@ export const meUserSchema = responseComponent(
         "Deprecated: always true. Web bundles built before the Applications queue reached every account read it to choose the queue over the old board.",
       ),
     resumeDocumentEditorEnabled: z.boolean().optional(),
+    resumeEditorEnabled: z
+      .boolean()
+      .optional()
+      .describe("This account may use the resume editor at /resume-editor (RESUME_IMPROVER_ROLLOUT)."),
     friendInvitesEnabled: z
       .boolean()
       .describe(
