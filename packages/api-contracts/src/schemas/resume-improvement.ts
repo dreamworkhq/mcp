@@ -192,13 +192,20 @@ export const resumeImprovementApplyRequestSchema = requestComponent(
   z
     .object({
       ...reviewChoices,
+      resaveOver: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional()
+        .describe(
+          "The `resumeContentHash` of the saved resume the caller is showing. When sent, the improvement that is already the resume in use is saved again over it, with these choices in place of the saved ones.",
+        ),
       expectedProfileIdentityVersion: z.number().int().positive(),
     })
     .strict(),
   {
     id: "ResumeImprovementApplyRequest",
     description:
-      "Save an improvement as the default resume, keeping the person's wording on the rejected lines.",
+      "Save an improvement as the default resume, keeping the person's wording on the rejected lines. With `resaveOver`, save the improvement already in use again with different choices.",
   },
 );
 

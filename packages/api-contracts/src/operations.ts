@@ -2148,7 +2148,7 @@ export const operations: readonly OperationDescriptor[] = [
     fastifyPath: "/profile/resume/improvement/:id/apply",
     summary: "Save an improvement as the default resume",
     description:
-      "Replace the default resume with the improved text, keeping the person's own wording on every rejected line, and re-render its PDF. The resume it replaces is kept so the change can be undone.",
+      "Replace the default resume with the improved text, keeping the person's own wording on every rejected line, and re-render its PDF. The resume it replaces is kept so the change can be undone. With `resaveOver`, the improvement that is already the resume in use is saved again with the choices sent, and undo still returns the resume the person had before the first save.",
     tags: ["profile"],
     auth: "user-session",
     contractMaturity: "handler-verified",
@@ -2186,7 +2186,8 @@ export const operations: readonly OperationDescriptor[] = [
         schema: resumeImprovementRefusalSchema,
       },
       "409": {
-        description: "The resume is no longer the one this improvement was made from, or the profile identity changed.",
+        description:
+          "The resume is no longer the one this improvement was made from, on a save with `resaveOver` the resume in use is not the one named, or the profile identity changed.",
         schema: resumeImprovementRefusalSchema,
       },
     },
