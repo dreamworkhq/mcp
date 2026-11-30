@@ -206,8 +206,11 @@ export const statusActions = [
           needsReply: z.boolean(),
           /** Employer mail the person has not opened. */
           unread: z.boolean(),
-          /** The thread was handed to a person. */
-          escalated: z.boolean(),
+          /**
+           * @deprecated Retired escalation flag kept for compatibility with
+           * published MCP clients; always false.
+           */
+          escalated: z.boolean().default(false),
           messageCount: z.int(),
           preview: z.string(),
         }),
