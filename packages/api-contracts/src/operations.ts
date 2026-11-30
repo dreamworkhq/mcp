@@ -1381,6 +1381,13 @@ export const operations: readonly OperationDescriptor[] = [
         schema: listListingsQuery.aiRole,
       },
       {
+        name: "aiKinds",
+        in: "query",
+        required: false,
+        description: "Restrict to exact AI classifier kinds (comma-separated).",
+        schema: listListingsQuery.aiKinds,
+      },
+      {
         name: "newOnly",
         in: "query",
         required: false,

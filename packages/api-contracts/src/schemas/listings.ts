@@ -419,6 +419,11 @@ export const listListingsQuery = {
       `Companies whose recorded funding stage is Pre-Seed, Seed, Series A, Series B, or Series C. A company with no recorded stage, a later stage, or an acquisition is excluded. ${truthy}`,
     ),
   aiRole: z.string().describe(`AI roles only. ${truthy}`),
+  aiKinds: z
+    .string()
+    .describe(
+      'Exact AI classifier kinds for machine consumers as a comma-separated list: "ai_first", "ai_explicit", or "ai_enabled".',
+    ),
   newOnly: z.string().describe(`7-day freshness window. ${truthy}`),
   postedWithin: z
     .int()
