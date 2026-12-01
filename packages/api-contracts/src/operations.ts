@@ -518,7 +518,7 @@ export const operations: readonly OperationDescriptor[] = [
     fastifyPath: "/billing/cancel-price-offer",
     summary: "Take the discount offered to a price cancel",
     description:
-      "The billing page offers a discount to a subscriber who answers \"Too expensive\" to the cancel question, or to one the win-back email reached after they scheduled a cancel. This puts that coupon on the caller's own subscription, read live from Stripe, and marks the account so the offer is made once. For the win-back the same Stripe update also removes the scheduled cancel. It charges nothing now and changes nothing else. Eligibility is what `GET /billing/subscription` reports as `cancelPriceOffer` with `arm: \"offer\"`. Off while `BILLING_CANCEL_PRICE_OFFER_PERCENT` is 0.",
+      "The billing page offers a discount to a subscriber who answers \"Too expensive\" to the cancel question, or to one the win-back email reached after they scheduled a cancel, or the first month for $12 to a trial set to end. This puts that coupon on the caller's own subscription, read live from Stripe, and marks the account so the offer is made once. For an emailed offer the same Stripe update also removes the scheduled cancel. It charges nothing now and changes nothing else. Eligibility is what `GET /billing/subscription` reports as `cancelPriceOffer` with `arm: \"offer\"`. Off while `BILLING_CANCEL_PRICE_OFFER_PERCENT` is 0 and `BILLING_TRIAL_FIRST_MONTH_OFFER_FROM` is unset.",
     tags: ["billing"],
     auth: "user-session",
     contractMaturity: "consumer-adopted",
@@ -549,7 +549,7 @@ export const operations: readonly OperationDescriptor[] = [
       },
       "409": {
         description:
-          "No Stripe subscription (`stripe_subscription_missing`), or this account is not offered the discount (`cancel_price_offer_unavailable`): already taken, already discounted, not monthly, already ending, or in the holdout.",
+          "No Stripe subscription (`stripe_subscription_missing`), or this account is not offered the discount (`cancel_price_offer_unavailable`): already taken, already discounted, not monthly, already ending, in the holdout, or now offered a different kind than the request's `kind`.",
         schema: errorResponseSchema,
       },
       "502": {
