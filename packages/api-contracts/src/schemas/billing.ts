@@ -247,6 +247,12 @@ export type BillingDreamerUpgradePreview = z.infer<typeof billingDreamerUpgradeP
 
 export const billingTrialStatusSchema = responseComponent(
   z.strictObject({
+    userId: z
+      .string()
+      .optional()
+      .describe(
+        "Authenticated user id (`users.id`) that owns this trial status, so clients never persist a cross-tab cookie-switched answer under another profile.",
+      ),
     trial: z
       .strictObject({
         startedAt: isoDateTime,
