@@ -853,12 +853,21 @@ export const profileActions = [
     risk: "read",
     title: "Read the resume rewrite",
     description:
-      "The rewrite Dreamwork holds for the person's main resume, as numbered lines: each line as they wrote it, what it is (`heading`, `entry` for an employer or school, `title`, `bullet`, `paragraph`), and `rewrite`, the new wording proposed for it or null when it was left alone. Read it before `reword_resume_line`, to turn \"the second bullet under Acme\" into a `line` number, and to answer what was changed and why a line was left alone. `status` is `none` when there is no rewrite for the resume as it stands (the rewriter page starts one: `open` with destination `resume_rewriter` and `start`), `proposed` while they are reviewing one that is not saved, and `saved` once it is their resume. It reads the rewrite as proposed; choices they have made on screen and not saved are not in it.",
+      "The rewrite of the person's main resume, as numbered lines: what each line is (`heading`, `entry` for an employer or school, `title`, `bullet`, `paragraph`); `text`, the wording their resume had when the rewrite was made; `rewrite`, the proposed rewording currently in use on this line (null when this line does not use a proposed rewording); `unusedRewrite`, a proposed rewording that this line does not use (turned down, edited over, or line taken out — null when in use, when none was proposed, or when the review could not be read from the browser); `proposedRewrite`, the wording proposed for a line when `status` is `proposed` and `currentFrom` is `proposal_base` (unknown whether it is in use on screen); and `current`, what the line reads as now, which is the field to quote when they ask what a line or their resume says. `status` is `none` when there is no rewrite for the resume as it stands (the rewriter page starts one: `open` with destination `resume_rewriter` and `start`), `proposed` while they are reviewing one and none of it is saved, and `saved` once it is their resume. `currentFrom` says what `current` describes: `screen` is the review open in their browser, with every choice they have made there (a rewording they turned down reads as `text`, a line they typed over or had reworded reads as that, a line they took out is null, and bullets their answers added are in `added`); `saved_resume` is the resume their profile holds after a saved rewrite (or `none`); `proposal_base` is the proposal's baseline line layout before rewordings when `status` is `proposed` and the open browser review could not be read (the improver may have adjusted header order relative to the original upload, none of the rewrite is saved yet, and `note` explains what could not be read). Read it again before quoting a line, because the page changes between turns. Read it before `reword_resume_line`, to turn \"the second bullet under Acme\" into a `line` number, and to answer what was changed and why a line was left alone.",
     input: z.object({}),
     output: z.object({
       status: z
         .enum(["none", "proposed", "saved"])
         .describe("`none` carries no lines."),
+      currentFrom: z
+        .enum(["screen", "saved_resume", "proposal_base"])
+        .describe("What each line's `current` describes."),
+      note: z
+        .string()
+        .nullable()
+        .describe(
+          "Caveat to relay when the open browser review could not be read (`proposal_base`), or when a stale tab disagrees with the server's active rewrite id, saved content hash, or saved/proposed/none status and needs a reload; null otherwise.",
+        ),
       lines: z.array(
         z.object({
           line: z.int().describe("The number `reword_resume_line` takes."),
@@ -867,13 +876,39 @@ export const profileActions = [
           rewrite: z
             .string()
             .nullable()
-            .describe("The proposed wording, or null when the line was left alone."),
+            .describe(
+              "The proposed rewording currently in use on this line, or null when this line does not use one.",
+            ),
+          unusedRewrite: z
+            .string()
+            .nullable()
+            .describe(
+              "A rewording proposed for this line that the line does not use (turned down, edited over, or taken out), or null otherwise.",
+            ),
+          proposedRewrite: z
+            .string()
+            .nullable()
+            .describe(
+              "When status is proposed and currentFrom is proposal_base, the proposed rewording for this line (not in the saved resume yet; whether it is in use on screen is unknown). Null otherwise.",
+            ),
           reason: z
             .string()
             .nullable()
             .describe("Why the line was reworded, when it was."),
+          current: z
+            .string()
+            .nullable()
+            .describe("What the line reads as now, or null when they took it out."),
         }),
       ),
+      added: z
+        .array(
+          z.object({
+            after: z.int().describe("The line this bullet follows."),
+            text: z.string(),
+          }),
+        )
+        .describe("Bullets their answers added. They have no line number."),
     }),
     authorization: { mode: "none" },
     anchor: { route: "/resume-editor", target: "resume.sheet" },

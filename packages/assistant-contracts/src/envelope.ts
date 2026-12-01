@@ -1,14 +1,31 @@
 import { z } from "zod";
 
 /**
+ * `RESUME_REVIEW_MAX_LINES`, `RESUME_REVIEW_MAX_ADDITIONS`, and
+ * `RESUME_ENVELOPE_LINE_MAX_CHARS` mirror the constants of the same names in
+ * `@jobless/shared` (this package stays zod-only, so the values are copied
+ * rather than imported). `RESUME_ENVELOPE_LINE_MAX_CHARS` is intentionally
+ * wider than Save's 600-char cap: a long imported line edited via Enter can
+ * exceed 600 chars on screen and must still travel in the envelope rather than
+ * dropping the whole review. The web sends a review that fits whole and leaves
+ * out one that does not (`buildEnvelope`), so a read never sees part of a
+ * review.
+ */
+const RESUME_REVIEW_MAX_LINES = 1000;
+const RESUME_REVIEW_MAX_ADDITIONS = 8;
+const RESUME_ENVELOPE_LINE_MAX_CHARS = 4000;
+
+/**
  * What the browser tells the assistant about where the user is standing.
  *
  * Built from application state only, sent on session start and on change,
  * debounced 500 ms and skipped when deep-equal with the last one. It never
  * carries resume text, listing text, or message bodies: page text is data and
  * reaches the brain only inside a tool result it asked for. `selection.text`
- * is the single exception, capped at 600 characters, because it is literally
- * what the user is pointing at when they say "fix this paragraph".
+ * is one exception, capped at 600 characters, because it is literally what the
+ * user is pointing at when they say "fix this paragraph". `resumeRewrite` is
+ * the other: the lines a person changed on the resume rewriter, which
+ * `get_resume_rewrite` hands the model as part of its result.
  *
  * Each utterance carries the `envelopeId` that was current when it was spoken
  * or typed, and actions resolve their targets against that snapshot, so a feed
@@ -308,6 +325,73 @@ export const contextEnvelopeSchema = z.object({
     .max(5),
   /** True while the user has unsaved text in a materials editor. */
   pendingUserEdits: z.boolean(),
+  /**
+   * The rewrite the resume rewriter has on screen, and what the person has
+   * decided about it there.
+   *
+   * A rewrite is reviewed in the browser: which rewordings are in use, lines
+   * typed over or reworded on request, bullets added, lines taken out. None of
+   * it is stored on the server until the person saves, so `get_resume_rewrite`,
+   * which reads the server, answered with wording they had turned down or
+   * replaced. `unsaved` is that review as the choices Save would send, and
+   * the read lays them over the rewrite the server holds under the same id. It
+   * is null when the rewrite on screen is already saved: there is no review
+   * left then, an edit on the page saves at once, and the server holds the
+   * same choices.
+   *
+   * `edits` and `additions` are resume text, which the rule at the top of this
+   * file keeps out of the envelope. The situation block says whether the
+   * rewrite is saved and prints none of these strings; they reach the model
+   * inside the result of `get_resume_rewrite`, a read it asked for.
+   *
+   * Optional because only the rewriter publishes it. An envelope without it
+   * says nothing about the screen, and the read answers from the server alone.
+   */
+  resumeRewrite: z
+    .object({
+      improvementId: z.uuid(),
+      /**
+       * SHA-256 content hash of the saved resume on screen when `unsaved` is
+       * null. Lets `get_resume_rewrite` spot a stale saved tab after an inline
+       * `resaveOver` edit in another tab. Optional for deploy skew with older
+       * web bundles.
+       */
+      savedHash: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .nullable()
+        .optional(),
+      unsaved: z
+        .object({
+          rejectedLines: z.array(z.int().min(0)).max(RESUME_REVIEW_MAX_LINES),
+          edits: z
+            .array(
+              z
+                .object({
+                  line: z.int().min(0),
+                  text: z.string().max(RESUME_ENVELOPE_LINE_MAX_CHARS),
+                })
+                .strict(),
+            )
+            .max(RESUME_REVIEW_MAX_LINES),
+          additions: z
+            .array(
+              z
+                .object({
+                  after: z.int().min(0),
+                  text: z.string().max(RESUME_ENVELOPE_LINE_MAX_CHARS),
+                })
+                .strict(),
+            )
+            .max(RESUME_REVIEW_MAX_ADDITIONS),
+          removedLines: z.array(z.int().min(0)).max(RESUME_REVIEW_MAX_LINES),
+        })
+        .strict()
+        .nullable(),
+    })
+    .strict()
+    .nullable()
+    .optional(),
   filters: z.object({
     chips: z.array(z.string()),
     sort: z.string().nullable(),
