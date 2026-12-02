@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineAction } from "../action.js";
 import { ASSISTANT_EVENTS } from "../events.js";
-import { receiptSchema } from "../receipt.js";
+import { assistantSourceSchema, receiptSchema } from "../receipt.js";
 
 /**
  * How far the read could see. `GET /applications/:id/timeline` answers this as
@@ -413,7 +413,7 @@ export const statusActions = [
           actionId: z.string(),
           status: z.string(),
           summary: z.string().nullable(),
-          source: z.enum(["site", "mcp"]),
+          source: assistantSourceSchema,
           createdAt: z.string(),
         }),
       ),

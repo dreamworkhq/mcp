@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { handoffSchema } from "./handoff.js";
 
+/** Every surface that may run an assistant action and record a ledger row. */
+export const ASSISTANT_SOURCES = ["site", "mcp", "sms"] as const;
+export const assistantSourceSchema = z.enum(ASSISTANT_SOURCES);
+export type AssistantSource = z.infer<typeof assistantSourceSchema>;
+
 /**
  * What the assistant did, in the user's terms. Every mutation writes one to
  * `assistant_tasks` before the turn reports it, so the dock, the ledger route,
@@ -51,7 +56,7 @@ export const receiptSchema = z.object({
    * draft kept them where they were.
    */
   handoff: handoffSchema.nullable().default(null),
-  source: z.enum(["site", "mcp"]),
+  source: assistantSourceSchema,
   createdAt: z.string(),
   /**
    * A signed-in web page the person can open to see what the action produced.
