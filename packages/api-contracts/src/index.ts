@@ -551,6 +551,7 @@ export type { AdminSupportReplyRequest } from "./schemas/admin-support.js";
 
 export { communicationPreferencesResponseSchema, communicationPreferencesUpdateRequestSchema, productActivityRequestSchema, type CommunicationPreferencesResponse, type CommunicationPreferencesUpdateRequest } from "./schemas/users.js";
 export { phoneOptInStartRequestSchema, phoneOptInVerifyRequestSchema, phoneOptInResponseSchema, type PhoneOptInStartRequest, type PhoneOptInVerifyRequest, type PhoneOptInResponse } from "./schemas/users.js";
+export { smsActivationCodeRequestSchema, smsActivationCodeResponseSchema, smsPreferencesUpdateRequestSchema, smsPreferencesResponseSchema, type SmsActivationCodeRequest, type SmsActivationCodeResponse, type SmsPreferencesUpdateRequest, type SmsPreferencesResponse } from "./schemas/users.js";
 export { applyPreferencesSchema, applyPreferencesUpdateRequestSchema, meFreeApplicationsSchema, type ApplyPreferences, type ApplyPreferencesUpdateRequest } from "./schemas/users.js";
 export type {
   FriendInvite,

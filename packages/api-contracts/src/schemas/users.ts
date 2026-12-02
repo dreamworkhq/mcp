@@ -353,6 +353,9 @@ export const communicationPreferencesResponseSchema = responseComponent(z.object
     e164: z.string(),
     verifiedAt: isoDateTime,
   }).nullable(),
+  smsPaused: z.boolean().describe("Whether proactive Dream texts are currently paused or snoozed without removing the bound contact."),
+  smsPausedUntil: isoDateTime.nullable().describe("ISO timestamp when an active snooze automatically expires, or null."),
+  smsCadence: z.enum(["normal", "daily_1", "high_only_90"]).describe("Proactive fresh-match text cadence preference."),
   smsEligible: z.boolean(),
   smsChannelEnabled: z.boolean().describe("Whether the text channel is open to this account for opt-in: the deployment's kill switch and its rollout cohort."),
 }), { id: "CommunicationPreferences", description: "Saved communication choices and effective job-alert delivery eligibility." });
@@ -396,5 +399,36 @@ export const phoneOptInResponseSchema = responseComponent(z.object({
 export type PhoneOptInStartRequest = z.infer<typeof phoneOptInStartRequestSchema>;
 export type PhoneOptInVerifyRequest = z.infer<typeof phoneOptInVerifyRequestSchema>;
 export type PhoneOptInResponse = z.infer<typeof phoneOptInResponseSchema>;
+
+export const smsActivationCodeRequestSchema = requestComponent(z.strictObject({
+  allowReplace: z.boolean().optional().describe("When true, mints a fresh activation code even if the account already has a bound contact so the user can bind a new phone or iMessage email."),
+}), { id: "SmsActivationCodeRequest", description: "Requests a single-use 8-character inbound activation code (24h TTL) for texting Dream." });
+
+export const smsActivationCodeResponseSchema = responseComponent(z.object({
+  status: z.enum(["created", "already_bound"]),
+  code: z.string().nullable().describe("Canonical 8-character activation code (e.g. DW7K4M9P), or null when already_bound."),
+  displayCode: z.string().nullable().describe("Formatted code for display and prefilled messages (e.g. DW-7K4M9P), or null when already_bound."),
+  expiresAt: isoDateTime.nullable(),
+  senderHandle: z.string().nullable().describe("Configured Loop sender handle/number to text."),
+  alreadyBound: z.boolean(),
+  boundContact: z.string().nullable(),
+}), { id: "SmsActivationCodeResponse", description: "Result of minting an inbound-first SMS/iMessage activation code." });
+
+export const smsPreferencesUpdateRequestSchema = requestComponent(z.strictObject({
+  paused: z.boolean().optional(),
+  pausedUntil: isoDateTime.nullable().optional(),
+  cadence: z.enum(["normal", "daily_1", "high_only_90"]).optional(),
+}).refine((value) => Object.keys(value).length > 0, "Specify paused, pausedUntil, or cadence"), { id: "SmsPreferencesUpdateRequest", description: "Non-destructive pause/snooze and cadence preferences for an already-bound SMS/iMessage handle." });
+
+export const smsPreferencesResponseSchema = responseComponent(z.object({
+  paused: z.boolean(),
+  pausedUntil: isoDateTime.nullable(),
+  cadence: z.enum(["normal", "daily_1", "high_only_90"]),
+}), { id: "SmsPreferencesResponse", description: "Current SMS/iMessage pause/snooze and cadence settings." });
+
+export type SmsActivationCodeRequest = z.infer<typeof smsActivationCodeRequestSchema>;
+export type SmsActivationCodeResponse = z.infer<typeof smsActivationCodeResponseSchema>;
+export type SmsPreferencesUpdateRequest = z.infer<typeof smsPreferencesUpdateRequestSchema>;
+export type SmsPreferencesResponse = z.infer<typeof smsPreferencesResponseSchema>;
 
 export const productActivityRequestSchema = requestComponent(z.strictObject({ event: z.enum(["visit", "interaction"]) }), { id: "ProductActivityRequest", description: "A foreground visit or deliberate product interaction; the server records its own timestamp." });
