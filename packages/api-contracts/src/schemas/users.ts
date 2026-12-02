@@ -336,7 +336,7 @@ export const communicationPreferencesResponseSchema = responseComponent(z.object
     verifiedAt: isoDateTime,
   }).nullable(),
   smsEligible: z.boolean(),
-  smsChannelEnabled: z.boolean().describe("Whether the text-notification channel is enabled for opt-in on this deployment."),
+  smsChannelEnabled: z.boolean().describe("Whether the text channel is open to this account for opt-in: the deployment's kill switch and its rollout cohort."),
 }), { id: "CommunicationPreferences", description: "Saved communication choices and effective job-alert delivery eligibility." });
 
 export const communicationPreferencesUpdateRequestSchema = requestComponent(z.strictObject({
