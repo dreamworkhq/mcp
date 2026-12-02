@@ -207,7 +207,6 @@ export const recommendedListingSchema = responseComponent(
     hasEquity: z.boolean().nullable(),
     hasBonus: z.boolean().nullable(),
     hasHealthcare: z.boolean().nullable(),
-    accessibilityScore: z.int().nullable(),
     isAiRole: z.boolean().nullable(),
     aiRoleKind: z.string().nullable(),
     aiRoleConfidence: z.number().nullable(),
