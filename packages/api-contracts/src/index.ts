@@ -572,3 +572,9 @@ export type {
   PublicFriendShortlist,
   PublicFriendShortlistResponse,
 } from "./friend-shortlist.js";
+export type {
+  PublicSmsLinkCard,
+  PublicSmsLinkCardResponse,
+  SmsLinkCardBrand,
+  SmsLinkCardKind,
+} from "./sms-link-card.js";

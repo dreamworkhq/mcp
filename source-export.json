@@ -1,6 +1,6 @@
 {
   "version": "1.12.0",
-  "sourceCommit": "26d9aa5b9943aa2006469bd0a492366e9c398d22",
+  "sourceCommit": "703f1581a6d19454d0915c429f27d574ad90eae5",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -88,6 +88,7 @@
     "packages/api-contracts/src/schemas/startup-research.ts",
     "packages/api-contracts/src/schemas/stats.ts",
     "packages/api-contracts/src/schemas/users.ts",
+    "packages/api-contracts/src/sms-link-card.ts",
     "packages/assistant-contracts/package.json",
     "packages/assistant-contracts/src/action.ts",
     "packages/assistant-contracts/src/actions/apply.ts",
