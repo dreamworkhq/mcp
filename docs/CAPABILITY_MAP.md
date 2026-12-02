@@ -47,7 +47,7 @@ check only keep the map honest about the actions that do exist.
 
 ## Over MCP
 
-54 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
+55 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
 
 | Capability | What it does | Reads or writes | Authorization |
 |------------|--------------|-----------------|---------------|
@@ -70,7 +70,7 @@ check only keep the map honest about the actions that do exist.
 | `get_autopilot_settings` | Read the saved minimum Matches score, whether Autopilot sends the default or tailored resume, and whether it skips roles whose posted pay tops out below the person's minimum salary (`requireSalaryMinimum`, with that minimum as `salaryMinimum`, null when none is saved). | Reads | The key alone |
 | `get_autopilot_status` | Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Dashboard), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. | Reads | The key alone |
 | `get_career_record` | Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed. | Reads | The key alone |
-| `get_communication_preferences` | Read which emails this person has asked for: job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, and whether every optional email is off. | Reads | The key alone |
+| `get_communication_preferences` | Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). | Reads | The key alone |
 | `get_inbox` | List the person's recruiter conversations, newest activity first: who wrote, about which role, when, what kind of mail it was, whether the employer spoke last, whether anything is unread. | Reads | The key alone |
 | `get_job` | Read one role in full: title, company, location and remote terms, salary band, posted date, the description text, this person's match score, and whether the role is saved, in which board column, with an application and materials. | Reads | The key alone |
 | `get_pack_status` | Read where each application's materials stand: queued, generating, ready, partial, failed, stale (written from an earlier resume), not started, or not found; which assets were asked for and which landed; whether the person edited them; and the page where they review them. | Reads | The key alone |
@@ -105,6 +105,7 @@ check only keep the map honest about the actions that do exist.
 | `update_autopilot_settings` | Change the hard minimum score shown in Matches (50–97, null restores 70), use the person's default resume instead of tailoring, or turn on or off `requireSalaryMinimum`, which skips roles whose posted pay tops out below the minimum salary in profile preferences (roles with no posted pay still go). | Writes | Confirmation (explicit_verb) |
 | `update_communication_preferences` | Change which emails this person receives; send only the categories that change. | Writes | Receipt, undo for 8s |
 | `update_preferences` | Change the person's stated preferences as a merge patch: send only the keys that change. | Writes | Receipt |
+| `update_sms_preferences` | Pause, snooze until a future ISO timestamp, resume, or change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`) for Dream over iMessage/SMS. | Writes | Receipt, undo for 8s |
 
 ## In our app only
 

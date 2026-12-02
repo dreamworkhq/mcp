@@ -58,7 +58,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `get_autopilot_settings` | read | Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. |
 | `get_autopilot_status` | read | Returns Autopilot state (on or off, matching the product switch, or unavailable when the plan does not include it), daily and monthly sent counts and plan limits, match-score floor, eligible and in-flight counts and nextRunAt, which is null unless the state is on. |
 | `get_career_record` | read | Returns resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields. |
-| `get_communication_preferences` | read | Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent and the all-optional-emails-off state. |
+| `get_communication_preferences` | read | Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. |
 | `get_inbox` | read | Returns recruiter conversations ordered by newest activity, including role, message kind, unread state and whether the employer wrote last. |
 | `get_job` | read | Returns one role by id, whether saved or only listed, with full description, company, location and remote terms, salary, posted date, match score, saved state, board column, application id, material readiness and work-eligibility verdict. |
 | `get_pack_status` | read | Returns material preparation state for the specified application, board-card or listing ids: queued, generating, ready, partial, failed, stale, not_started or not_found. |
@@ -93,6 +93,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `update_autopilot_settings` | consequential | Changes the minimum Matches score from 50 to 97, with null restoring 70, the default-versus-tailored resume choice, or whether roles whose posted pay tops out below the profile's minimum salary are skipped. |
 | `update_communication_preferences` | cheap | Changes the supplied optional email categories while preserving omitted settings. |
 | `update_preferences` | cheap | Merges the supplied preference fields into the account's stored preferences and refreshes matching. |
+| `update_sms_preferences` | cheap | Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle. |
 
 ### Additional tools
 

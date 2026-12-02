@@ -91,6 +91,7 @@ const HAND_WRITTEN_ROUTES: Record<string, string> = {
   submit_feedback: "POST /public/mcp/feedback",
   update_application_materials: "PATCH /applications/:id/materials",
   update_communication_preferences: "PATCH /users/me/communication-preferences",
+  update_sms_preferences: "PATCH /users/me/sms/preferences",
   update_profile: "PUT /profile",
   upload_resume: "POST /profile/resume",
 };

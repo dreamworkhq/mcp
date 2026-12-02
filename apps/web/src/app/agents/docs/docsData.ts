@@ -566,7 +566,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_communication_preferences",
-    purpose: "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent and the all-optional-emails-off state.",
+    purpose: "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences.",
     calls: "POST /assistant/actions/get_communication_preferences",
   },
   {
@@ -808,6 +808,11 @@ export const MCP_TOOLS: McpTool[] = [
     name: "update_profile",
     purpose: "Updates profile text fields such as name, email, phone and tone.",
     calls: "PUT /profile",
+  },
+  {
+    name: "update_sms_preferences",
+    purpose: "Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle.",
+    calls: "POST /assistant/actions/update_sms_preferences",
   },
   {
     name: "upload_resume",

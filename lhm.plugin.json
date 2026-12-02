@@ -1107,15 +1107,15 @@
     },
     {
       "name": "get_communication_preferences",
-      "title": "Read email preferences",
-      "description": "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent and the all-optional-emails-off state. jobAlertEligibility separately reports delivery restrictions such as bounce or unsubscribe. Account, security, billing and essential employer mail are outside these settings.",
+      "title": "Read communication preferences",
+      "description": "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. jobAlertEligibility separately reports email delivery restrictions.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
-        "title": "Read email preferences",
+        "title": "Read communication preferences",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -3386,6 +3386,43 @@
         "title": "Update profile",
         "readOnlyHint": false,
         "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "update_sms_preferences",
+      "title": "Change text message preferences",
+      "description": "Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "paused": {
+            "description": "True to pause proactive texts, false to resume.",
+            "type": "boolean"
+          },
+          "pausedUntil": {
+            "description": "Future ISO-8601 timestamp to snooze proactive texts until, or null to clear.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cadence": {
+            "description": "Proactive match frequency: normal (up to 3/day, 90%+ up to 5/day), daily_1 (dial back to 1/day), or high_only_90 (90%+ roles only).",
+            "type": "string",
+            "enum": [
+              "normal",
+              "daily_1",
+              "high_only_90"
+            ]
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Change text message preferences",
+        "readOnlyHint": false,
+        "destructiveHint": false,
         "openWorldHint": false
       }
     },

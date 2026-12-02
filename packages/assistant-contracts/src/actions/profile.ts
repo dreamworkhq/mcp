@@ -924,9 +924,9 @@ export const profileActions = [
     id: "get_communication_preferences",
     kind: "data",
     risk: "read",
-    title: "Read email preferences",
+    title: "Read communication preferences",
     description:
-      "Read which emails this person has asked for: job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, and whether every optional email is off. `jobAlertEligibility` is separately whether alerts would actually arrive — a bounced address or an unsubscribe stops mail a setting says is on, and that gap is what \"why am I not getting emails\" is asking about. Account, security, billing and essential employer mail are not in this list. Job preferences are `get_preferences`.",
+      "Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). `jobAlertEligibility` is separately whether email alerts would actually arrive — a bounced address or an unsubscribe stops mail a setting says is on. Account, security, billing and essential employer mail are not in this list. Job preferences are `get_preferences`.",
     input: z.object({}),
     output: z.object({
       jobAlerts: jobAlertsSchema,
@@ -938,6 +938,14 @@ export const profileActions = [
         .nullable()
         .describe("When Autopilot results were last turned off."),
       jobAlertEligibility: jobAlertEligibilitySchema,
+      sms: z.object({
+        connected: z.boolean(),
+        paused: z.boolean(),
+        pausedUntil: z.string().nullable(),
+        cadence: z.enum(["normal", "daily_1", "high_only_90"]),
+        eligible: z.boolean(),
+        channelEnabled: z.boolean(),
+      }),
     }),
     authorization: { mode: "none" },
     anchor: { route: "/profile", target: "profile.communications" },
@@ -946,9 +954,50 @@ export const profileActions = [
     mcp: {
       expose: true,
       description:
-        "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent and the all-optional-emails-off state. jobAlertEligibility separately reports delivery restrictions such as bounce or unsubscribe. Account, security, billing and essential employer mail are outside these settings.",
+        "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. jobAlertEligibility separately reports email delivery restrictions.",
       readOnlyHint: true,
       openWorldHint: false,
+    },
+  }),
+
+  defineAction({
+    id: "update_sms_preferences",
+    kind: "data",
+    risk: "cheap",
+    title: "Change text message preferences",
+    description:
+      "Pause, snooze until a future ISO timestamp, resume, or change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`) for Dream over iMessage/SMS. Keeps the connected phone or iMessage handle intact so resuming needs no re-activation text. Requires an already-connected text handle; never activates or removes texting.",
+    input: z.object({
+      paused: z
+        .boolean()
+        .optional()
+        .describe("True to pause proactive texts, false to resume."),
+      pausedUntil: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(
+          "Future ISO-8601 timestamp to snooze proactive texts until, or null to clear.",
+        ),
+      cadence: z
+        .enum(["normal", "daily_1", "high_only_90"])
+        .optional()
+        .describe(
+          "Proactive match frequency: normal (up to 3/day, 90%+ up to 5/day), daily_1 (dial back to 1/day), or high_only_90 (90%+ roles only).",
+        ),
+    }),
+    output: receiptSchema,
+    authorization: { mode: "receipt", undoWindowMs: 8_000 },
+    anchor: { route: "/profile", target: "profile.communications" },
+    invalidates: ["me"],
+    event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    mcp: {
+      expose: true,
+      description:
+        "Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle.",
+      readOnlyHint: false,
+      openWorldHint: false,
+      destructiveHint: false,
     },
   }),
 
