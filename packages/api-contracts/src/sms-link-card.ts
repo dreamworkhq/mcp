@@ -42,47 +42,40 @@ export type PublicSmsLinkCard = {
    * card made before images were stored.
    */
   imageUrl: string | null;
-  /** The stored intro video, a 1200x630 MP4, when one was made. */
+  /** The stored video loop, a 1200x630 MP4, when one was made. */
   videoUrl: string | null;
 };
 
 export type PublicSmsLinkCardResponse = { card: PublicSmsLinkCard };
 
 /**
- * One filled slot on a card's intro video: the box its contents cover on the
- * slot overlay, and when they arrive. Seconds for `at` and `dur`.
- */
-export type SmsLinkCardVideoSlot = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  type: "pop" | "fade";
-  at: number;
-  dur: number;
-};
-
-/**
- * The numbers a compositor needs to lay a card's overlays over its base
- * video. The web app writes the plan and the API checks and uses it, so both
- * sides are typed by this.
+ * The numbers a compositor needs to turn a card's three pictures into its
+ * video loop. The sprite drifts up and down by `floatY` pixels and turns by
+ * `floatRot` degrees about `pivot`, both as one sine wave over `frames`
+ * frames, so frame 0 is the still and the last frame steps back into it.
+ * `box` is the part of the frame the sprite stays inside. The web app writes
+ * the plan and the API checks and uses it, so both sides are typed by this.
  */
 export type SmsLinkCardVideoPlan = {
   width: number;
   height: number;
-  seconds: number;
   framesPerSecond: number;
-  slots: SmsLinkCardVideoSlot[];
+  /** One whole loop. */
+  frames: number;
+  pivot: { x: number; y: number };
+  floatY: number;
+  floatRot: number;
+  box: { x: number; y: number; w: number; h: number };
 };
 
 /** What the web app's private `/t/<token>/render/video-parts` route returns. */
 export type SmsLinkCardVideoParts = {
-  /** Base64 PNG with only the slot contents, on a transparent frame. */
-  slotsPng: string;
-  /** Base64 PNG with only the headline, subline and wordmark. */
-  textPng: string;
-  /** The base video, as a path on the web app whose name carries a version. */
-  baseVideoPath: string;
+  /** Base64 PNG of the sky and everything behind the object. Opaque. */
+  backdropPng: string;
+  /** Base64 PNG of the object with its logos and labels, on a transparent frame. */
+  spritePng: string;
+  /** Base64 PNG of the front clouds and the text, on a transparent frame. */
+  foregroundPng: string;
   plan: SmsLinkCardVideoPlan;
   /** False when a logo fetch was late and a letter was drawn in its place. */
   logosComplete: boolean;

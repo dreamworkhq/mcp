@@ -579,5 +579,4 @@ export type {
   SmsLinkCardKind,
   SmsLinkCardVideoParts,
   SmsLinkCardVideoPlan,
-  SmsLinkCardVideoSlot,
 } from "./sms-link-card.js";
