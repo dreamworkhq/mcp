@@ -37,6 +37,53 @@ export type PublicSmsLinkCard = {
   matchPercent: number | null;
   /** Where the link sends the person: a path on the web origin, with its query. */
   targetPath: string;
+  /**
+   * The stored card image, a 1200x630 PNG. Null until it is drawn, and on a
+   * card made before images were stored.
+   */
+  imageUrl: string | null;
+  /** The stored intro video, a 1200x630 MP4, when one was made. */
+  videoUrl: string | null;
 };
 
 export type PublicSmsLinkCardResponse = { card: PublicSmsLinkCard };
+
+/**
+ * One filled slot on a card's intro video: the box its contents cover on the
+ * slot overlay, and when they arrive. Seconds for `at` and `dur`.
+ */
+export type SmsLinkCardVideoSlot = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  type: "pop" | "fade";
+  at: number;
+  dur: number;
+};
+
+/**
+ * The numbers a compositor needs to lay a card's overlays over its base
+ * video. The web app writes the plan and the API checks and uses it, so both
+ * sides are typed by this.
+ */
+export type SmsLinkCardVideoPlan = {
+  width: number;
+  height: number;
+  seconds: number;
+  framesPerSecond: number;
+  slots: SmsLinkCardVideoSlot[];
+};
+
+/** What the web app's private `/t/<token>/render/video-parts` route returns. */
+export type SmsLinkCardVideoParts = {
+  /** Base64 PNG with only the slot contents, on a transparent frame. */
+  slotsPng: string;
+  /** Base64 PNG with only the headline, subline and wordmark. */
+  textPng: string;
+  /** The base video, as a path on the web app whose name carries a version. */
+  baseVideoPath: string;
+  plan: SmsLinkCardVideoPlan;
+  /** False when a logo fetch was late and a letter was drawn in its place. */
+  logosComplete: boolean;
+};

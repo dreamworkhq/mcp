@@ -577,4 +577,7 @@ export type {
   PublicSmsLinkCardResponse,
   SmsLinkCardBrand,
   SmsLinkCardKind,
+  SmsLinkCardVideoParts,
+  SmsLinkCardVideoPlan,
+  SmsLinkCardVideoSlot,
 } from "./sms-link-card.js";
