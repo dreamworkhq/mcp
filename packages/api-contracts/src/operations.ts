@@ -125,9 +125,12 @@ import {
   phoneOptInResponseSchema,
   productActivityRequestSchema,
   applicationUsageResponseSchema,
+  completeOnboardingRequestSchema,
   meResponseSchema,
   onboardingIncompleteResponseSchema,
   packUsageResponseSchema,
+  updateUserTimezoneRequestSchema,
+  userTimezoneResponseSchema,
 } from "./schemas/users.js";
 
 const unauthorized: OperationResponse = {
@@ -2770,10 +2773,17 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["users"],
     auth: "user-session",
     contractMaturity: "handler-verified",
+    requestBody: {
+      description: "Optional browser time zone for accounts without a saved value.",
+      contentType: "application/json",
+      required: false,
+      schema: completeOnboardingRequestSchema,
+    },
     responses: {
       "204": {
         description: "Onboarding completion recorded.",
       },
+      "400": { description: "Invalid onboarding request.", schema: validationErrorResponseSchema },
       "401": unauthorized,
       "409": {
         description: "Required canonical onboarding data is incomplete.",
@@ -2849,6 +2859,28 @@ export const operations: readonly OperationDescriptor[] = [
       "403": { description: "Text notifications require a paid plan", schema: errorResponseSchema },
       "410": { description: "Code expired", schema: errorResponseSchema },
       "503": { description: "Text channel unavailable", schema: errorResponseSchema },
+    },
+  },
+  {
+    operationId: "updateUserTimezone",
+    method: "patch",
+    path: "/users/me/timezone",
+    fastifyPath: "/users/me/timezone",
+    summary: "Update the account time zone",
+    tags: ["users"],
+    auth: "user-session",
+    contractMaturity: "consumer-adopted",
+    requestBody: {
+      description: "An IANA time zone name or null to clear the setting.",
+      contentType: "application/json",
+      required: true,
+      schema: updateUserTimezoneRequestSchema,
+    },
+    responses: {
+      "200": { description: "The saved time zone.", schema: userTimezoneResponseSchema },
+      "400": { description: "Invalid time zone update.", schema: validationErrorResponseSchema },
+      "401": unauthorized,
+      "404": { description: "User not found.", schema: errorResponseSchema },
     },
   },
 ];

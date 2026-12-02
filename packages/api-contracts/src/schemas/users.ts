@@ -14,6 +14,23 @@ import {
 } from "./billing.js";
 import { meProfileSchema } from "./profile.js";
 
+const timezoneNameSchema = z.string().min(1).max(64).describe("IANA time zone name, such as America/New_York.");
+
+export const updateUserTimezoneRequestSchema = requestComponent(
+  z.strictObject({ timezone: timezoneNameSchema.nullable() }),
+  { id: "UpdateUserTimezoneRequest", description: "Set the account time zone or clear it with null." },
+);
+
+export const userTimezoneResponseSchema = responseComponent(
+  z.object({ timezone: timezoneNameSchema.nullable() }),
+  { id: "UserTimezoneResponse", description: "The saved account time zone." },
+);
+
+export const completeOnboardingRequestSchema = requestComponent(
+  z.object({ timezone: timezoneNameSchema.optional() }),
+  { id: "CompleteOnboardingRequest", description: "The browser's time zone, saved only when the account has no time zone." },
+);
+
 export const onboardingGateSchema = responseComponent(
   z.object({
     required: z.boolean(),
@@ -39,6 +56,7 @@ export const meUserSchema = responseComponent(
   z.object({
     id: uuidString,
     email: z.string(),
+    timezone: timezoneNameSchema.nullable(),
     fullName: z
       .string()
       .nullable()
