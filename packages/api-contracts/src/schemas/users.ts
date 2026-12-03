@@ -358,6 +358,7 @@ export const communicationPreferencesResponseSchema = responseComponent(z.object
   smsCadence: z.enum(["normal", "daily_1", "high_only_90"]).describe("Proactive fresh-match text cadence preference."),
   smsEligible: z.boolean(),
   smsChannelEnabled: z.boolean().describe("Whether the text channel is open to this account for opt-in: the deployment's kill switch and its rollout cohort."),
+  smsTextAddress: z.string().nullable().describe("The address people text to reach Dream: an E.164 phone number or an iMessage email. Null when the channel is closed to this account or the deployment has no address configured, in which case a number connects only by verification code."),
 }), { id: "CommunicationPreferences", description: "Saved communication choices and effective job-alert delivery eligibility." });
 
 export const communicationPreferencesUpdateRequestSchema = requestComponent(z.strictObject({
@@ -409,7 +410,7 @@ export const smsActivationCodeResponseSchema = responseComponent(z.object({
   code: z.string().nullable().describe("Canonical 8-character activation code (e.g. DW7K4M9P), or null when already_bound."),
   displayCode: z.string().nullable().describe("Formatted code for display and prefilled messages (e.g. DW-7K4M9P), or null when already_bound."),
   expiresAt: isoDateTime.nullable(),
-  senderHandle: z.string().nullable().describe("Configured Loop sender handle/number to text."),
+  senderHandle: z.string().nullable().describe("The address to text the code to: Dream's E.164 phone number or iMessage email. Null when the deployment has none configured."),
   alreadyBound: z.boolean(),
   boundContact: z.string().nullable(),
 }), { id: "SmsActivationCodeResponse", description: "Result of minting an inbound-first SMS/iMessage activation code." });
