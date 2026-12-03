@@ -381,7 +381,7 @@ export const phoneOptInStartRequestSchema = requestComponent(z.strictObject({
   // E.164 dial code the picker selected. Never guessed server-side.
   country: z.string().length(2).optional(),
   dialCode: z.string().regex(/^\+\d{1,4}$/).optional(),
-}), { id: "PhoneOptInStartRequest", description: "Sends a verification code to a US/CA phone to begin text-notification opt-in." });
+}), { id: "PhoneOptInStartRequest", description: "Sends a verification code to a phone to begin text-notification opt-in." });
 
 export const phoneOptInVerifyRequestSchema = requestComponent(z.strictObject({
   phone: z.string().min(5).max(32),

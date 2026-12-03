@@ -2836,12 +2836,12 @@ export const operations: readonly OperationDescriptor[] = [
     path: "/users/me/phone-opt-in/start", fastifyPath: "/users/me/phone-opt-in/start",
     summary: "Start text-notification opt-in",
     description:
-      "Sends a 6-digit verification code to a US/CA phone. Paid plans only; one code per user, 10-minute expiry, 1-minute resend cooldown.",
+      "Sends a 6-digit verification code to a phone in any country. Paid plans only; one code per user, 10-minute expiry, 1-minute resend cooldown.",
     tags: ["users"], auth: "user-session", contractMaturity: "consumer-adopted",
     requestBody: { description: "Phone as entered plus an optional region hint", contentType: "application/json", required: true, schema: phoneOptInStartRequestSchema },
     responses: {
       "200": { description: "Code sent (devCode only outside production)", schema: phoneOptInResponseSchema },
-      "400": { description: "Not a valid US/CA number", schema: errorResponseSchema },
+      "400": { description: "Not a valid phone number", schema: errorResponseSchema },
       "401": unauthorized,
       "403": { description: "Text notifications require a paid plan", schema: errorResponseSchema },
       "429": { description: "Resend cooldown", schema: errorResponseSchema },
