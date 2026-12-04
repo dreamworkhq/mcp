@@ -70,8 +70,11 @@ export {
   type ResolvableFilterKey,
 } from "./filterVocabulary.js";
 export {
+  DESTINATION_PATHS,
+  DESTINATION_QUERY_KEYS,
   openDestinationSchema,
   openParamsSchema,
+  resolveDestinationPath,
   type OpenDestination,
 } from "./destinations.js";
 export {
