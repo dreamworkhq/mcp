@@ -415,6 +415,10 @@ export const smsActivationCodeResponseSchema = responseComponent(z.object({
   boundContact: z.string().nullable(),
 }), { id: "SmsActivationCodeResponse", description: "Result of minting an inbound-first SMS/iMessage activation code." });
 
+export const smsFreeWeekResponseSchema = responseComponent(z.object({
+  offered: z.boolean().describe("True when this account may connect Dream by text for its free week. False for an existing account, for a new signup held back to measure the offer, and while the free week is at capacity."),
+}), { id: "SmsFreeWeekResponse", description: "Whether a new signup is offered a free week of Dream by text. Decided once per account." });
+
 export const smsPreferencesUpdateRequestSchema = requestComponent(z.strictObject({
   paused: z.boolean().optional(),
   pausedUntil: isoDateTime.nullable().optional(),
@@ -429,6 +433,7 @@ export const smsPreferencesResponseSchema = responseComponent(z.object({
 
 export type SmsActivationCodeRequest = z.infer<typeof smsActivationCodeRequestSchema>;
 export type SmsActivationCodeResponse = z.infer<typeof smsActivationCodeResponseSchema>;
+export type SmsFreeWeekResponse = z.infer<typeof smsFreeWeekResponseSchema>;
 export type SmsPreferencesUpdateRequest = z.infer<typeof smsPreferencesUpdateRequestSchema>;
 export type SmsPreferencesResponse = z.infer<typeof smsPreferencesResponseSchema>;
 

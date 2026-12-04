@@ -125,6 +125,7 @@ import {
   phoneOptInResponseSchema,
   smsActivationCodeRequestSchema,
   smsActivationCodeResponseSchema,
+  smsFreeWeekResponseSchema,
   smsPreferencesUpdateRequestSchema,
   smsPreferencesResponseSchema,
   productActivityRequestSchema,
@@ -2888,6 +2889,22 @@ export const operations: readonly OperationDescriptor[] = [
       "401": unauthorized,
       "403": { description: "Text notifications require a paid plan.", schema: errorResponseSchema },
       "503": { description: "Text channel unavailable.", schema: errorResponseSchema },
+    },
+  },
+  {
+    operationId: "decideSmsFreeWeek",
+    method: "post",
+    path: "/users/me/sms/free-week",
+    fastifyPath: "/users/me/sms/free-week",
+    summary: "Decide whether a new signup is offered a free week of Dream by text",
+    description:
+      "Called at the end of onboarding. Decides once per account and answers the same way on every later call. An offered account can then mint an activation code without a paid plan.",
+    tags: ["users"],
+    auth: "user-session",
+    contractMaturity: "documented",
+    responses: {
+      "200": { description: "Whether the free week is offered to this account.", schema: smsFreeWeekResponseSchema },
+      "401": unauthorized,
     },
   },
   {
