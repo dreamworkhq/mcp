@@ -17,6 +17,8 @@ export type SmsLinkCardKind =
   | "application_sent"
   | "applications_sent"
   | "new_match"
+  /** Several events of different kinds in one text, such as the morning roundup. */
+  | "updates"
   /** The person's own profile, sent with the welcome text. */
   | "profile"
   /** Their resume in the editor, with the suggested edits waiting. */
@@ -41,7 +43,10 @@ export type PublicSmsLinkCard = {
   role: string | null;
   /** One to four companies, the primary one first. */
   brands: SmsLinkCardBrand[];
-  /** How many applications a burst card covers. Null on a single event. */
+  /**
+   * How many applications a burst card covers, or how many events an
+   * `updates` card covers. Null on a single event.
+   */
   count: number | null;
   /** Match score from 0 to 100, on `new_match` only. */
   matchPercent: number | null;
