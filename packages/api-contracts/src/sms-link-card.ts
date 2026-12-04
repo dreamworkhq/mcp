@@ -10,7 +10,10 @@
 /** What happened. Each kind has one piece of card art and one line of copy. */
 export type SmsLinkCardKind =
   | "interview_invite"
+  | "interview_cancelled"
   | "recruiter_replied"
+  | "assessment"
+  | "candidate_task"
   | "document_to_sign"
   | "not_selected"
   | "needs_answers"
