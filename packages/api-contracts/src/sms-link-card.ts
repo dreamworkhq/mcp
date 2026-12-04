@@ -1,8 +1,10 @@
 /**
  * Wire types for the card behind a short link in a Dream text
- * (`/t/<token>`). The link is public to whoever holds it, so the card names
- * only the company, its logo, the role, and the event: never the person, a
- * phone number, or message text.
+ * (`/t/<token>`). The link is public to whoever holds it, so a card about a
+ * job names only the company, its logo, the role, and the event. The two
+ * cards about the person (`profile`, `resume_review`) carry their name, their
+ * sign-in photo and one line about their background, and nothing else: never
+ * a phone number, an email address, resume text, or message text.
  */
 
 /** What happened. Each kind has one piece of card art and one line of copy. */
@@ -14,9 +16,17 @@ export type SmsLinkCardKind =
   | "needs_answers"
   | "application_sent"
   | "applications_sent"
-  | "new_match";
+  | "new_match"
+  /** The person's own profile, sent with the welcome text. */
+  | "profile"
+  /** Their resume in the editor, with the suggested edits waiting. */
+  | "resume_review";
 
-/** A company on the card. With no domain the card draws a monogram. */
+/**
+ * A company on the card. With no domain the card draws a monogram. On a
+ * `profile` or `resume_review` card the one brand is the person: their name,
+ * and their sign-in photo as `logoUrl` when they have one.
+ */
 export type SmsLinkCardBrand = {
   name: string;
   domain: string | null;
@@ -35,6 +45,12 @@ export type PublicSmsLinkCard = {
   count: number | null;
   /** Match score from 0 to 100, on `new_match` only. */
   matchPercent: number | null;
+  /**
+   * One short line the card's art does not draw, shown as the caption under
+   * the image: a role's place and pay on `new_match`, the person's background
+   * on `profile`. Null when there is nothing to add.
+   */
+  detail: string | null;
   /** Where the link sends the person: a path on the web origin, with its query. */
   targetPath: string;
   /**
