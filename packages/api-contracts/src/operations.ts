@@ -37,8 +37,18 @@ import {
 } from "./schemas/application-needs-info.js";
 import { applicationTimelineResponseSchema } from "./schemas/application-timeline.js";
 import {
+  profileResumeHtmlResponseSchema,
+  profileResumeSaveEditedRequestSchema,
+  profileResumeSaveEditedResponseSchema,
+  profileResumeSaveHtmlRequestSchema,
+  profileResumeSaveHtmlResponseSchema,
+  profileResumeStructuredResponseSchema,
   resumeEditorMatchesResponseSchema,
+  resumeImprovementAdoptForbiddenSchema,
+  resumeImprovementAdoptRequestSchema,
   resumeImprovementApplyRequestSchema,
+  resumeImprovementBadRequestSchema,
+  resumeImprovementProposeRequestSchema,
   resumeImprovementRefusalSchema,
   resumeImprovementResponseSchema,
   resumeImprovementUndoRequestSchema,
@@ -2033,6 +2043,29 @@ export const operations: readonly OperationDescriptor[] = [
     },
   },
   {
+    operationId: "getProfileResumeHtml",
+    method: "get",
+    path: "/profile/resume/html",
+    fastifyPath: "/profile/resume/html",
+    summary: "Read the default resume text for HTML editing",
+    description:
+      "Returns the profile's default resume text together with its `resumeContentHash` and slot/file `resumeRevisionHash` so subsequent saves fail with 409 if another resume becomes default.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    responses: {
+      "200": {
+        description: "The default resume text and its revision hashes.",
+        schema: profileResumeHtmlResponseSchema,
+      },
+      "401": unauthorized,
+      "409": {
+        description: "A profile identity reset is in progress (`profile_identity_reset_in_progress`).",
+        schema: profileRevisionConflictResponseSchema,
+      },
+    },
+  },
+  {
     operationId: "getResumeImprovement",
     method: "get",
     path: "/profile/resume/improvement",
@@ -2074,14 +2107,20 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["profile"],
     auth: "user-session",
     contractMaturity: "handler-verified",
+    requestBody: {
+      description: "Optional revision fence from the loaded resume state.",
+      contentType: "application/json",
+      required: false,
+      schema: resumeImprovementProposeRequestSchema,
+    },
     responses: {
       "200": {
         description: "The proposal for the resume as it is now.",
         schema: resumeImprovementResponseSchema,
       },
       "400": {
-        description: "The profile has no resume.",
-        schema: resumeImprovementRefusalSchema,
+        description: "The profile has no resume, or request body validation failed.",
+        schema: resumeImprovementBadRequestSchema,
       },
       "401": unauthorized,
       "403": {
@@ -2093,7 +2132,8 @@ export const operations: readonly OperationDescriptor[] = [
         schema: errorResponseSchema,
       },
       "409": {
-        description: "The resume or the profile identity changed while the run was in progress.",
+        description:
+          "The resume, default slot, or profile identity changed before or during the run (`resume_content_version_conflict`, `profile_identity_reset_in_progress`).",
         schema: resumeImprovementRefusalSchema,
       },
       "422": {
@@ -2106,6 +2146,48 @@ export const operations: readonly OperationDescriptor[] = [
       },
       "502": {
         description: "The run could not be verified against the resume and was thrown away. The resume is unchanged.",
+        schema: resumeImprovementRefusalSchema,
+      },
+    },
+  },
+  {
+    operationId: "adoptResumeImprovement",
+    method: "post",
+    path: "/profile/resume/improvement/adopt",
+    fastifyPath: "/profile/resume/improvement/adopt",
+    summary: "Adopt a resume edited before signing in to an existing account",
+    description:
+      "Replace the signed-in account's default resume with the saved improvement referenced by a signed guest carry token, preserving the account's previous resume (or the guest's pre-edit upload when the account had no resume) so Restore original can put it back.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    requestBody: {
+      description: "The signed guest carry token and the profile identity fence.",
+      contentType: "application/json",
+      required: true,
+      schema: resumeImprovementAdoptRequestSchema,
+    },
+    responses: {
+      "200": {
+        description: "The adopted improvement, now the account's default resume.",
+        schema: resumeImprovementResponseSchema,
+      },
+      "400": {
+        description: "Body validation failed.",
+        schema: validationErrorResponseSchema,
+      },
+      "401": unauthorized,
+      "403": {
+        description:
+          "The caller is an unverified session (`Email verification required`) or the improver is not available to this account.",
+        schema: resumeImprovementAdoptForbiddenSchema,
+      },
+      "409": {
+        description: "The profile identity or resume moved while adopting.",
+        schema: resumeImprovementRefusalSchema,
+      },
+      "410": {
+        description: "The guest carry token expired or no longer matches the saved guest resume.",
         schema: resumeImprovementRefusalSchema,
       },
     },
@@ -2182,7 +2264,7 @@ export const operations: readonly OperationDescriptor[] = [
       },
       "400": {
         description: "Body validation failed, or every change was rejected.",
-        schema: resumeImprovementRefusalSchema,
+        schema: resumeImprovementBadRequestSchema,
       },
       "401": unauthorized,
       "403": {
@@ -2412,6 +2494,125 @@ export const operations: readonly OperationDescriptor[] = [
       "409": {
         description: "The improvement is not the resume in use, or the profile identity changed.",
         schema: resumeImprovementRefusalSchema,
+      },
+    },
+  },
+  {
+    operationId: "saveProfileResumeEdited",
+    method: "post",
+    path: "/profile/resume/save-edited",
+    fastifyPath: "/profile/resume/save-edited",
+    summary: "Save structured JSON edits onto the default resume",
+    description:
+      "Atomically updates `user_profiles` and the active default slot in `profile_resumes` from edited structured JSON, re-rendering the PDF when text changes and refusing with `409 resume_content_version_conflict` when the default slot, PDF, or text moved since the editor loaded.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    requestBody: {
+      description: "Edited structured resume JSON and optimistic concurrency fences.",
+      contentType: "application/json",
+      required: true,
+      schema: profileResumeSaveEditedRequestSchema,
+    },
+    responses: {
+      "200": {
+        description: "Saved resume metadata and updated revision hashes.",
+        schema: profileResumeSaveEditedResponseSchema,
+      },
+      "400": {
+        description: "Missing `json` or invalid `expectedProfileIdentityVersion`.",
+        schema: errorResponseSchema,
+      },
+      "401": unauthorized,
+      "404": {
+        description: "No profile configured for this user.",
+        schema: errorResponseSchema,
+      },
+      "409": {
+        description:
+          "The profile identity changed (`profile_identity_version_conflict`), a profile identity reset is in progress (`profile_identity_reset_in_progress`), or the resume text, PDF, or default slot changed (`resume_content_version_conflict`).",
+        schema: profileRevisionConflictResponseSchema,
+      },
+    },
+  },
+  {
+    operationId: "saveProfileResumeHtml",
+    method: "post",
+    path: "/profile/resume/save-html",
+    fastifyPath: "/profile/resume/save-html",
+    summary: "Save HTML edits onto the default resume",
+    description:
+      "Atomically updates `user_profiles` and the active default slot in `profile_resumes` from edited HTML, re-rendering the PDF when text changes and refusing with `409 resume_content_version_conflict` when the default slot, PDF, or text moved since the editor loaded.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    requestBody: {
+      description: "Edited HTML and optimistic concurrency fences.",
+      contentType: "application/json",
+      required: true,
+      schema: profileResumeSaveHtmlRequestSchema,
+    },
+    responses: {
+      "200": {
+        description: "Saved resume id and updated revision hashes.",
+        schema: profileResumeSaveHtmlResponseSchema,
+      },
+      "400": {
+        description:
+          "Missing or empty `html`, unsupported or hidden HTML markup outside the rich-text editor subset, or invalid `expectedProfileIdentityVersion`.",
+        schema: errorResponseSchema,
+      },
+      "401": unauthorized,
+      "404": {
+        description: "No profile configured for this user.",
+        schema: errorResponseSchema,
+      },
+      "409": {
+        description:
+          "The profile identity changed (`profile_identity_version_conflict`), a profile identity reset is in progress (`profile_identity_reset_in_progress`), or the resume text, PDF, or default slot changed (`resume_content_version_conflict`).",
+        schema: profileRevisionConflictResponseSchema,
+      },
+    },
+  },
+  {
+    operationId: "getProfileResumeStructured",
+    method: "get",
+    path: "/profile/resume/structured",
+    fastifyPath: "/profile/resume/structured",
+    summary: "Read the structured JSON parse of the default resume",
+    description:
+      "Returns the cached or freshly parsed structured JSON for the default resume together with its `resumeContentHash` and slot/file `resumeRevisionHash`.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "documented",
+    parameters: [
+      {
+        name: "force",
+        in: "query",
+        required: false,
+        description:
+          "Pass `1` to bypass the cached structured parse and re-parse from the current resume text.",
+        schema: z.string(),
+      },
+    ],
+    responses: {
+      "200": {
+        description: "Structured resume JSON and its revision hashes.",
+        schema: profileResumeStructuredResponseSchema,
+      },
+      "400": {
+        description: "The profile has no resume uploaded.",
+        schema: errorResponseSchema,
+      },
+      "401": unauthorized,
+      "409": {
+        description:
+          "A profile identity reset is in progress (`profile_identity_reset_in_progress`), the profile identity changed (`profile_identity_version_conflict`), or the resume text, PDF, structured cache, or default slot changed while persisting the parse (`resume_content_version_conflict`).",
+        schema: profileRevisionConflictResponseSchema,
+      },
+      "500": {
+        description: "Structured resume parsing failed.",
+        schema: errorResponseSchema,
       },
     },
   },

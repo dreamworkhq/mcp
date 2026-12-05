@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { requestComponent, responseComponent, sharedComponent } from "../registry.js";
-import { isoDateTime, uuidString } from "./common.js";
+import {
+  errorResponseSchema,
+  isoDateTime,
+  uuidString,
+  validationErrorResponseSchema,
+} from "./common.js";
 
 /**
  * Wire shapes of the resume improver: `GET` and `POST
@@ -158,6 +163,27 @@ export const resumeImprovementResponseSchema = responseComponent(
     improvement: resumeImprovementSchema.nullable(),
     profileIdentityVersion: z.number().int(),
     resumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    resumeRevisionHash: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .describe(
+        "SHA-256 commitment over the active resume text, stored file revision, and default slot id.",
+      ),
+    defaultResumeId: z
+      .string()
+      .nullable()
+      .optional()
+      .describe(
+        "Active default `profile_resumes.id` bound into `resumeRevisionHash`, or `null` when the account has no managed resume slot yet.",
+      ),
+    carryToken: z
+      .string()
+      .min(1)
+      .max(512)
+      .optional()
+      .describe(
+        "Signed short-lived token issued only when a visitor saves an improvement, allowing an existing account to explicitly adopt those edits after sign-in.",
+      ),
   }),
   {
     id: "ResumeImprovementResponse",
@@ -200,6 +226,13 @@ export const resumeImprovementApplyRequestSchema = requestComponent(
           "The `resumeContentHash` of the saved resume the caller is showing. When sent, the improvement that is already the resume in use is saved again over it, with these choices in place of the saved ones.",
         ),
       expectedProfileIdentityVersion: z.number().int().positive(),
+      expectedResumeRevisionHash: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .optional()
+        .describe(
+          "Optional `resumeRevisionHash` (over resume text, PDF file, and default slot id) from the editor load. Refuses with 409 if another slot became default before Save ran.",
+        ),
     })
     .strict(),
   {
@@ -209,11 +242,205 @@ export const resumeImprovementApplyRequestSchema = requestComponent(
   },
 );
 
+const resumeRevisionHashField = z
+  .string()
+  .regex(/^[a-f0-9]{64}$/)
+  .describe(
+    "SHA-256 revision hash over the default resume text, stored PDF file, and default slot id.",
+  );
+
+export const resumeImprovementProposeRequestSchema = requestComponent(
+  z
+    .object({
+      expectedResumeRevisionHash: resumeRevisionHashField.optional(),
+    })
+    .strict(),
+  {
+    id: "ResumeImprovementProposeRequest",
+    description:
+      "Optional revision fence for starting an improvement. When `expectedResumeRevisionHash` is sent, refuses with 409 before running the model if the default resume text, PDF file, or default slot changed since the caller loaded it.",
+  },
+);
+
 export const resumeImprovementUndoRequestSchema = requestComponent(
-  z.object({ expectedProfileIdentityVersion: z.number().int().positive() }).strict(),
+  z
+    .object({
+      expectedProfileIdentityVersion: z.number().int().positive(),
+      expectedResumeRevisionHash: resumeRevisionHashField.optional(),
+    })
+    .strict(),
   {
     id: "ResumeImprovementUndoRequest",
-    description: "Put back the resume an applied improvement replaced.",
+    description:
+      "Put back the resume an applied improvement replaced, fenced on the active slot and file revision when supplied.",
+  },
+);
+
+export const profileResumeHtmlResponseSchema = responseComponent(
+  z.object({
+    html: z.string(),
+    resumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    resumeRevisionHash: resumeRevisionHashField,
+  }),
+  {
+    id: "ProfileResumeHtmlResponse",
+    description: "Default resume plain text for HTML editing, with its content and slot/file revision hashes.",
+  },
+);
+
+const structuredResumeBulletSchema = z.looseObject({
+  text: z.string().nullable().optional(),
+});
+
+const structuredResumeItemSchema = z.looseObject({
+  title: z.string().nullable().optional(),
+  org: z.string().nullable().optional(),
+  dates: z.string().nullable().optional(),
+  bullets: z.array(structuredResumeBulletSchema).nullable().optional(),
+});
+
+const structuredResumeSectionSchema = z.looseObject({
+  header: z.string().nullable().optional(),
+  items: z.array(structuredResumeItemSchema).nullable().optional(),
+});
+
+const structuredResumeIdentitySchema = z.looseObject({
+  fullName: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  links: z.array(z.string()).nullable().optional(),
+});
+
+export const profileResumeStructuredJsonSchema = z.looseObject({
+  identity: structuredResumeIdentitySchema.nullable().optional(),
+  sections: z.array(structuredResumeSectionSchema).nullable().optional(),
+});
+
+const structuredResumeResponseBulletSchema = z.looseObject({
+  id: z.string().min(1),
+  text: z.string(),
+});
+
+const structuredResumeResponseItemSchema = z.looseObject({
+  id: z.string().min(1),
+  title: z.string().nullable().optional(),
+  org: z.string().nullable().optional(),
+  dates: z.string().nullable().optional(),
+  bullets: z.array(structuredResumeResponseBulletSchema),
+});
+
+const structuredResumeResponseSectionSchema = z.looseObject({
+  id: z.string().min(1),
+  header: z.string(),
+  items: z.array(structuredResumeResponseItemSchema),
+});
+
+const structuredResumeResponseIdentitySchema = z.looseObject({
+  fullName: z.string(),
+  email: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  links: z.array(z.string()),
+});
+
+export const profileResumeStructuredDocumentSchema = z.looseObject({
+  identity: structuredResumeResponseIdentitySchema,
+  sections: z.array(structuredResumeResponseSectionSchema),
+});
+
+export const profileResumeStructuredResponseSchema = responseComponent(
+  z.object({
+    json: profileResumeStructuredDocumentSchema,
+    regroupedBullets: z.number().int().nonnegative(),
+    html: z.string(),
+    cached: z.boolean(),
+    resumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    resumeRevisionHash: resumeRevisionHashField,
+  }),
+  {
+    id: "ProfileResumeStructuredResponse",
+    description: "Structured JSON parse of the default resume, with its content and slot/file revision hashes.",
+  },
+);
+
+export const profileResumeSaveHtmlRequestSchema = requestComponent(
+  z.object({
+    html: z.string().min(1),
+    expectedProfileIdentityVersion: z.number().int().positive().optional(),
+    expectedResumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    expectedResumeRevisionHash: resumeRevisionHashField.optional(),
+  }),
+  {
+    id: "ProfileResumeSaveHtmlRequest",
+    description: "Save edited HTML onto the default resume, fenced on identity version, content hash, and slot/file revision hash.",
+  },
+);
+
+export const profileResumeSaveHtmlResponseSchema = responseComponent(
+  z.object({
+    resumeId: z.string(),
+    resumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    resumeRevisionHash: resumeRevisionHashField,
+  }),
+  {
+    id: "ProfileResumeSaveHtmlResponse",
+    description: "Result of saving HTML onto the default resume.",
+  },
+);
+
+export const profileResumeSaveEditedRequestSchema = requestComponent(
+  z.object({
+    json: profileResumeStructuredJsonSchema,
+    expectedProfileIdentityVersion: z.number().int().positive().optional(),
+    expectedResumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    expectedResumeRevisionHash: resumeRevisionHashField.optional(),
+  }),
+  {
+    id: "ProfileResumeSaveEditedRequest",
+    description: "Save edited structured resume JSON onto the default resume, fenced on identity version, content hash, and slot/file revision hash. The structured JSON must render to non-empty plain text.",
+  },
+);
+
+export const profileResumeSaveEditedResponseSchema = responseComponent(
+  z.object({
+    resumeId: z.string(),
+    filename: z.string(),
+    pdfSize: z.number().int().nonnegative(),
+    resumeContentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    resumeRevisionHash: resumeRevisionHashField,
+  }),
+  {
+    id: "ProfileResumeSaveEditedResponse",
+    description: "Result of saving structured resume JSON onto the default resume.",
+  },
+);
+
+export const resumeImprovementAdoptRequestSchema = requestComponent(
+  z
+    .object({
+      carryToken: z.string().min(1).max(512),
+      expectedProfileIdentityVersion: z
+        .number()
+        .int()
+        .nonnegative()
+        .describe("The account's current identity version, or `0` when the verified account has no profile row yet."),
+      expectedResumeContentHash: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .describe("The `resumeContentHash` of the account's resume shown before adopting."),
+      expectedResumeRevisionHash: z
+        .string()
+        .regex(/^[a-f0-9]{64}$/)
+        .describe(
+          "The `resumeRevisionHash` of the account's active slot and file revision shown before adopting.",
+        ),
+    })
+    .strict(),
+  {
+    id: "ResumeImprovementAdoptRequest",
+    description:
+      "Adopt a resume edited in a guest session before signing in to an existing account, replacing the account's default resume while keeping the account's previous resume for undo (or the guest's pre-edit upload when the account had no resume or profile yet). Refuses with `different_person_resume` when the guest resume belongs to a different person than the account.",
   },
 );
 
@@ -229,6 +456,8 @@ export const resumeImprovementRefusalSchema = responseComponent(
       "improvement_unavailable",
       "improvement_not_found",
       "improvement_stale",
+      "carry_expired",
+      "different_person_resume",
       "nothing_to_apply",
       "invalid_edit",
       "profile_identity_version_conflict",
@@ -240,6 +469,24 @@ export const resumeImprovementRefusalSchema = responseComponent(
     id: "ResumeImprovementRefusal",
     description:
       "Why the improver did not act. `improvement_unavailable` means a run could not be verified against the resume and was thrown away; the resume is unchanged.",
+  },
+);
+
+export const resumeImprovementAdoptForbiddenSchema = responseComponent(
+  z.union([resumeImprovementRefusalSchema, errorResponseSchema]),
+  {
+    id: "ResumeImprovementAdoptForbidden",
+    description:
+      "403 refusal for `POST /profile/resume/improvement/adopt`: either `{ error: 'Email verification required' }` from session auth for an unverified session, or `ResumeImprovementRefusal` (`not_available`) outside the rollout.",
+  },
+);
+
+export const resumeImprovementBadRequestSchema = responseComponent(
+  z.union([resumeImprovementRefusalSchema, validationErrorResponseSchema]),
+  {
+    id: "ResumeImprovementBadRequest",
+    description:
+      "400 error for resume improvement routes: either a typed `ResumeImprovementRefusal` (e.g. `no_resume`, `nothing_to_apply`, `invalid_edit`) or a `ValidationErrorResponse` when request body validation fails.",
   },
 );
 
@@ -300,8 +547,8 @@ export const resumeQuestionAnswerRequestSchema = requestComponent(
       answer: z.string().min(1).max(600).describe("What the person answered, in their own words."),
       text: z
         .string()
-        .max(600)
-        .describe("For a `line` question, the line as it reads on the person's screen. Empty for a `role` question."),
+        .max(2000)
+        .describe("For a `line` question, the line as it reads on the person's screen (imported bullets may exceed the 600-char save limit; rewritten output is capped at 600 chars). Empty for a `role` question."),
       followUp: z
         .string()
         .min(2)

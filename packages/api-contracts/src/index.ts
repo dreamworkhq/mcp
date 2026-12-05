@@ -109,11 +109,16 @@ export {
   assistantWritingPreferencesSchema,
 } from "./schemas/assistant-memory.js";
 export {
+  profileResumeStructuredResponseSchema,
   resumeAdviceCodeSchema,
   resumeChangeCategorySchema,
   resumeEditorMatchSchema,
   resumeEditorMatchesResponseSchema,
+  resumeImprovementAdoptForbiddenSchema,
+  resumeImprovementAdoptRequestSchema,
   resumeImprovementApplyRequestSchema,
+  resumeImprovementBadRequestSchema,
+  resumeImprovementProposeRequestSchema,
   resumeImprovementRefusalSchema,
   resumeImprovementResponseSchema,
   resumeImprovementSchema,
@@ -130,7 +135,9 @@ export {
 import type {
   resumeEditorMatchSchema as ResumeEditorMatchSchema,
   resumeEditorMatchesResponseSchema as ResumeEditorMatchesResponseSchema,
+  resumeImprovementAdoptRequestSchema as ResumeImprovementAdoptRequestSchema,
   resumeImprovementApplyRequestSchema as ResumeImprovementApplyRequestSchema,
+  resumeImprovementProposeRequestSchema as ResumeImprovementProposeRequestSchema,
   resumeImprovementRefusalSchema as ResumeImprovementRefusalSchema,
   resumeImprovementResponseSchema as ResumeImprovementResponseSchema,
   resumeImprovementSchema as ResumeImprovementSchema,
@@ -146,7 +153,9 @@ export type ResumeEditorMatch = z.infer<typeof ResumeEditorMatchSchema>;
 export type ResumeEditorMatchesResponse = z.infer<typeof ResumeEditorMatchesResponseSchema>;
 export type ResumeImprovement = z.infer<typeof ResumeImprovementSchema>;
 export type ResumeImprovementResponse = z.infer<typeof ResumeImprovementResponseSchema>;
+export type ResumeImprovementAdoptRequest = z.infer<typeof ResumeImprovementAdoptRequestSchema>;
 export type ResumeImprovementApplyRequest = z.infer<typeof ResumeImprovementApplyRequestSchema>;
+export type ResumeImprovementProposeRequest = z.infer<typeof ResumeImprovementProposeRequestSchema>;
 export type ResumeImprovementRefusal = z.infer<typeof ResumeImprovementRefusalSchema>;
 export {
   applicationSubmittedAnswerSchema,
