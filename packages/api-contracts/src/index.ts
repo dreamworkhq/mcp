@@ -22,6 +22,32 @@ export { CONTRACT_MATURITIES } from "./operation.js";
 export { operations } from "./operations.js";
 export { listingStatsSchema, publicStatsSchema } from "./schemas/listing-stats.js";
 export {
+  publicComponentDayStatusSchema,
+  publicComponentLiveStatusSchema,
+  publicIncidentSeveritySchema,
+  publicIncidentStatusSchema,
+  publicProbeStatusSchema,
+  publicStatusComponentKeySchema,
+  publicStatusComponentSchema,
+  publicStatusDaySchema,
+  publicStatusIncidentSchema,
+  publicStatusIncidentUpdateSchema,
+  publicStatusLatencyPointSchema,
+  publicStatusResponseSchema,
+  type PublicComponentDayStatus,
+  type PublicComponentLiveStatus,
+  type PublicIncidentSeverity,
+  type PublicIncidentStatus,
+  type PublicProbeStatus,
+  type PublicStatusComponent,
+  type PublicStatusComponentKey,
+  type PublicStatusDay,
+  type PublicStatusIncident,
+  type PublicStatusIncidentUpdate,
+  type PublicStatusLatencyPoint,
+  type PublicStatusResponse,
+} from "./schemas/public-status.js";
+export {
   ghostingCommentRequestSchema,
   ghostingCommentSchema,
   ghostingCommentsResponseSchema,

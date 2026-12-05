@@ -1,4 +1,5 @@
 import { listingStatsSchema, publicStatsSchema } from "./schemas/listing-stats.js";
+import { publicStatusResponseSchema } from "./schemas/public-status.js";
 import {
   ghostingCommentRequestSchema,
   ghostingCommentsResponseSchema,
@@ -2777,6 +2778,22 @@ export const operations: readonly OperationDescriptor[] = [
     responses: {
       "200": { description: "Product statistics with the shared active-job observation.", schema: publicStatsSchema },
       "503": { description: "No fresh active-job observation is available.", schema: errorResponseSchema },
+    },
+  },
+  {
+    operationId: "getPublicStatus",
+    method: "get",
+    path: "/public/status",
+    fastifyPath: "/public/status",
+    summary: "Read public service status, 90-day uptime rollups, and recent notices",
+    tags: ["system"],
+    auth: "public",
+    contractMaturity: "consumer-adopted",
+    responses: {
+      "200": {
+        description: "Current operational state, 90-day daily uptime ticks, trailing 24h latency, and recent public notices.",
+        schema: publicStatusResponseSchema,
+      },
     },
   },
   {
