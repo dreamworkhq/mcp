@@ -120,6 +120,13 @@ export const turnRequestSchema = z.object({
     // is not a continuation carries null after parsing.
     .nullish()
     .default(null),
+  /**
+   * Optional SMS-to-web handoff id (`card:<id>:open:<ts>`, `card:<id>:send:<sendId>`,
+   * or `task:<id>`) passed when the person clicks Continue on the resting-orb
+   * handoff card so the turn resolves the exact selected SMS event even if a
+   * newer text arrived after the dock probe.
+   */
+  smsHandoffId: z.string().min(1).max(120).nullish(),
 });
 
 export type TurnRequest = z.infer<typeof turnRequestSchema>;
