@@ -105,7 +105,7 @@ check only keep the map honest about the actions that do exist.
 | `update_autopilot_settings` | Change the hard minimum score shown in Matches (50–97, null restores 70), use the person's default resume instead of tailoring, or turn on or off `requireSalaryMinimum`, which skips roles whose posted pay tops out below the minimum salary in profile preferences (roles with no posted pay still go). | Writes | Confirmation (explicit_verb) |
 | `update_communication_preferences` | Change which emails this person receives; send only the categories that change. | Writes | Receipt, undo for 8s |
 | `update_preferences` | Change the person's stated preferences as a merge patch: send only the keys that change. | Writes | Receipt |
-| `update_sms_preferences` | Pause, snooze until a future ISO timestamp, resume, or change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`) for Dream over iMessage/SMS. | Writes | Receipt, undo for 8s |
+| `update_sms_preferences` | Pause, snooze until a future ISO timestamp, resume, change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`), or save the person's time zone for Dream over iMessage/SMS. | Writes | Receipt, undo for 8s |
 
 ## In our app only
 

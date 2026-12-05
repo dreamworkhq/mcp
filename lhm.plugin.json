@@ -3392,7 +3392,7 @@
     {
       "name": "update_sms_preferences",
       "title": "Change text message preferences",
-      "description": "Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle.",
+      "description": "Updates pause/snooze state, proactive match cadence (normal, daily_1, high_only_90), or the time zone texts are timed by, for a connected Dream SMS/iMessage handle without removing the handle.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3415,6 +3415,11 @@
               "daily_1",
               "high_only_90"
             ]
+          },
+          "timezone": {
+            "description": "The IANA time zone of the place they said they are in, such as America/Chicago. Only from what they told you, never a guess.",
+            "type": "string",
+            "maxLength": 64
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#"

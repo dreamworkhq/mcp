@@ -811,7 +811,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "update_sms_preferences",
-    purpose: "Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle.",
+    purpose: "Updates pause/snooze state, proactive match cadence (normal, daily_1, high_only_90), or the time zone texts are timed by, for a connected Dream SMS/iMessage handle without removing the handle.",
     calls: "POST /assistant/actions/update_sms_preferences",
   },
   {

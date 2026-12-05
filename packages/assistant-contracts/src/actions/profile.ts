@@ -966,7 +966,7 @@ export const profileActions = [
     risk: "cheap",
     title: "Change text message preferences",
     description:
-      "Pause, snooze until a future ISO timestamp, resume, or change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`) for Dream over iMessage/SMS. Keeps the connected phone or iMessage handle intact so resuming needs no re-activation text. Requires an already-connected text handle; never activates or removes texting.",
+      "Pause, snooze until a future ISO timestamp, resume, change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`), or save the person's time zone for Dream over iMessage/SMS. Texts are timed by that zone, and none is started while it is missing. Keeps the connected phone or iMessage handle intact so resuming needs no re-activation text. Pausing, resuming and cadence require an already-connected text handle; saving a zone does not, and it also times the person's emails. Never activates or removes texting.",
     input: z.object({
       paused: z
         .boolean()
@@ -985,6 +985,13 @@ export const profileActions = [
         .describe(
           "Proactive match frequency: normal (up to 3/day, 90%+ up to 5/day), daily_1 (dial back to 1/day), or high_only_90 (90%+ roles only).",
         ),
+      timezone: z
+        .string()
+        .max(64)
+        .optional()
+        .describe(
+          "The IANA time zone of the place they said they are in, such as America/Chicago. Only from what they told you, never a guess.",
+        ),
     }),
     output: receiptSchema,
     authorization: { mode: "receipt", undoWindowMs: 8_000 },
@@ -994,7 +1001,7 @@ export const profileActions = [
     mcp: {
       expose: true,
       description:
-        "Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle.",
+        "Updates pause/snooze state, proactive match cadence (normal, daily_1, high_only_90), or the time zone texts are timed by, for a connected Dream SMS/iMessage handle without removing the handle.",
       readOnlyHint: false,
       openWorldHint: false,
       destructiveHint: false,

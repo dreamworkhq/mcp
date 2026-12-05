@@ -93,7 +93,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `update_autopilot_settings` | consequential | Changes the minimum Matches score from 50 to 97, with null restoring 70, the default-versus-tailored resume choice, or whether roles whose posted pay tops out below the profile's minimum salary are skipped. |
 | `update_communication_preferences` | cheap | Changes the supplied optional email categories while preserving omitted settings. |
 | `update_preferences` | cheap | Merges the supplied preference fields into the account's stored preferences and refreshes matching. |
-| `update_sms_preferences` | cheap | Updates pause/snooze state or proactive match cadence (normal, daily_1, high_only_90) for a connected Dream SMS/iMessage handle without removing the handle. |
+| `update_sms_preferences` | cheap | Updates pause/snooze state, proactive match cadence (normal, daily_1, high_only_90), or the time zone texts are timed by, for a connected Dream SMS/iMessage handle without removing the handle. |
 
 ### Additional tools
 
