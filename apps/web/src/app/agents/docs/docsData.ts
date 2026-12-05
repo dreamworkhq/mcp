@@ -705,6 +705,11 @@ export const MCP_TOOLS: McpTool[] = [
     calls: "POST /assistant/actions/mark_messages_read",
   },
   {
+    name: "message_team",
+    purpose: "Sends the person's problem report, feature request, or question to the Dreamwork support inbox, where the team answers by email.",
+    calls: "POST /assistant/actions/message_team",
+  },
+  {
     name: "move_pipeline",
     purpose: "Moves one role's board card to the requested column using the account holder's reported state.",
     calls: "POST /assistant/actions/move_pipeline",

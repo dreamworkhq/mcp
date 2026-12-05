@@ -47,7 +47,7 @@ check only keep the map honest about the actions that do exist.
 
 ## Over MCP
 
-55 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
+56 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
 
 | Capability | What it does | Reads or writes | Authorization |
 |------------|--------------|-----------------|---------------|
@@ -88,6 +88,7 @@ check only keep the map honest about the actions that do exist.
 | `list_tasks` | List what the assistant has recently done for this person, newest first, across both the site and MCP; `status` narrows it to work still running or work that failed. | Reads | The key alone |
 | `mark_applied_offsite` | Record that the person applied to a role themselves, outside Dreamwork, so the role stops coming back in their matches and Autopilot never applies to it again. | Writes | Receipt |
 | `mark_messages_read` | Mark exact recruiter messages read, the way opening them in Messages does. | Writes | Receipt |
+| `message_team` | Send the person's problem report, feature request, or question for a human to the Dreamwork support inbox, where the team reads it and answers by email. | Writes | Receipt |
 | `move_pipeline` | Record where a role actually stands by moving its card to another column. | Writes | Receipt, undo for 60s |
 | `parse_preferences_text` | Turn one sentence describing several preferences at once — "remote only, no crypto, AI-native companies" — into keys and apply them. | Writes | Receipt |
 | `prepare_applications` | Save and prepare materials for up to 10 roles in one call, one role after another: a role not yet saved is saved, then its tailored resume, cover letter and answers are written. | Writes | Receipt |

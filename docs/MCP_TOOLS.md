@@ -76,6 +76,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `list_tasks` | read | Returns recent account-owned assistant actions, newest first, across the site and MCP. |
 | `mark_applied_offsite` | cheap | Records an application the account holder submitted outside Dreamwork. |
 | `mark_messages_read` | cheap | Marks the specified recruiter messages read within one thread. |
+| `message_team` | cheap | Sends the person's problem report, feature request, or question to the Dreamwork support inbox, where the team answers by email. |
 | `move_pipeline` | cheap | Moves one role's board card to the requested column using the account holder's reported state. |
 | `parse_preferences_text` | cheap | Parses a sentence describing job preferences, applies supported fields and returns applied values and unparsed fragments. |
 | `prepare_applications` | async | Saves and prepares materials for up to ten specified roles sequentially without submitting applications. |
