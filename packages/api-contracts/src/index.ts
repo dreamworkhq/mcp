@@ -236,6 +236,7 @@ export {
   recommendedListingsResponseSchema,
 } from "./schemas/listings.js";
 export {
+  applicationApplyStageSchema,
   applicationRecoveryActionSchema,
   applicationSubmissionDispositionSchema,
   applicationSubmissionSummarySchema,
@@ -325,6 +326,7 @@ import type {
   prepareJobResponseSchema,
 } from "./schemas/jobs.js";
 import type {
+  applicationApplyStageSchema,
   applicationRecoveryActionSchema,
   applicationSubmissionSummarySchema,
   pipelineItemSchema,
@@ -377,6 +379,7 @@ export type JobResponse = z.infer<typeof jobResponseSchema>;
 export type PrepareJobResponse = z.infer<typeof prepareJobResponseSchema>;
 export type PipelineItem = z.infer<typeof pipelineItemSchema>;
 export type PipelineResponse = z.infer<typeof pipelineResponseSchema>;
+export type ApplicationApplyStage = z.infer<typeof applicationApplyStageSchema>;
 export type ApplicationRecoveryAction = z.infer<
   typeof applicationRecoveryActionSchema
 >;

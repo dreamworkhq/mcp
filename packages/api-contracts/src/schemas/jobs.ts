@@ -7,6 +7,10 @@ import {
   jobStatusSchema,
   uuidString,
 } from "./common.js";
+import {
+  applicationSubmissionSummarySchema,
+  productPipelineStatusSchema,
+} from "./pipeline.js";
 
 /**
  * Wire truth of a `jobs` table row as returned verbatim by
@@ -57,6 +61,25 @@ export const jobResponseSchema = responseComponent(
   {
     id: "JobResponse",
     description: "Single job read scoped to the authenticated user.",
+  },
+);
+
+/** `GET /jobs/:id/application-progress` 200 body. */
+export const jobApplicationProgressResponseSchema = responseComponent(
+  z.object({
+    jobId: uuidString,
+    matchStatus: productPipelineStatusSchema,
+    applicationId: uuidString.nullable(),
+    submissionStatus: z.string().nullable(),
+    submission: applicationSubmissionSummarySchema.nullable(),
+    employerConfirmedAt: isoDateTime.nullable(),
+    /** Whether user material writes are currently allowed on the latest application row (same SQL predicate as applicationContentWriteGuard). */
+    materialsEditable: z.boolean().nullable().optional(),
+  }),
+  {
+    id: "JobApplicationProgressResponse",
+    description:
+      "Lightweight submission-progress read for polling the standalone pack page without loading conversations, interviews, resume PDFs, or match scores.",
   },
 );
 

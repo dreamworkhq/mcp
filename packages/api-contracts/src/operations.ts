@@ -98,6 +98,7 @@ import {
   filteredMailShowRequestSchema,
 } from "./schemas/filtered-mail.js";
 import {
+  jobApplicationProgressResponseSchema,
   jobListResponseSchema,
   jobResponseSchema,
   listJobsQuery,
@@ -1151,6 +1152,38 @@ export const operations: readonly OperationDescriptor[] = [
       "200": {
         description: "The job.",
         schema: jobResponseSchema,
+      },
+      "401": unauthorized,
+      "404": {
+        description: "No job with this id belongs to the user.",
+        schema: errorResponseSchema,
+      },
+    },
+  },
+  {
+    operationId: "getJobApplicationProgress",
+    method: "get",
+    path: "/jobs/{id}/application-progress",
+    fastifyPath: "/jobs/:id/application-progress",
+    summary: "Get one job's live application submission progress",
+    description:
+      "Lightweight submission-progress read for polling the standalone pack page while an application is preparing or sending.",
+    tags: ["jobs"],
+    auth: "user-session",
+    contractMaturity: "documented",
+    parameters: [
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        description: "Owned job id.",
+        schema: z.uuid(),
+      },
+    ],
+    responses: {
+      "200": {
+        description: "Current submission status, stage, and confirmation timestamp.",
+        schema: jobApplicationProgressResponseSchema,
       },
       "401": unauthorized,
       "404": {

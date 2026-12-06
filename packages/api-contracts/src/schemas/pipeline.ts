@@ -90,9 +90,27 @@ export const applicationSubmissionDispositionSchema = sharedComponent(
   },
 );
 
+export const applicationApplyStageSchema = sharedComponent(
+  z.enum([
+    "preparing",
+    "queued",
+    "opening_form",
+    "filling_form",
+    "reviewing",
+    "submitting",
+  ]),
+  {
+    id: "ApplicationApplyStage",
+    description:
+      "Customer-facing live progress stage while an application is in_progress. Null when not in_progress or when no granular stage is reported.",
+  },
+);
+
 export const applicationSubmissionSummarySchema = responseComponent(
   z.object({
     disposition: applicationSubmissionDispositionSchema,
+    /** Current live apply stage while disposition is in_progress; null otherwise or when unavailable. */
+    stage: applicationApplyStageSchema.nullable(),
     /** How a submitted disposition is known. Null unless submitted. */
     proof: z
       .enum([
