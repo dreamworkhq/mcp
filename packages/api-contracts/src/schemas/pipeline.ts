@@ -356,4 +356,11 @@ export const pipelineQuery = {
     .literal("matchPercent")
     .optional()
     .describe("`matchPercent` adds each card's match percent, scored against the feed."),
+  listingIds: z
+    .string()
+    .min(1)
+    .optional()
+    .describe(
+      "Comma-separated corpus listing UUIDs (1-100) to scope the board lookup to matching listing-backed rows.",
+    ),
 };

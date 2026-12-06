@@ -1747,6 +1747,14 @@ export const operations: readonly OperationDescriptor[] = [
           "Set to `matchPercent` to include each card's match percent, scored against the feed.",
         schema: pipelineQuery.include,
       },
+      {
+        name: "listingIds",
+        in: "query",
+        required: false,
+        description:
+          "Comma-separated corpus listing UUIDs (1-100) to limit the board query to rows matching `metadata.listingId`.",
+        schema: pipelineQuery.listingIds,
+      },
     ],
     responses: {
       "200": {
