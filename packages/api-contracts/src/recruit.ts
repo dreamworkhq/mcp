@@ -36,6 +36,12 @@ export type RecruitDimensionKey =
 
 export type RecruitDimension = { key: RecruitDimensionKey; score: number };
 
+/**
+ * Where a candidate lives against a role bound to one country: there,
+ * somewhere else (and willing to relocate), or nowhere we can tell.
+ */
+export type RecruitHome = "local" | "elsewhere" | "unknown";
+
 export type RecruitCandidate = {
   /** Stable per person across searches, never the profile id. */
   candidateId: string;
@@ -46,6 +52,8 @@ export type RecruitCandidate = {
   yearsExperience: number | null;
   industry: string | null;
   metro: string | null;
+  /** Null when the role is open to any country, and on cards stored before this was read. */
+  home: RecruitHome | null;
   experience: Array<{ title: string; employer: string | null; years: string | null }>;
   skills: Array<{ name: string; matched: boolean }>;
   dimensions: RecruitDimension[];
@@ -64,6 +72,8 @@ export type RecruitJobCard = {
   salary: string | null;
   /** Under ten words. */
   tagline: string | null;
+  /** The one country the hire must work in. Null when any will do; absent on cards stored before this was kept. */
+  country?: { code: string; name: string } | null;
 };
 
 export type RecruitSearch = {

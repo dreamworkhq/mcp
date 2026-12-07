@@ -430,7 +430,7 @@ export type MatchIdCheckResponse =
 export type MatchPreviewStage = "reading" | RecruitSearchStage;
 
 /** The anonymous card a signed-in company sees before a yes, with no vote or intro. */
-export type MatchPreviewCard = Omit<RecruitCandidate, "vote" | "intro">;
+export type MatchPreviewCard = Omit<RecruitCandidate, "vote" | "intro" | "home">;
 
 export type MatchPreviewStartRequest = { url: string };
 

@@ -503,6 +503,7 @@ export type {
   RecruitCreateSearchRequest,
   RecruitDimension,
   RecruitDimensionKey,
+  RecruitHome,
   RecruitIntroResponse,
   RecruitIntroStatus,
   RecruitIntroUsage,
