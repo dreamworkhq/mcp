@@ -188,6 +188,8 @@ export const applicationsAwaitingAnswersResponseSchema = responseComponent(
       .object({
         /** The job id the dashboard's `?app=` parameter opens. */
         jobId: uuidString,
+        /** The exact waiting application id for `?appId=` when a job has sibling waits. */
+        applicationId: uuidString.optional(),
         company: z.string(),
         title: z.string(),
         /** How many of its questions are still open. */

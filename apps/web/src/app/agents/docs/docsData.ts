@@ -601,7 +601,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_pipeline",
-    purpose: "Returns saved and applied roles as board cards with column, submissionStatus (send state such as not_started, queued, applying, applied, failed, canceled), match percent, salary, application id and last-updated time.",
+    purpose: "Returns saved and applied roles as board cards plus precomputed counts and summary stats (total and summary.uniqueCompanies honor status; counts, summary.appliedUniqueCompanies, summary.appliedLast7Days, summary.appliedLast30Days, and summary.awaitingYourAnswers cover the loaded board window, bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling).",
     calls: "POST /assistant/actions/get_pipeline",
   },
   {

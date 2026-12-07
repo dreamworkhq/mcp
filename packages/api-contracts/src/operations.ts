@@ -1179,6 +1179,14 @@ export const operations: readonly OperationDescriptor[] = [
         description: "Owned job id.",
         schema: z.uuid(),
       },
+      {
+        name: "applicationId",
+        in: "query",
+        required: false,
+        description:
+          "Optional application id to pin submission-progress reads to one sibling application.",
+        schema: z.uuid(),
+      },
     ],
     responses: {
       "200": {

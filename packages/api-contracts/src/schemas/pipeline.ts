@@ -38,14 +38,20 @@ export const pipelineBenefitsSchema = responseComponent(
 
 /**
  * Display submission status: the worker status enum plus the derived
- * "canceled" value (a failed application carrying a user-cancellation marker).
+ * "canceled" (a failed application carrying a user-cancellation marker) and
+ * "awaiting_confirmation" (a parked wait carrying unconfirmed submission
+ * evidence) values.
  */
 export const submissionStatusSchema = responseComponent(
-  z.union([jobStatusSchema, z.literal("canceled")]),
+  z.union([
+    jobStatusSchema,
+    z.literal("canceled"),
+    z.literal("awaiting_confirmation"),
+  ]),
   {
     id: "SubmissionStatus",
     description:
-      "Worker status for display, or \"canceled\" when a failed application was user-canceled.",
+      'Worker status for display, "canceled" when a failed application was user-canceled, or "awaiting_confirmation" when a parked application has unconfirmed submission evidence.',
   },
 );
 
@@ -190,6 +196,13 @@ export const pipelineItemSchema = responseComponent(
     applicationId: uuidString.nullable(),
     listingId: z.string().optional(),
     /**
+     * Listing IDs absorbed into this card during board deduplication when a
+     * private import outranks its listing-backed duplicate. Kept separate from
+     * `listingId` so pack links open the winning private job while lookups by
+     * listing ID still find this card.
+     */
+    mergedListingIds: z.array(z.string()).optional(),
+    /**
      * The recruiter Messages thread attached to this application, when one
      * exists. The pipeline row CTA ("Reply to employer") deep-links to
      * `/messages?thread=<id>` with it; null on a card with no conversation
@@ -198,6 +211,14 @@ export const pipelineItemSchema = responseComponent(
     threadId: uuidString.nullable(),
     title: z.string(),
     company: z.string(),
+    /** Canonical `companies.id` when backed by a registered company row. */
+    companyId: uuidString.nullable().optional(),
+    /**
+     * True when `company` came from a verified/identified donor (such as a
+     * merged Dreamwork listing or completed import) even if the winning card's
+     * own `importStatus` is still `pending` or `failed`.
+     */
+    companyIdentified: z.boolean().optional(),
     companyDomain: z.string().nullable(),
     companyLogoUrl: z.string().nullable(),
     companyDescription: z.string().nullable(),
@@ -297,12 +318,32 @@ export const pipelineItemSchema = responseComponent(
       })
       .nullable(),
     /**
+     * Present on `waiting_for_user_input` cards: true when at least one open
+     * `application_input_requests` row exists, false when all answers are saved
+     * and nothing remains to ask.
+     */
+    hasOpenInputRequests: z.boolean().optional(),
+    /**
      * PON-3868: null until an apply has been requested for the row (a saved
      * job with only a prepared pack has no submission to describe).
      */
     submission: applicationSubmissionSummarySchema.nullable(),
+    /**
+     * When a single job has an earlier confirmed (`submitted` or
+     * `user_reported`) application row while a newer active attempt won the
+     * visible card, carries the confirmed submission facts so summary totals
+     * still count the role.
+     */
+    priorSubmission: z
+      .object({
+        disposition: z.enum(["submitted", "user_reported"]),
+        submittedAt: isoDateTime.nullable(),
+      })
+      .optional(),
     /** Only a manually recorded job with no submission attempt can be reset. */
     canUndoApplied: z.boolean(),
+    /** Monotonic per-job pipeline status revision for optimistic concurrency fencing. */
+    pipelineStatusVersion: z.int().nonnegative().optional(),
     /**
      * An application was asked for: an apply was requested or is running, an
      * apply is waiting on the pack, Apply was pressed

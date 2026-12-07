@@ -60,7 +60,7 @@ export const pipelineActions = [
     risk: "read",
     title: "Read the pipeline",
     description:
-      "Read every role the person has saved, applied to, or heard back about, as board cards with their column, `submissionStatus` (whether an apply is `not_started`, `queued`/`applying`, `waiting_for_user_input`, `applied`, `failed`, or `canceled`), match percent, pay, the application id when one exists, and when each was last updated. Use it for \"what have I applied to\", \"what is still sending\", and to find the application id another action needs. Report `total` as the number and list `cards`, which `complete` says may be only the first `limit` (or capped at the 500-card board window); `counts` covers every column in the loaded window whatever the filter. The column is display state — `get_application_status` is the only action that checks whether an employer received, read or replied to anything.",
+      "Read saved and applied roles as board cards along with precomputed `counts` and `summary` stats (`total` and `summary.uniqueCompanies` honor `status`; `counts`, `summary.appliedUniqueCompanies`, `summary.appliedLast7Days`, `summary.appliedLast30Days`, and `summary.awaitingYourAnswers` cover the loaded board window, which is bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling). Each card carries its column, `submissionStatus` (`not_started`, `queued`/`applying`, `waiting_for_user_input`, `awaiting_confirmation`, `applied`, `failed`, or `canceled`), match percent, pay, application id when one exists, and last-updated time. Use it for \"what have I applied to\", \"what is still sending\", board counts, and to find the application id another action needs. Report `total`, `counts`, and `summary` directly instead of manually counting `cards`; when `summary.windowTruncated` is true, an upstream limit (the 1,000-row pre-deduplication fetch cap or the 500-card ceiling) was hit, so `total`, `counts`, and `summary` can be lower bounds even when fewer than 500 cards were returned. For count or summary questions pass a small `limit` (e.g. 5); `complete` says whether `cards` itself holds every matching role. The column is display state — `get_application_status` is the only action that checks whether an employer received, read or replied to anything.",
     input: z.object({
       status: pipelineStatusSchema.optional(),
       limit: z
@@ -89,6 +89,27 @@ export const pipelineActions = [
       total: z.int(),
       /** Whether `cards` holds every matching card, or only the first `limit`. */
       complete: z.boolean(),
+      /**
+       * Precomputed counts over the entire loaded board window (before `limit`
+       * slices `cards`) so company counts, recent application windows, and
+       * needs-input counts answer directly without scanning or truncating cards.
+       */
+      summary: z
+        .object({
+          /** Distinct non-empty companies across all matching cards (honoring `status` when set) before `limit`. */
+          uniqueCompanies: z.int(),
+          /** Distinct non-empty companies across confirmed or user-reported submitted applications in the loaded board window (regardless of `status` filter or later column changes such as REJECTED). */
+          appliedUniqueCompanies: z.int(),
+          /** Roles in the loaded board window with a submission `appliedAt` in the past 7 days (up to now, plus noon-UTC date-only stamps up to tomorrow UTC; excluding other future timestamps). */
+          appliedLast7Days: z.int(),
+          /** Roles in the loaded board window with a submission `appliedAt` in the past 30 days (up to now, plus noon-UTC date-only stamps up to tomorrow UTC; excluding other future timestamps). */
+          appliedLast30Days: z.int(),
+          /** Roles in the loaded board window currently waiting on the person's answers. */
+          awaitingYourAnswers: z.int(),
+          /** True when the upstream board load hit either the 1,000-row pre-deduplication job fetch cap or the 500-card window ceiling, meaning `total`, `counts`, and `summary` can be lower bounds even when fewer than 500 cards were returned. */
+          windowTruncated: z.boolean(),
+        })
+        .optional(),
     }),
     authorization: { mode: "none" },
     anchor: { route: "/dashboard", target: "pipeline.board" },
@@ -97,7 +118,7 @@ export const pipelineActions = [
     mcp: {
       expose: true,
       description:
-        `Returns saved and applied roles as board cards with column, submissionStatus (send state such as not_started, queued, applying, applied, failed, canceled), match percent, salary, application id and last-updated time. total and counts cover all matching records in the loaded board window (up to 500 cards); complete identifies whether cards are truncated by limit or the 500-card window. limit defaults to ${PIPELINE_LIMIT_DEFAULT} cards and accepts up to ${PIPELINE_LIMIT_MAX}; there is no next page, so when complete is false narrow the read with status. Column values describe board state and do not establish employer receipt or response.`,
+        `Returns saved and applied roles as board cards plus precomputed counts and summary stats (total and summary.uniqueCompanies honor status; counts, summary.appliedUniqueCompanies, summary.appliedLast7Days, summary.appliedLast30Days, and summary.awaitingYourAnswers cover the loaded board window, bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling). Each card includes column, submissionStatus (not_started, queued, applying, waiting_for_user_input, awaiting_confirmation, applied, failed, canceled), match percent, salary, application id and last-updated time. summary.windowTruncated is true whenever either upstream limit was hit (so total, counts, and summary can be lower bounds even with fewer than 500 deduplicated cards), and complete identifies whether cards are truncated by limit or an upstream window cap. limit defaults to ${PIPELINE_LIMIT_DEFAULT} cards and accepts up to ${PIPELINE_LIMIT_MAX}; use a small limit when you only need totals or summary counts, and narrow with status when listing cards. Column values describe board state and do not establish employer receipt or response.`,
       readOnlyHint: true,
       openWorldHint: false,
     },

@@ -238,6 +238,12 @@ export const viewActions = [
       matchId: z
         .string()
         .describe("The `matchId` of a row in the situation's list."),
+      applicationId: z
+        .string()
+        .optional()
+        .describe(
+          "Optional `applicationId` when multiple visible rows share the same `matchId`.",
+        ),
       doc: z
         .enum(["description", "resume", "cover_letter", "answers"])
         .optional()

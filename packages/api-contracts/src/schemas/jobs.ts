@@ -32,6 +32,12 @@ export const jobRecordSchema = responseComponent(
     status: jobStatusSchema,
     createdAt: isoDateTime,
     updatedAt: isoDateTime,
+    /**
+     * Listing IDs absorbed into a winning private import during
+     * `GET /jobs?listingId=...` resolution when a 1:1 URL-merged private job
+     * outranks its listing-backed duplicate.
+     */
+    mergedListingIds: z.array(z.string()).optional(),
   }),
   {
     id: "JobRecord",
@@ -69,6 +75,7 @@ export const jobApplicationProgressResponseSchema = responseComponent(
   z.object({
     jobId: uuidString,
     matchStatus: productPipelineStatusSchema,
+    pipelineStatusVersion: z.number().int().nonnegative().optional(),
     applicationId: uuidString.nullable(),
     submissionStatus: z.string().nullable(),
     submission: applicationSubmissionSummarySchema.nullable(),
