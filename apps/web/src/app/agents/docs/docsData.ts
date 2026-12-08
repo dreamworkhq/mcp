@@ -671,7 +671,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_updates_since",
-    purpose: "Returns new matches, board-status changes, employer-mail threads and Autopilot state since the supplied timestamp.",
+    purpose: "Returns new matches, board-status changes, employer-mail threads, roles Dreamwork sent by First Look email or text (sentToYou, at most seven days back) and Autopilot state since the supplied timestamp.",
     calls: "POST /assistant/actions/get_updates_since",
   },
   {

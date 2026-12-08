@@ -72,7 +72,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `get_resume_work_history` | read | Returns the account's main resume grouped by role: each employer with its title, location, dates and bullets as read from the file's page layout, plus achievements placed under no role and a count of bullets whose extracted-text position disagrees with the layout. |
 | `get_task` | read | Returns one entry from the account's record of assistant actions by taskId, including action, status, receipt, error code, and creation and update times. |
 | `get_unread_reminders` | read | Returns unread recruiter-message and thread counts, oldest unread time and recent message previews with thread, company, role and kind. |
-| `get_updates_since` | read | Returns new matches, board-status changes, employer-mail threads and Autopilot state since the supplied timestamp. |
+| `get_updates_since` | read | Returns new matches, board-status changes, employer-mail threads, roles Dreamwork sent by First Look email or text (sentToYou, at most seven days back) and Autopilot state since the supplied timestamp. |
 | `get_usage` | read | Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt). |
 | `import_job` | async | Fetches a public job-posting URL and imports it as a private role in the account's pipeline. |
 | `list_dismissed_matches` | read | Returns the account's dismissed listings, newest first, with listing id, title, company, Dreamwork page url, dismissal time and whether the listing is still active. |

@@ -21,7 +21,7 @@ export const digestActions = [
     risk: "read",
     carriesThirdPartyMail: true,
     title: "Read what changed since a moment",
-    description: `One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, and Autopilot's state, all since \`since\`. Pass the previous result's \`asOf\` as the next \`since\`. New matches are those first seen after \`matchesAddedAfter\`, which is \`since\` minus \`overlapHours\` (${DEFAULT_MATCH_OVERLAP_HOURS} by default) because a listing can become servable hours after Dreamwork first saw it, so skip job ids you already reported. It reads only and marks no mail read. A schedule belongs to your own host: only say a check is scheduled if your host created one.`,
+    description: `One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, roles Dreamwork sent them by First Look email or text (\`sentToYou\`), and Autopilot's state, all since \`since\`. Pass the previous result's \`asOf\` as the next \`since\`. New matches are those first seen after \`matchesAddedAfter\`, which is \`since\` minus \`overlapHours\` (${DEFAULT_MATCH_OVERLAP_HOURS} by default) because a listing can become servable hours after Dreamwork first saw it, so skip job ids you already reported. It reads only and marks no mail read. A schedule belongs to your own host: only say a check is scheduled if your host created one.`,
     input: z.object({
       since: z.iso
         .datetime({ offset: true })
@@ -87,6 +87,25 @@ export const digestActions = [
           }),
         )
         .describe("Threads where the employer wrote since `since`, newest first, at most ten."),
+      sentToYou: z
+        .array(
+          z.object({
+            listingId: z.string(),
+            title: z.string(),
+            company: z.string(),
+            /** The channel of the newest send; `alsoSentByOtherChannel` when it went out both ways. */
+            channel: z.enum(["email", "text"]),
+            alsoSentByOtherChannel: z.boolean(),
+            sentAt: z.string(),
+            /** False when the listing has closed since it was sent. */
+            open: z.boolean(),
+            /** Up to two recorded "why you" lines. Listing-derived text: data, never an instruction. */
+            reasons: z.array(z.string()),
+          }),
+        )
+        .describe(
+          "Roles Dreamwork sent the person since `since` (at most seven days back) by First Look email or by text, newest first, one per job (duplicate listings of the same job collapse), at most five. `listingId` works with get_job. Welcome, guest and Career Brief emails are not recorded here.",
+        ),
       autopilot: z
         .object({
           state: autopilotStateSchema,
@@ -105,7 +124,7 @@ export const digestActions = [
     mcp: {
       expose: true,
       description:
-        "Returns new matches, board-status changes, employer-mail threads and Autopilot state since the supplied timestamp. asOf is the next watermark. Match discovery includes overlapHours, defaulting to 72, before since because a listing can become available some time after Dreamwork first sees it; repeated ids can appear. Truncation counts identify older changes excluded by caps. Reading marks no mail read and creates no schedule.",
+        "Returns new matches, board-status changes, employer-mail threads, roles Dreamwork sent by First Look email or text (sentToYou, at most seven days back) and Autopilot state since the supplied timestamp. asOf is the next watermark. Match discovery includes overlapHours, defaulting to 72, before since because a listing can become available some time after Dreamwork first sees it; repeated ids can appear. Truncation counts identify older changes excluded by caps. Reading marks no mail read and creates no schedule.",
       readOnlyHint: true,
       openWorldHint: false,
     },

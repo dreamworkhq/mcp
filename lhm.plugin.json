@@ -1625,7 +1625,7 @@
     {
       "name": "get_updates_since",
       "title": "Read what changed since a moment",
-      "description": "Returns new matches, board-status changes, employer-mail threads and Autopilot state since the supplied timestamp. asOf is the next watermark. Match discovery includes overlapHours, defaulting to 72, before since because a listing can become available some time after Dreamwork first sees it; repeated ids can appear. Truncation counts identify older changes excluded by caps. Reading marks no mail read and creates no schedule.",
+      "description": "Returns new matches, board-status changes, employer-mail threads, roles Dreamwork sent by First Look email or text (sentToYou, at most seven days back) and Autopilot state since the supplied timestamp. asOf is the next watermark. Match discovery includes overlapHours, defaulting to 72, before since because a listing can become available some time after Dreamwork first sees it; repeated ids can appear. Truncation counts identify older changes excluded by caps. Reading marks no mail read and creates no schedule.",
       "inputSchema": {
         "type": "object",
         "properties": {
