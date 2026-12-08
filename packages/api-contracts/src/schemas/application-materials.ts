@@ -150,3 +150,24 @@ export const applicationMaterialsResponseSchema = responseComponent(
     description: "The persisted material revision returned after an edit.",
   },
 );
+
+export const applicationMaterialsConflictResponseSchema = responseComponent(
+  z.object({
+    error: z.enum([
+      "application_materials_locked",
+      "application_materials_changed",
+      "application_resume_required",
+      "application_resume_unrenderable",
+    ]),
+    message: z.string(),
+  }),
+  {
+    id: "ApplicationMaterialsConflictResponse",
+    description:
+      "Conflict returned when updating application materials fails because materials are locked, stale, missing resume content, or unrenderable.",
+  },
+);
+
+export type ApplicationMaterialsConflictCode = z.infer<
+  typeof applicationMaterialsConflictResponseSchema
+>["error"];

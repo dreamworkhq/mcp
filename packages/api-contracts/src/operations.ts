@@ -20,6 +20,7 @@ import {
 } from "./schemas/job-landings.js";
 import { startupJobsResearchResponseSchema } from "./schemas/startup-research.js";
 import {
+  applicationMaterialsConflictResponseSchema,
   applicationMaterialsResponseSchema,
   applicationMaterialsUpdateRequestSchema,
   applicationResumeVariantSchema,
@@ -230,7 +231,7 @@ export const operations: readonly OperationDescriptor[] = [
       "409": {
         description:
           "Revision changed, materials are locked for sending, or the selected resume is unavailable.",
-        schema: errorResponseSchema,
+        schema: applicationMaterialsConflictResponseSchema,
       },
     },
   },

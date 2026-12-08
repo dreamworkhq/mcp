@@ -86,6 +86,8 @@ export {
   startupJobsResearchResponseSchema,
 } from "./schemas/startup-research.js";
 export {
+  applicationMaterialsConflictResponseSchema,
+  type ApplicationMaterialsConflictCode,
   applicationMaterialsResponseSchema,
   applicationMaterialsSchema,
   applicationMaterialsUpdateRequestSchema,
