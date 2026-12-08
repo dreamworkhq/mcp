@@ -450,6 +450,11 @@ export const MCP_TOOLS: McpTool[] = [
     calls: "POST /jobs",
   },
   {
+    name: "analyze_fit",
+    purpose: "Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
+    calls: "POST /assistant/actions/analyze_fit",
+  },
+  {
     name: "answer_application_questions",
     purpose: "Submits person-stated answers to an application's open questions against actionVersion and each requestRevision.",
     calls: "POST /assistant/actions/answer_application_questions",
@@ -503,6 +508,11 @@ export const MCP_TOOLS: McpTool[] = [
     name: "edit_resume",
     purpose: "Revises one application's tailored resume using the supplied instruction, preserving its formatting and regenerating the PDF.",
     calls: "POST /assistant/actions/edit_resume",
+  },
+  {
+    name: "find_hiring_manager",
+    purpose: "Starts or reads the research for the likely hiring manager and recruiter of one listing: names, titles, confidence, LinkedIn profiles and likely work emails.",
+    calls: "POST /assistant/actions/find_hiring_manager",
   },
   {
     name: "forget_hypothesis",
@@ -573,6 +583,11 @@ export const MCP_TOOLS: McpTool[] = [
     name: "get_communication_preferences",
     purpose: "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences.",
     calls: "POST /assistant/actions/get_communication_preferences",
+  },
+  {
+    name: "get_company_profile",
+    purpose: "Returns one employer's profile from Dreamwork's job data: industry, size, description, hiring trend with open, new and closed role counts, top functions and locations, remote mix, posted pay range, common tech and a few open roles.",
+    calls: "POST /assistant/actions/get_company_profile",
   },
   {
     name: "get_generated_resumes",
@@ -733,6 +748,11 @@ export const MCP_TOOLS: McpTool[] = [
     name: "prepare_applications",
     purpose: "Saves and prepares materials for up to ten specified roles sequentially without submitting applications.",
     calls: "POST /assistant/actions/prepare_applications",
+  },
+  {
+    name: "prepare_interview",
+    purpose: "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data.",
+    calls: "POST /assistant/actions/prepare_interview",
   },
   {
     name: "remember_hypothesis",

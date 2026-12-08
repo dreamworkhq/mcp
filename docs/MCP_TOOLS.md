@@ -39,6 +39,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 
 | Tool | Risk | What it does |
 |------|------|--------------|
+| `analyze_fit` | read | Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps. |
 | `answer_application_questions` | consequential | Submits person-stated answers to an application's open questions against actionVersion and each requestRevision. |
 | `apply` | consequential | Submits one application to an employer under the account holder's name using the saved materials at expectedRevision. |
 | `cancel_apply` | cheap | Stops a queued or in-progress application when submission can still be prevented. |
@@ -49,6 +50,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `edit_answer` | cheap | Revises one employer-question answer identified by questionId; other answers and documents remain unchanged. |
 | `edit_cover_letter` | cheap | Revises an existing application's cover letter using the supplied instruction. |
 | `edit_resume` | cheap | Revises one application's tailored resume using the supplied instruction, preserving its formatting and regenerating the PDF. |
+| `find_hiring_manager` | async | Starts or reads the research for the likely hiring manager and recruiter of one listing: names, titles, confidence, LinkedIn profiles and likely work emails. |
 | `forget_hypothesis` | cheap | Deletes the specified unconfirmed career hypothesis from the account's stored hypotheses. |
 | `format_resume` | cheap | Changes alignment, bold, italic or underline formatting of a tailored resume without changing its words. |
 | `generate_pack` | async | Queues a tailored resume, cover letter and employer-question answers for one saved role. |
@@ -60,6 +62,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `get_autopilot_status` | read | Returns Autopilot state (on or off, matching the product switch, or unavailable when the plan does not include it), daily and monthly sent counts and plan limits, match-score floor, eligible and in-flight counts and nextRunAt, which is null unless the state is on. |
 | `get_career_record` | read | Returns resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields. |
 | `get_communication_preferences` | read | Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. |
+| `get_company_profile` | read | Returns one employer's profile from Dreamwork's job data: industry, size, description, hiring trend with open, new and closed role counts, top functions and locations, remote mix, posted pay range, common tech and a few open roles. |
 | `get_inbox` | read | Returns recruiter conversations ordered by newest activity, including role, message kind, unread state and whether the employer wrote last. |
 | `get_job` | read | Returns one role by id, whether saved or only listed, with full description, company, location and remote terms, salary, posted date, match score, saved state, board column, application id, material readiness and work-eligibility verdict. |
 | `get_pack_status` | read | Returns material preparation state for the specified application, board-card or listing ids: queued, generating, ready, partial, failed, stale, not_started or not_found. |
@@ -82,6 +85,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `move_pipeline` | cheap | Moves one role's board card to the requested column using the account holder's reported state. |
 | `parse_preferences_text` | cheap | Parses a sentence describing job preferences, applies supported fields and returns applied values and unparsed fragments. |
 | `prepare_applications` | async | Saves and prepares materials for up to ten specified roles sequentially without submitting applications. |
+| `prepare_interview` | read | Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data. |
 | `remember_hypothesis` | cheap | Stores an unconfirmed career hypothesis separately from established facts. |
 | `replace_application_document` | cheap | Replaces one application's resume or cover letter with the person's supplied text or raw-base64 PDF, DOCX, TXT or MD. |
 | `reply_to_recruiter` | consequential | Sends the supplied reply text to one existing recruiter conversation under the account holder's identity. |

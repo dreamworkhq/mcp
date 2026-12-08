@@ -10,6 +10,7 @@ import { needsInfoActions } from "./actions/needs-info.js";
 import { pipelineActions } from "./actions/pipeline.js";
 import { profileActions } from "./actions/profile.js";
 import { reminderActions } from "./actions/reminders.js";
+import { researchActions } from "./actions/research.js";
 import { statusActions } from "./actions/status.js";
 import { viewActions as viewActionDefinitions } from "./actions/view.js";
 
@@ -33,6 +34,7 @@ export const ACTIONS = [
   ...statusActions,
   ...digestActions,
   ...marketActions,
+  ...researchActions,
   ...applyActions,
   ...friendActions,
   ...viewActionDefinitions,

@@ -119,6 +119,32 @@
       }
     },
     {
+      "name": "analyze_fit",
+      "title": "Analyze fit for a role",
+      "description": "Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards."
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Analyze fit for a role",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "answer_application_questions",
       "title": "Answer the questions an application is waiting on",
       "description": "Submits person-stated answers to an application's open questions against actionVersion and each requestRevision. statedByPerson:true attests that the values came from the account holder. Answering the last open question queues the application to be submitted under the account holder's name. Always returns a confirmation hold first, whose summary quotes each question and answer; changed questions return a conflict to re-read.",
@@ -776,6 +802,36 @@
       }
     },
     {
+      "name": "find_hiring_manager",
+      "title": "Find who to contact for a role",
+      "description": "Starts or reads the research for the likely hiring manager and recruiter of one listing: names, titles, confidence, LinkedIn profiles and likely work emails. Starting it spends one of the account's Who to contact searches once it names someone; the feature is limited to some accounts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards."
+          },
+          "retry": {
+            "description": "Start a new run after a failed one. Send true only when the person asked to try again after you told them it failed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Find who to contact for a role",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
       "name": "forget_hypothesis",
       "title": "Forget a guess",
       "description": "Deletes the specified unconfirmed career hypothesis from the account's stored hypotheses. Existing confirmed career facts and stated preferences are unaffected.",
@@ -1140,6 +1196,32 @@
       },
       "annotations": {
         "title": "Read communication preferences",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_company_profile",
+      "title": "Read a company profile",
+      "description": "Returns one employer's profile from Dreamwork's job data: industry, size, description, hiring trend with open, new and closed role counts, top functions and locations, remote mix, posted pay range, common tech and a few open roles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Company name or domain, e.g. \"stripe.com\" or \"Stripe\"."
+          }
+        },
+        "required": [
+          "company"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Read a company profile",
         "readOnlyHint": true,
         "destructiveHint": false,
         "openWorldHint": false
@@ -2131,6 +2213,32 @@
         "title": "Prepare applications for several roles",
         "readOnlyHint": false,
         "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "prepare_interview",
+      "title": "Prepare for an interview",
+      "description": "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards."
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Prepare for an interview",
+        "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       }
     },

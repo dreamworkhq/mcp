@@ -47,10 +47,11 @@ check only keep the map honest about the actions that do exist.
 
 ## Over MCP
 
-59 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
+63 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
 
 | Capability | What it does | Reads or writes | Authorization |
 |------------|--------------|-----------------|---------------|
+| `analyze_fit` | Compare the person's resume with what one role asks for, on six axes scored 1-10 (experience depth, impact, skillset, domain, leadership, trajectory), with the axes where they are strong and where the role asks for more. | Reads | The key alone |
 | `answer_application_questions` | Send the person's own answers to the questions an application is waiting on, read first with get_application_questions. | Writes | Confirmation (explicit_verb, unambiguous_target) |
 | `apply` | Submit the person's application to a real employer, under their name, with the materials currently saved for it. | Writes | Confirmation (explicit_verb, unambiguous_target, reviewed_revision) |
 | `cancel_apply` | Stop an application that is queued or mid-submission. | Writes | Receipt |
@@ -61,6 +62,7 @@ check only keep the map honest about the actions that do exist.
 | `edit_answer` | Revise a single answer to one of the employer's application questions. | Writes | Receipt, undo for 900s |
 | `edit_cover_letter` | Revise an existing cover letter against an instruction in the person's own words. | Writes | Receipt, undo for 900s |
 | `edit_resume` | Revise the tailored resume for one application against an instruction. | Writes | Receipt, undo for 900s |
+| `find_hiring_manager` | Find the likely hiring manager and recruiter for one listing, the "Who to contact" research on its job page: up to three people with title, confidence, LinkedIn and a likely work email. | Writes | Receipt |
 | `forget_hypothesis` | Delete a stored belief about the person, because it was wrong or they asked you to drop it. | Writes | Receipt |
 | `format_resume` | Change how part of the tailored resume looks without changing its words: center or left-align it, or bold/italic/underline it or a phrase in it. | Writes | Receipt, undo for 900s |
 | `generate_pack` | Write the person's materials for one saved role: a tailored resume, a cover letter, and answers to the employer's questions. | Writes | Receipt |
@@ -72,6 +74,7 @@ check only keep the map honest about the actions that do exist.
 | `get_autopilot_status` | Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Dashboard), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. | Reads | The key alone |
 | `get_career_record` | Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed. | Reads | The key alone |
 | `get_communication_preferences` | Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). | Reads | The key alone |
+| `get_company_profile` | Read what Dreamwork's own job data says about one employer: what it does, size, industry, whether its hiring is growing or contracting (open roles, roles opened and closed in the last 30 days), the functions and places it hires for most, its remote mix, posted pay range, common tech, and a few of its open roles. | Reads | The key alone |
 | `get_inbox` | List the person's recruiter conversations, newest activity first: who wrote, about which role, when, what kind of mail it was, whether the employer spoke last, whether anything is unread. | Reads | The key alone |
 | `get_job` | Read one role in full: title, company, location and remote terms, salary band, posted date, the description text, this person's match score, and whether the role is saved, in which board column, with an application and materials. | Reads | The key alone |
 | `get_pack_status` | Read where each application's materials stand: queued, generating, ready, partial, failed, stale (written from an earlier resume), not started, or not found; which assets were asked for and which landed; whether the person edited them; and the page where they review them. | Reads | The key alone |
@@ -94,6 +97,7 @@ check only keep the map honest about the actions that do exist.
 | `move_pipeline` | Record where a role actually stands by moving its card to another column. | Writes | Receipt, undo for 60s |
 | `parse_preferences_text` | Turn one sentence describing several preferences at once — "remote only, no crypto, AI-native companies" — into keys and apply them. | Writes | Receipt |
 | `prepare_applications` | Save and prepare materials for up to 10 roles in one call, one role after another: a role not yet saved is saved, then its tailored resume, cover letter and answers are written. | Writes | Receipt |
+| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. | Reads | The key alone |
 | `remember_hypothesis` | Write down something you believe about the person but were not told outright — "seems to be moving from IC to management". | Writes | Receipt |
 | `replace_application_document` | Replace one application's resume or cover letter with a document the person edited themselves: their pasted text, or their file (PDF, DOCX, TXT or MD) as raw base64. | Writes | Receipt, undo for 900s |
 | `reply_to_recruiter` | Send a reply into an existing recruiter conversation, as the person. | Writes | Confirmation (explicit_verb, unambiguous_target) |
@@ -113,7 +117,7 @@ check only keep the map honest about the actions that do exist.
 
 ## In our app only
 
-20 capabilities the MCP catalog does not offer. Each declares why in the registry, and the compiler refuses a withheld capability that does not.
+21 capabilities the MCP catalog does not offer. Each declares why in the registry, and the compiler refuses a withheld capability that does not.
 
 | Capability | What it does | Why it is not on MCP |
 |------------|--------------|----------------------|
@@ -134,6 +138,7 @@ check only keep the map honest about the actions that do exist.
 | `reveal_section` | Scroll one group of the Dashboard into view, and with `expand: true` open what it has folded away — the sent applications' "Show N more", the ones that did not go through (their own group, folded inside Archived), the closed roles, Autopilot's recommendations. | `needs_attached_browser` |
 | `reword_resume_line` | Change one line of the resume on the resume rewriter page, the way the person just described: "make that one shorter", "say I led the team of four", "start it with the result". | `needs_attached_browser`: The rewording lands in the review the person has open and is saved only by their own Save. |
 | `scroll_to` | Bring an anchor into view without marking it. | `needs_attached_browser` |
+| `search_jobs` | Search every open listing Dreamwork holds, not only the person's matches: by words in the title or company, company, function, seniority, remote, location, posting age and pay floor. | `duplicate_of_mcp_tool`: browse_listings serves the same index search on MCP, to guests too, with every filter and a cursor; this is its short form for a chat turn. |
 | `set_filters` | Change the Matches feed's filter tray, and show or hide the tray itself with `tray`: match quality, posted-within, work setting, location, function, seniority, internships, AI roles, pay, benefits, industry, plus the search box, the sort order, and the Matches/All jobs switch. | `needs_attached_browser` |
 | `start_friend_shortlist` | Builds a shareable page of the ten roles that best fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. | `unsafe_unattended`: Its routes are session-only, so an API key or OAuth token is refused. |
 | `update_application_materials` | Change what this one application will send: `resumeVariant` picks the person's own uploaded resume or the tailored one, `coverLetterIncluded` decides whether the letter goes with it. | `duplicate_of_mcp_tool`: the hand-written tool of this name also writes `resumeHtml` and `coverLetter` as free text, which nothing in this registry does. |
