@@ -26,6 +26,7 @@ import {
   type ActionRisk,
   type CapabilityMapRow,
   type OpenAiWithheldCapabilityRow,
+  type OverTextCapabilityRow,
   type WithheldCapabilityRow,
 } from "@jobless/assistant-contracts";
 
@@ -294,13 +295,37 @@ function withheldRow(row: WithheldCapabilityRow | OpenAiWithheldCapabilityRow): 
   return `| \`${row.id}\` | ${firstSentence(row.description)} | ${why} |`;
 }
 
+function overTextCell(row: OverTextCapabilityRow): string {
+  switch (row.sms.mode) {
+    case "allow":
+      return "Runs";
+    case "confirm":
+      return row.sms.commandRunsWhen
+        ? `Held until their next text says yes, except a plain command with \`${row.sms.commandRunsWhen.arg}\` ${row.sms.commandRunsWhen.values.map((value) => `\`${value}\``).join(" or ")}, which runs`
+        : "Held until their next text says yes";
+    case "bound_target":
+      return "Only for the role Dream offered in the thread";
+    case "deny":
+      return `Not over text: ${row.sms.reason.replace(/\|/g, "\\|")} (\`${row.sms.webPath}\`)`;
+    default: {
+      const exhaustive: never = row.sms;
+      return exhaustive;
+    }
+  }
+}
+
+function overTextRow(row: OverTextCapabilityRow): string {
+  return `| \`${row.id}\` | ${firstSentence(row.description)} | ${overTextCell(row)} |`;
+}
+
 /**
  * The whole registry as two tables, split by whether a person's own agent can
  * reach the capability. Every action appears in exactly one of them. A third
- * table names the MCP capabilities the OpenAI distribution leaves out.
+ * table names the MCP capabilities the OpenAI distribution leaves out, and a
+ * fourth what the text channel does with each data action.
  */
 export function renderCapabilityMap(): string {
-  const { overMcp, inAppOnly, notOnOpenAi } = toCapabilityMap(ACTIONS);
+  const { overMcp, inAppOnly, notOnOpenAi, overText } = toCapabilityMap(ACTIONS);
 
   return [
     CAPABILITY_MAP_START,
@@ -329,6 +354,14 @@ export function renderCapabilityMap(): string {
     "| Capability | What it does | Why it is not on the OpenAI endpoint |",
     "|------------|--------------|--------------------------------------|",
     ...notOnOpenAi.map(withheldRow),
+    "",
+    "## Over text",
+    "",
+    `What Dream does with each of the ${overText.length} data capabilities when the person is texting (iMessage or SMS). Each declares it in the registry as \`sms\`, and the executor's gate, the tools a text turn is offered, and the text prompt are all read from it. Screen capabilities never run over text.`,
+    "",
+    "| Capability | What it does | Over text |",
+    "|------------|--------------|-----------|",
+    ...overText.map(overTextRow),
     "",
     CAPABILITY_MAP_END,
   ].join("\n");

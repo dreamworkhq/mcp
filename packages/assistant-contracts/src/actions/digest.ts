@@ -19,6 +19,7 @@ export const digestActions = [
     id: "get_updates_since",
     kind: "data",
     risk: "read",
+    carriesThirdPartyMail: true,
     title: "Read what changed since a moment",
     description: `One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, and Autopilot's state, all since \`since\`. Pass the previous result's \`asOf\` as the next \`since\`. New matches are those first seen after \`matchesAddedAfter\`, which is \`since\` minus \`overlapHours\` (${DEFAULT_MATCH_OVERLAP_HOURS} by default) because a listing can become servable hours after Dreamwork first saw it, so skip job ids you already reported. It reads only and marks no mail read. A schedule belongs to your own host: only say a check is scheduled if your host created one.`,
     input: z.object({
@@ -100,6 +101,7 @@ export const digestActions = [
     authorization: { mode: "none" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:

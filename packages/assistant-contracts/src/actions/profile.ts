@@ -500,6 +500,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -524,6 +525,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.field:<id>" },
     invalidates: ["me", "matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -547,6 +549,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -581,6 +584,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: ["me", "matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -615,6 +619,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -674,6 +679,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -702,6 +708,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -727,6 +734,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -752,6 +760,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -784,6 +793,11 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.resume" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: {
+      mode: "deny",
+      reason: "returns a download link that opens without signing in",
+      webPath: "/profile",
+    },
     mcp: {
       expose: true,
       description:
@@ -839,6 +853,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.resume" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -914,6 +929,11 @@ export const profileActions = [
     anchor: { route: "/resume-editor", target: "resume.sheet" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: {
+      mode: "deny",
+      reason: "reads the rewrite open in the resume editor",
+      webPath: "/resume-editor",
+    },
     mcp: {
       expose: false,
       reason: "needs_attached_browser",
@@ -951,6 +971,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.communications" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -998,6 +1019,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.communications" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -1033,6 +1055,7 @@ export const profileActions = [
     authorization: { mode: "receipt" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -1064,6 +1087,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.communications" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:

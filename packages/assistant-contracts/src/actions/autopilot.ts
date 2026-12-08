@@ -33,6 +33,7 @@ export const autopilotActions = [
     anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -66,6 +67,7 @@ export const autopilotActions = [
     anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: ["autopilot"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "confirm" },
     mcp: {
       expose: true,
       description:
@@ -110,6 +112,7 @@ export const autopilotActions = [
     anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -136,6 +139,10 @@ export const autopilotActions = [
     anchor: { route: "/dashboard", target: "pipeline.section:autopilot" },
     invalidates: ["autopilot"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: {
+      mode: "confirm",
+      commandRunsWhen: { arg: "state", values: ["off", "paused"] },
+    },
     mcp: {
       expose: true,
       description:

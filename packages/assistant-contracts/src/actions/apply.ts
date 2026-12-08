@@ -34,6 +34,7 @@ export const applyActions = [
     anchor: { route: "/pack/:listingId", target: "pack.apply" },
     invalidates: ["pipeline", "application-usage"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "bound_target" },
     mcp: {
       expose: true,
       description:
@@ -55,6 +56,7 @@ export const applyActions = [
       threadId: z.string(),
       body: z
         .string()
+        .trim()
         .min(1)
         .max(4_000)
         .describe("The full reply text, as it will be sent."),
@@ -67,6 +69,7 @@ export const applyActions = [
     anchor: { route: "/messages", target: "messages.thread:<id>" },
     invalidates: ["relay-threads"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "confirm" },
     mcp: {
       expose: true,
       description:
@@ -114,6 +117,11 @@ export const applyActions = [
     anchor: { route: "/billing", target: "billing.panel" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: {
+      mode: "deny",
+      reason: "starts a purchase, which happens on the plans page",
+      webPath: "/billing",
+    },
     mcp: {
       expose: true,
       description:

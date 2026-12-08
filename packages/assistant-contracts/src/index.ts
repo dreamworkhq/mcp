@@ -23,6 +23,8 @@ export type {
   ActionMcpExposure,
   ActionMcpHidden,
   ActionRisk,
+  ActionSmsMode,
+  ActionSmsPolicy,
   InvalidationKey,
   McpHiddenReason,
   OpenAiHiddenReason,
@@ -182,5 +184,6 @@ export {
   type CapabilityMap,
   type CapabilityMapRow,
   type OpenAiWithheldCapabilityRow,
+  type OverTextCapabilityRow,
   type WithheldCapabilityRow,
 } from "./generate/capabilityMap.js";

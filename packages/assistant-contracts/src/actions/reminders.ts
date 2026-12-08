@@ -36,6 +36,7 @@ export const reminderActions = [
   defineAction({
     id: "set_reminder",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "cheap",
     title: "Set a reminder",
     description:
@@ -80,6 +81,7 @@ export const reminderActions = [
   defineAction({
     id: "list_reminders",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "read",
     title: "List reminders",
     description:
@@ -110,6 +112,7 @@ export const reminderActions = [
   defineAction({
     id: "cancel_reminder",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "cheap",
     title: "Cancel a reminder",
     description:

@@ -2,6 +2,7 @@ import type {
   ActionAuthorization,
   ActionDefinition,
   ActionRisk,
+  ActionSmsPolicy,
   McpHiddenReason,
   OpenAiHiddenReason,
 } from "../action.js";
@@ -34,6 +35,11 @@ export interface OpenAiWithheldCapabilityRow extends CapabilityMapRow {
   note: string | null;
 }
 
+/** What the text channel does with one data action. */
+export interface OverTextCapabilityRow extends CapabilityMapRow {
+  sms: ActionSmsPolicy;
+}
+
 /**
  * The two channels, side by side.
  *
@@ -42,11 +48,14 @@ export interface OpenAiWithheldCapabilityRow extends CapabilityMapRow {
  * is not in the first list. Every action in the registry lands in exactly one
  * of them, so the map is a partition rather than a selection.
  * `notOnOpenAi` is the subset of `overMcp` the OpenAI distribution omits.
+ * `overText` is every data action with its text-channel policy; a view action
+ * never runs over text.
  */
 export interface CapabilityMap {
   overMcp: CapabilityMapRow[];
   inAppOnly: WithheldCapabilityRow[];
   notOnOpenAi: OpenAiWithheldCapabilityRow[];
+  overText: OverTextCapabilityRow[];
 }
 
 function byId(a: { id: string }, b: { id: string }): number {
@@ -71,8 +80,12 @@ export function toCapabilityMap(
   const overMcp: CapabilityMapRow[] = [];
   const inAppOnly: WithheldCapabilityRow[] = [];
   const notOnOpenAi: OpenAiWithheldCapabilityRow[] = [];
+  const overText: OverTextCapabilityRow[] = [];
 
   for (const action of actions) {
+    if (action.kind === "data") {
+      overText.push({ ...base(action), sms: action.sms });
+    }
     if (action.mcp.expose) {
       overMcp.push(base(action));
       if (action.mcp.openai) {
@@ -95,5 +108,6 @@ export function toCapabilityMap(
     overMcp: overMcp.sort(byId),
     inAppOnly: inAppOnly.sort(byId),
     notOnOpenAi: notOnOpenAi.sort(byId),
+    overText: overText.sort(byId),
   };
 }

@@ -73,6 +73,7 @@ export const researchActions = [
   defineAction({
     id: "search_jobs",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "read",
     title: "Search every job",
     description:
@@ -145,6 +146,7 @@ export const researchActions = [
   defineAction({
     id: "get_company_profile",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "read",
     title: "Read a company profile",
     description:
@@ -193,6 +195,7 @@ export const researchActions = [
   defineAction({
     id: "analyze_fit",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "read",
     title: "Analyze fit for a role",
     description:
@@ -219,6 +222,7 @@ export const researchActions = [
   defineAction({
     id: "prepare_interview",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "read",
     title: "Prepare for an interview",
     description:
@@ -267,6 +271,7 @@ export const researchActions = [
   defineAction({
     id: "find_hiring_manager",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "async",
     title: "Find who to contact for a role",
     description:

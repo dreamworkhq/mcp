@@ -20,6 +20,7 @@ export const friendActions = [
   defineAction({
     id: "get_friend_referrals",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "read",
     title: "Read the person's friend invite link and shortlists",
     description:
@@ -64,6 +65,7 @@ export const friendActions = [
   defineAction({
     id: "start_friend_shortlist",
     kind: "data",
+    sms: { mode: "allow" },
     risk: "async",
     title: "Start a job shortlist for a friend",
     description:

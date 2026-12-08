@@ -168,21 +168,50 @@ export interface ActionMcpHidden {
 export type ActionMcpExposure = ActionMcpExposed | ActionMcpHidden;
 
 /**
- * One assistant capability. This definition — not a hand-written tool list —
- * is what the site assistant, the MCP server, and the agent docs are generated
- * from.
+ * What the text channel (iMessage/SMS, `source: "sms"`) does with a data
+ * action. Every data action declares one, so a capability reaches text only
+ * by a decision written next to it. The executor's channel gate, the tools a
+ * text turn is offered, the capability lines of the text prompt, and the
+ * capability map are all read from it.
  *
- * `input` and `output` are objects because every consumer requires one: MCP
- * tool schemas, OpenAI function parameters, and Anthropic `input_schema` are
- * all JSON Schema objects.
+ * - `allow`        — runs over text exactly as it runs anywhere else.
+ * - `confirm`      — a command action held over text: Dream texts what will
+ *                    happen, and it runs only when the person's next text says
+ *                    yes and the arguments are the ones they were shown.
+ *                    `commandRunsWhen` names the argument values that stop
+ *                    something (pausing Autopilot) and so may run on a plain
+ *                    command with `ASSISTANT_COMMAND_MODE` on; every other
+ *                    call waits for the yes.
+ * - `bound_target` — runs only against the role bound as the person's pending
+ *                    text target (`engine/sms/pending-target.ts`); their reply
+ *                    to that offer is the go-ahead.
+ * - `deny`         — never offered over text. `reason` is the clause the
+ *                    prompt and the capability map print, and `webPath` is the
+ *                    dreamworkhq.com page that does it instead.
  */
-export interface ActionDefinition<
-  I extends z.ZodObject = z.ZodObject,
-  O extends z.ZodObject = z.ZodObject,
+export type ActionSmsPolicy =
+  | { mode: "allow" }
+  | {
+      mode: "confirm";
+      commandRunsWhen?: { arg: string; values: readonly string[] };
+    }
+  | { mode: "bound_target" }
+  | { mode: "deny"; reason: string; webPath: `/${string}` };
+
+export type ActionSmsMode = ActionSmsPolicy["mode"];
+
+/** A write that is not a command has no hold to spend, so it is never held. */
+type UncommandedSmsPolicy = Extract<ActionSmsPolicy, { mode: "allow" | "deny" }>;
+
+/** Nothing over text satisfies a command's hold except these, so never a bare `allow`. */
+type CommandSmsPolicy = Exclude<ActionSmsPolicy, { mode: "allow" }>;
+
+interface ActionDefinitionFields<
+  I extends z.ZodObject,
+  O extends z.ZodObject,
 > {
   /** snake_case, stable; also the MCP tool name. Never renamed once published. */
   id: string;
-  kind: ActionKind;
   risk: ActionRisk;
   title: string;
   /**
@@ -194,6 +223,12 @@ export interface ActionDefinition<
   input: I;
   output: O;
   authorization: ActionAuthorization;
+  /**
+   * The result carries text from recruiter mail, which anyone can write. Over
+   * text, a turn that has run one of these runs no write but marking mail read
+   * and a held approval for the rest of that turn.
+   */
+  carriesThirdPartyMail?: true;
   anchor?: Anchor;
   invalidates: ReadonlyArray<InvalidationKey>;
   event: AssistantEventName;
@@ -201,12 +236,41 @@ export interface ActionDefinition<
 }
 
 /**
+ * One assistant capability. This definition — not a hand-written tool list —
+ * is what the site assistant, the MCP server, and the agent docs are generated
+ * from.
+ *
+ * `input` and `output` are objects because every consumer requires one: MCP
+ * tool schemas, OpenAI function parameters, and Anthropic `input_schema` are
+ * all JSON Schema objects.
+ *
+ * A `view` action carries no `sms` policy: it never runs over text, because
+ * there is no screen to move.
+ */
+export type ActionDefinition<
+  I extends z.ZodObject = z.ZodObject,
+  O extends z.ZodObject = z.ZodObject,
+> =
+  | (ActionDefinitionFields<I, O> & { kind: "data"; sms: ActionSmsPolicy })
+  | (ActionDefinitionFields<I, O> & { kind: "view"; sms?: never });
+
+type SmsPolicyMatchesAuthorization<Definition> = Definition extends {
+  kind: "data";
+  authorization: { mode: "command" };
+}
+  ? { sms: CommandSmsPolicy }
+  : Definition extends { kind: "data" }
+    ? { sms: UncommandedSmsPolicy }
+    : unknown;
+
+/**
  * Identity that preserves each definition's literal types, so `ACTIONS` is a
  * tuple whose member `id`s form a union and the API and web handler maps are
- * exhaustive `Record`s the compiler can check.
+ * exhaustive `Record`s the compiler can check. It also refuses a text policy
+ * the authorization cannot honour (`SmsPolicyMatchesAuthorization`).
  */
 export function defineAction<const Definition extends ActionDefinition>(
-  definition: Definition,
+  definition: Definition & SmsPolicyMatchesAuthorization<Definition>,
 ): Definition {
   return definition;
 }

@@ -121,6 +121,7 @@ export const pipelineActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -153,6 +154,7 @@ export const pipelineActions = [
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
     invalidates: ["pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -210,6 +212,7 @@ export const pipelineActions = [
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
     invalidates: ["pipeline", "matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -236,6 +239,7 @@ export const pipelineActions = [
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
     invalidates: ["pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -261,6 +265,7 @@ export const pipelineActions = [
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
     invalidates: ["pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
     mcp: {
       expose: true,
       description:
