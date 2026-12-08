@@ -19,6 +19,11 @@ export type SmsLinkCardKind =
   | "needs_answers"
   | "application_sent"
   | "applications_sent"
+  /**
+   * Autopilot's day: how many applications it sent, with the Autopilot mark
+   * where a company logo goes. Its one brand is Autopilot, not a company.
+   */
+  | "autopilot_day"
   | "new_match"
   /** Several events of different kinds in one text, such as the morning roundup. */
   | "updates"
@@ -49,8 +54,8 @@ export type PublicSmsLinkCard = {
   /** One to four companies, the primary one first. */
   brands: SmsLinkCardBrand[];
   /**
-   * How many applications a burst card covers, or how many events an
-   * `updates` card covers. Null on a single event.
+   * How many applications a burst or `autopilot_day` card covers, or how
+   * many events an `updates` card covers. Null on a single event.
    */
   count: number | null;
   /** Match score from 0 to 100, on `new_match` only. */
