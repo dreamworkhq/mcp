@@ -25,7 +25,9 @@ export type SmsLinkCardKind =
   /** The person's own profile, sent with the welcome text. */
   | "profile"
   /** Their resume in the editor, with the suggested edits waiting. */
-  | "resume_review";
+  | "resume_review"
+  /** The plans and billing page. The same card for everyone: it names no plan. */
+  | "billing";
 
 /**
  * A company on the card. With no domain the card draws a monogram. On a
