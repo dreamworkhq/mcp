@@ -337,7 +337,7 @@ export const statusActions = [
     risk: "read",
     title: "Read what the plan still allows",
     description:
-      "Read what the person's plan still allows: application packs used today against their daily limit (resets at `resetsAt`), and applications used against the plan's enforced application allowance (`applicationsLimit`, over `applicationsPeriod`: monthly shared across one-tap Apply and Autopilot on paid plans, lifetime credits on Free, or `none` when unmetered or unavailable; resets at `applicationsResetsAt` when monthly). Read it before promising work that costs an allowance, and to explain a refusal precisely instead of guessing at a paywall. Do NOT use it to offer an upgrade unprompted.",
+      "Read what the person's plan still allows: their `tier` (`pro` and `dreamer` are paid plans; `free` is the free plan), application packs used today against their daily limit (`packsLimit: null` means unlimited; otherwise resets at `resetsAt`), and applications used against the account's enforced one-tap application allowance (`applicationsLimit`, over `applicationsPeriod`: `month` on paid plans — shared across one-tap Apply and Autopilot — `lifetime` credits on Free, or `none` when one-tap Apply is unmetered for an admin account (`applicationsLimit: null`, NOT unavailable) or unavailable (`applicationsLimit: 0`); resets at `applicationsResetsAt` when monthly). When `instantApplyAvailable` is false, one-off Instant Applies are currently paused globally for this account so remaining application allowances or Free lifetime credits cannot be spent right now. When `applicationsSmsExcluded` is true (Free lifetime credits), those credits cannot be spent over SMS (applying over text still requires a paid plan), though they remain usable outside SMS (on the web app, Voice, or API key) when `instantApplyAvailable` is true. Autopilot availability depends on both plan/admin entitlement and rollout cohort, and Autopilot always enforces its own finite daily and monthly caps (even for admin accounts); call `get_autopilot_status` for Autopilot status and caps. Read this before promising work that costs an allowance, and to explain a refusal precisely instead of guessing at a paywall. Do NOT use it to offer an upgrade unprompted.",
     input: z.object({}),
     output: z.object({
       tier: z.enum(["free", "pro", "dreamer"]),
@@ -345,7 +345,7 @@ export const statusActions = [
       packsLimit: z.int().nullable(),
       /** Applications used in the active `applicationsPeriod` window (kept under this key for client compatibility). */
       applicationsUsedToday: z.int(),
-      /** Enforced application limit for `applicationsPeriod`, or null when unmetered. */
+      /** Enforced application limit for `applicationsPeriod`, or null when one-tap applications are unmetered. */
       applicationsLimit: z.int().nullable(),
       /** When the daily pack allowance resets, or null when packs are unlimited. */
       resetsAt: z.string().nullable(),
@@ -353,6 +353,10 @@ export const statusActions = [
       applicationsPeriod: z.enum(["month", "lifetime", "none"]).optional(),
       /** When a monthly application allowance resets; null for lifetime credits, unlimited, or unavailable allowances. */
       applicationsResetsAt: z.string().nullable().optional(),
+      /** True when the reported application credits (Free lifetime credits) cannot be spent over SMS. */
+      applicationsSmsExcluded: z.boolean().optional(),
+      /** Whether one-off Instant Applies are currently enabled for this account (false when globally paused). */
+      instantApplyAvailable: z.boolean().optional(),
     }),
     authorization: { mode: "none" },
     invalidates: [],

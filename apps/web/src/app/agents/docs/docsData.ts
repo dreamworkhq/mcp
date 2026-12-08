@@ -556,7 +556,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_application_readiness",
-    purpose: "Returns readiness for one-off submission and Autopilot, plan entitlement and missing onboarding answers.",
+    purpose: "Returns readiness for one-off submission and Autopilot, plan entitlement, one-off missing items (missing), and Autopilot-specific missing items (autopilotMissing, which excludes mailing address once onboarding is complete and keeps the onboarding setup blocker visible alongside completion requirements while setup is incomplete).",
     calls: "POST /assistant/actions/get_application_readiness",
   },
   {

@@ -258,13 +258,16 @@ export const materialsActions = [
         }),
       ),
       allowance: z.object({
-        /** Null on a plan with no daily pack limit. */
+        /** Null on a plan with no daily pack limit, or when `unverified` is true. */
         limit: z.int().nullable(),
         usedBefore: z.int(),
         /** Roles this call started materials for. */
         admitted: z.int(),
+        /** Remaining packs today; null when unlimited or when `unverified` is true. */
         remaining: z.int().nullable(),
         resetsAt: z.string().nullable(),
+        /** True when the post-batch pack-usage refresh failed after spending or refusing packs, so `limit` and `remaining` could not be verified. */
+        unverified: z.boolean().optional(),
       }),
     }),
     authorization: { mode: "receipt" },

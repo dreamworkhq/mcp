@@ -1086,7 +1086,7 @@
     {
       "name": "get_application_readiness",
       "title": "Check what applying still needs",
-      "description": "Returns readiness for one-off submission and Autopilot, plan entitlement and missing onboarding answers. Missing items include question, answerShape, choices, current value, available suggestion and webUrl. A null answerShape means the step requires the person's action in the web app. This read sends nothing.",
+      "description": "Returns readiness for one-off submission and Autopilot, plan entitlement, one-off missing items (missing), and Autopilot-specific missing items (autopilotMissing, which excludes mailing address once onboarding is complete and keeps the onboarding setup blocker visible alongside completion requirements while setup is incomplete). Missing items include question, answerShape, choices, current value, available suggestion and webUrl. A null answerShape means the step requires the person's action in the web app. This read sends nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {},

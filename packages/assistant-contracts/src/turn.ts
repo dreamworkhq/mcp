@@ -149,6 +149,7 @@ export interface Option {
  */
 export type TurnEvent =
   | { type: "thinking"; text: string }
+  | { type: "account_state"; accountState: string }
   | { type: "say"; text: string; final: boolean }
   | {
       type: "action.started";
@@ -256,6 +257,12 @@ export type TurnEvent =
         sayText: string;
         stepsUsed: number;
       };
+      /**
+       * Current server-verified account summary for live voice sessions, so
+       * the realtime model replaces startup plan/Autopilot/pack values after
+       * same-session changes without changing text-mode UI status lines.
+       */
+      accountState?: string;
     };
 
 /**

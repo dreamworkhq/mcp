@@ -56,7 +56,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `generate_pack` | async | Queues a tailored resume, cover letter and employer-question answers for one saved role. |
 | `get_application_documents` | read | Returns version-specific resume PDF and DOCX, cover-letter PDF and combined-pack PDF download links for one application, plus source, inclusion, lock state and revision. |
 | `get_application_questions` | read | Returns the open questions an application waits on, in form order, with kind, options, revision, actionVersion and expiry. |
-| `get_application_readiness` | read | Returns readiness for one-off submission and Autopilot, plan entitlement and missing onboarding answers. |
+| `get_application_readiness` | read | Returns readiness for one-off submission and Autopilot, plan entitlement, one-off missing items (missing), and Autopilot-specific missing items (autopilotMissing, which excludes mailing address once onboarding is complete and keeps the onboarding setup blocker visible alongside completion requirements while setup is incomplete). |
 | `get_application_status` | read | Returns an application's event timeline and separate submitted, employerConfirmed and replied facts. |
 | `get_autopilot_settings` | read | Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. |
 | `get_autopilot_status` | read | Returns Autopilot state (on or off, matching the product switch, or unavailable when the plan does not include it), daily and monthly sent counts and plan limits, match-score floor, eligible and in-flight counts and nextRunAt, which is null unless the state is on. |

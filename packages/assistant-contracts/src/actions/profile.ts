@@ -285,6 +285,7 @@ const readinessItemSchema = z.object({
 
 const readinessSchema = z.object({
   ready: z.boolean().describe("A one-off `apply` would pass every profile and plan check now."),
+  instantApplyAvailable: z.boolean().optional(),
   autopilotReady: z.boolean(),
   autopilotAvailable: z.boolean(),
   entitlement: z.object({
@@ -300,6 +301,7 @@ const readinessSchema = z.object({
     needsCompletion: z.boolean(),
   }),
   missing: z.array(readinessItemSchema),
+  autopilotMissing: z.array(readinessItemSchema).optional(),
 });
 
 /**
@@ -542,7 +544,7 @@ export const profileActions = [
     risk: "read",
     title: "Check what applying still needs",
     description:
-      "Read whether Dreamwork can apply for the person right now and, if not, exactly what is missing. `ready` covers a one-off `apply`; `autopilotReady` covers turning Autopilot on; `entitlement` says whether the plan allows it at all. Each `missing` item carries the question to ask, the `save_application_answers` key that carries the answer (`answerShape`), valid `choices`, what is stored now, and a `suggestion` only where onboarding itself offers a default. `answerShape: null` means only the person can fix it, at `webUrl`. Call it before `apply` or `set_autopilot` when unsure, and after either is refused as `action_gated`.",
+      "Read whether Dreamwork can apply for the person right now and, if not, exactly what is missing. `ready` covers a one-off `apply` (blocked by `missing`, which includes mailing address); `autopilotReady` covers turning Autopilot on (blocked by `autopilotMissing`, which excludes mailing address once onboarding is complete and keeps the `onboarding` setup blocker visible alongside completion requirements while `onboarding.needsCompletion` is true); `entitlement` says whether the plan allows it at all. Each missing item carries the question to ask, the `save_application_answers` key that carries the answer (`answerShape`), valid `choices`, what is stored now, and a `suggestion` only where onboarding itself offers a default. `answerShape: null` means only the person can fix it, at `webUrl`. Call it before `apply` or `set_autopilot` when unsure, and after either is refused as `action_gated`.",
     input: z.object({}),
     output: readinessSchema,
     authorization: { mode: "none" },
@@ -553,7 +555,7 @@ export const profileActions = [
     mcp: {
       expose: true,
       description:
-        "Returns readiness for one-off submission and Autopilot, plan entitlement and missing onboarding answers. Missing items include question, answerShape, choices, current value, available suggestion and webUrl. A null answerShape means the step requires the person's action in the web app. This read sends nothing.",
+        "Returns readiness for one-off submission and Autopilot, plan entitlement, one-off missing items (missing), and Autopilot-specific missing items (autopilotMissing, which excludes mailing address once onboarding is complete and keeps the onboarding setup blocker visible alongside completion requirements while setup is incomplete). Missing items include question, answerShape, choices, current value, available suggestion and webUrl. A null answerShape means the step requires the person's action in the web app. This read sends nothing.",
       readOnlyHint: true,
       openWorldHint: false,
     },

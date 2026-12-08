@@ -96,6 +96,7 @@ export const prepareJobResponseSchema = responseComponent(
     ok: z.literal(true),
     applicationId: uuidString,
     packStatus: z.enum(["queued", "generating", "ready"]),
+    reused: z.boolean().optional(),
   }),
   {
     id: "PrepareJobResponse",

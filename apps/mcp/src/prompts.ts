@@ -158,7 +158,7 @@ export function registerWorkflowPrompts(
     () =>
       workflowBrief([
         "Read `get_autopilot_status` and `get_autopilot_settings`, and tell the person the state, their plan's limits and the match floor it applies at.",
-        "Call `get_application_readiness`. If `autopilotReady` is false, collect what `missing` lists with `save_application_answers`.",
+        "Call `get_application_readiness`. If `autopilotReady` is false, collect what `autopilotMissing` lists with `save_application_answers`.",
         "If they want a different match floor or resume, call `update_autopilot_settings`. It answers held and it does not turn Autopilot on.",
         "Turn it on with `set_autopilot` only when the person says to. It answers held; confirm the summary with them first.",
         "Remind them `get_updates_since` or the morning brief is how to see what it sent.",
