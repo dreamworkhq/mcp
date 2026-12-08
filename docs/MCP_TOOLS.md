@@ -42,6 +42,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `answer_application_questions` | consequential | Submits person-stated answers to an application's open questions against actionVersion and each requestRevision. |
 | `apply` | consequential | Submits one application to an employer under the account holder's name using the saved materials at expectedRevision. |
 | `cancel_apply` | cheap | Stops a queued or in-progress application when submission can still be prevented. |
+| `cancel_reminder` | cheap | Cancels one pending reminder by id so it is not texted. |
 | `confirm_hypothesis` | cheap | Promotes a stored hypothesis after the person confirms it, then deletes the hypothesis. |
 | `dismiss_application_questions` | cheap | Cancels an application that is waiting on the account holder's answers and closes its open questions; the held application allowance is returned. |
 | `dismiss_match` | cheap | Hides one role, every listing with the same employer and title in any location, from the account's match feed, job alerts and Autopilot until the account restores or saves it. |
@@ -73,6 +74,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `import_job` | async | Fetches a public job-posting URL and imports it as a private role in the account's pipeline. |
 | `list_dismissed_matches` | read | Returns the account's dismissed listings, newest first, with listing id, title, company, Dreamwork page url, dismissal time and whether the listing is still active. |
 | `list_matches` | read | Returns the account's ranked live match pool with job id, its Dreamwork page url, title, company, location, remote terms, salary, dates, match percent and saved/applied state. |
+| `list_reminders` | read | Returns the account's reminders (pending by default, or all including sent and canceled) with id, text, due instant, due time in the account's time zone, status, condition, linked application or listing and cancel reason, plus the saved time zone and the current local time. |
 | `list_tasks` | read | Returns recent account-owned assistant actions, newest first, across the site and MCP. |
 | `mark_applied_offsite` | cheap | Records an application the account holder submitted outside Dreamwork. |
 | `mark_messages_read` | cheap | Marks the specified recruiter messages read within one thread. |
@@ -88,6 +90,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `save_application_answers` | cheap | Saves person-stated application-answer and contact groups through onboarding validation, then rechecks readiness and completes setup when no requirements remain. |
 | `save_job` | cheap | Saves one role to the account's pipeline at SAVED as a bookmark. |
 | `set_autopilot` | consequential | Sets Autopilot on or off after explicit consent. |
+| `set_reminder` | cheap | Schedules a reminder text to the account's connected Dream text channel at a wall-clock time in the account's saved time zone (localDueAt, YYYY-MM-DDTHH:mm). |
 | `start_checkout` | consequential | Returns a checkout URL for the requested plan change after explicit consent. |
 | `strengthen_application` | async | Improves an application's existing materials against its role and recorded career evidence, spending one refine allowance per changed asset. |
 | `undo_last` | cheap | Reverses the latest action with an available undo, or the action identified by taskId. |

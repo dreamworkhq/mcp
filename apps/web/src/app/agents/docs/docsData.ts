@@ -470,6 +470,11 @@ export const MCP_TOOLS: McpTool[] = [
     calls: "POST /assistant/actions/cancel_apply",
   },
   {
+    name: "cancel_reminder",
+    purpose: "Cancels one pending reminder by id so it is not texted.",
+    calls: "POST /assistant/actions/cancel_reminder",
+  },
+  {
     name: "confirm_hypothesis",
     purpose: "Promotes a stored hypothesis after the person confirms it, then deletes the hypothesis.",
     calls: "POST /assistant/actions/confirm_hypothesis",
@@ -690,6 +695,11 @@ export const MCP_TOOLS: McpTool[] = [
     calls: "POST /assistant/actions/list_matches",
   },
   {
+    name: "list_reminders",
+    purpose: "Returns the account's reminders (pending by default, or all including sent and canceled) with id, text, due instant, due time in the account's time zone, status, condition, linked application or listing and cancel reason, plus the saved time zone and the current local time.",
+    calls: "POST /assistant/actions/list_reminders",
+  },
+  {
     name: "list_tasks",
     purpose: "Returns recent account-owned assistant actions, newest first, across the site and MCP.",
     calls: "POST /assistant/actions/list_tasks",
@@ -768,6 +778,11 @@ export const MCP_TOOLS: McpTool[] = [
     name: "set_autopilot",
     purpose: "Sets Autopilot on or off after explicit consent.",
     calls: "POST /assistant/actions/set_autopilot",
+  },
+  {
+    name: "set_reminder",
+    purpose: "Schedules a reminder text to the account's connected Dream text channel at a wall-clock time in the account's saved time zone (localDueAt, YYYY-MM-DDTHH:mm).",
+    calls: "POST /assistant/actions/set_reminder",
   },
   {
     name: "start_checkout",

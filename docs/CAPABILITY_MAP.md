@@ -47,13 +47,14 @@ check only keep the map honest about the actions that do exist.
 
 ## Over MCP
 
-56 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
+59 capabilities any agent holding the person's Dreamwork key can call, each as a tool of the same name in `@dreamworkhq/mcp` and as `POST /assistant/actions/<id>`. "Authorization" is what the executor demands on top of the key: a receipt is written and can be undone inside the stated window, and a confirmation means the first call answers `held` with a summary and a token rather than acting.
 
 | Capability | What it does | Reads or writes | Authorization |
 |------------|--------------|-----------------|---------------|
 | `answer_application_questions` | Send the person's own answers to the questions an application is waiting on, read first with get_application_questions. | Writes | Confirmation (explicit_verb, unambiguous_target) |
 | `apply` | Submit the person's application to a real employer, under their name, with the materials currently saved for it. | Writes | Confirmation (explicit_verb, unambiguous_target, reviewed_revision) |
 | `cancel_apply` | Stop an application that is queued or mid-submission. | Writes | Receipt |
+| `cancel_reminder` | Cancel one reminder that has not gone out yet, by the id `list_reminders` or the `set_reminder` receipt gives. | Writes | Receipt |
 | `confirm_hypothesis` | Promote a stored hypothesis into the career record after the person has agreed with it, and delete the hypothesis. | Writes | Receipt |
 | `dismiss_application_questions` | Stop an application that is waiting on the person's answers, when they say they don't want to apply after all. | Writes | Receipt |
 | `dismiss_match` | Hide one role from the person's feed, job alerts and Autopilot. | Writes | Receipt, undo for 60s |
@@ -85,6 +86,7 @@ check only keep the map honest about the actions that do exist.
 | `import_job` | Fetch a job posting the person found anywhere on the web and add it to their pipeline as a private role. | Writes | Receipt |
 | `list_dismissed_matches` | List the roles the person has dismissed, newest first: per role its listing id, title, company, `url` (its page on Dreamwork), when it was dismissed, and `active`, which is false once the listing is no longer served (closed, expired or gone stale). | Reads | The key alone |
 | `list_matches` | Rank the person's live matches and return them as data: per job its id, `url` (its page on Dreamwork — the link you give the person), title, company, location, remote flag, pay, posted and first-seen dates, match percent, and whether it is saved or applied to. | Reads | The key alone |
+| `list_reminders` | List the reminders the person has set with Dream, soonest first, each with its id, text, `localDueAt` in their time zone and status. | Reads | The key alone |
 | `list_tasks` | List what the assistant has recently done for this person, newest first, across both the site and MCP; `status` narrows it to work still running or work that failed. | Reads | The key alone |
 | `mark_applied_offsite` | Record that the person applied to a role themselves, outside Dreamwork, so the role stops coming back in their matches and Autopilot never applies to it again. | Writes | Receipt |
 | `mark_messages_read` | Mark exact recruiter messages read, the way opening them in Messages does. | Writes | Receipt |
@@ -100,6 +102,7 @@ check only keep the map honest about the actions that do exist.
 | `save_application_answers` | Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. | Writes | Receipt |
 | `save_job` | Put a role into the person's pipeline at SAVED. | Writes | Receipt, undo for 8s |
 | `set_autopilot` | Turn Autopilot on or off. | Writes | Confirmation (explicit_verb) |
+| `set_reminder` | Set a reminder Dream texts the person at a time they choose: "remind me Friday morning to follow up with G2i", "nudge me in 5 days if they haven't replied", "remind me an hour before my interview Tuesday at 2". | Writes | Receipt, undo for 60s |
 | `start_checkout` | Begin a plan change by returning a checkout URL for the browser to open. | Writes | Confirmation (explicit_verb) |
 | `strengthen_application` | Improve every asset of one application together: it reads the role, the existing materials and the person's recorded evidence, then composes one edit per asset itself. | Writes | Receipt |
 | `undo_last` | Reverse the most recent action that offered an undo, or the one `taskId` names. | Writes | The key alone |

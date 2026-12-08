@@ -146,6 +146,7 @@ export { autopilotStateSchema } from "./actions/autopilot.js";
 export { DEFAULT_MATCH_OVERLAP_HOURS } from "./actions/digest.js";
 export { applicationTruthSchema } from "./actions/status.js";
 export { setFiltersInput } from "./actions/view.js";
+export { REMINDER_UNDO_WINDOW_MS } from "./actions/reminders.js";
 export {
   MATCH_FILTER_COST,
   matchFilterRebuildKeys,

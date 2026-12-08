@@ -1,6 +1,6 @@
 {
   "version": "1.12.0",
-  "sourceCommit": "51ec15de6589cba6472c92d346ee0a840d4c3be5",
+  "sourceCommit": "d513bd65dc0a086fd546401efa2bd0f17421216b",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -102,6 +102,7 @@
     "packages/assistant-contracts/src/actions/needs-info.ts",
     "packages/assistant-contracts/src/actions/pipeline.ts",
     "packages/assistant-contracts/src/actions/profile.ts",
+    "packages/assistant-contracts/src/actions/reminders.ts",
     "packages/assistant-contracts/src/actions/status.ts",
     "packages/assistant-contracts/src/actions/view.ts",
     "packages/assistant-contracts/src/destinations.ts",
