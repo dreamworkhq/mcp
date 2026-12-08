@@ -20,7 +20,9 @@ export const ASSISTANT_EVENTS = {
   /**
    * API. A turn finished. Props: {conversation_id, utterance_id, modality,
    * brain, brain_started, escalated, escalation_reason, tool_calls, steps, ms,
-   * tokens_in, tokens_out, tokens_cached, say_chars, actions, source}.
+   * brain_ms, action_ms, tokens_in, tokens_out, tokens_cached, say_chars,
+   * actions, source, outcome, settled, stage, error_code, in_flight_action_id,
+   * in_flight_ms}.
    * `modality` is repeated from the start event on purpose: a conversation id
    * names a conversation rather than a turn, so the two events do not join,
    * and latency by modality is the question this event exists to answer.
@@ -61,8 +63,8 @@ export const ASSISTANT_EVENTS = {
    */
   ACTION_COMPLETED: "assistant_action_completed",
   /**
-   * API. One action failed. Props: {action_id, code, utterance_id, source}.
-   * Alerted on.
+   * API. One action failed. Props: {action_id, code, ms, reason, error_name,
+   * utterance_id, source}. Alerted on.
    */
   ACTION_FAILED: "assistant_action_failed",
   /**
@@ -129,6 +131,13 @@ export const ASSISTANT_EVENTS = {
   OPENED: "assistant_opened",
   /** Web. The user sent a turn. Props: {modality, chars, route}. */
   TURN_SENT: "assistant_turn_sent",
+  /**
+   * Web. A live turn went past the client stall threshold with no stream
+   * progress (`say`, `action.*`, `view`, `needs_input`, `error`, or `done`).
+   * Props: {utterance_id, modality, ms_since_sent, ms_since_last_event,
+   * last_event_type, last_action_id, view_count, continued}.
+   */
+  TURN_STALLED: "assistant_turn_stalled",
   /** Web. A receipt rendered. Props: {action_id, status, has_undo}. */
   RECEIPT_SHOWN: "assistant_receipt_shown",
   /** Web. The undo line was used. Props: {action_id, ms_since_receipt}. */
@@ -152,3 +161,14 @@ export const ASSISTANT_EVENTS = {
 
 export type AssistantEventName =
   (typeof ASSISTANT_EVENTS)[keyof typeof ASSISTANT_EVENTS];
+
+export type AssistantTurnOutcome =
+  | "ok"
+  | "turn_timeout"
+  | "step_limit"
+  | "brain_error"
+  | "client_aborted"
+  | "internal_error"
+  | "empty_reply";
+
+export type AssistantTurnStage = "prefetch" | "brain" | "action" | "post_turn";

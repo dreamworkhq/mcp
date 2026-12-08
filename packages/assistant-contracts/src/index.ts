@@ -36,7 +36,12 @@ export {
   defineAction,
 } from "./action.js";
 
-export { ASSISTANT_EVENTS, type AssistantEventName } from "./events.js";
+export {
+  ASSISTANT_EVENTS,
+  type AssistantEventName,
+  type AssistantTurnOutcome,
+  type AssistantTurnStage,
+} from "./events.js";
 export {
   HOSTED_GUEST_ID_PREFIX,
   MCP_RESOURCE_HEADER,
