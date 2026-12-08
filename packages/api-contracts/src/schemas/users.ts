@@ -431,10 +431,60 @@ export const smsPreferencesResponseSchema = responseComponent(z.object({
   cadence: z.enum(["normal", "daily_1", "high_only_90"]),
 }), { id: "SmsPreferencesResponse", description: "Current SMS/iMessage pause/snooze and cadence settings." });
 
+export const publicSmsOnboardingStatusResponseSchema = responseComponent(z.object({
+  valid: z.boolean(),
+  campaignSlug: z.string().nullable(),
+}), { id: "PublicSmsOnboardingStatusResponse", description: "Whether an SMS-first onboarding claim token is live, without disclosing any phone number or account identity." });
+
+export const smsOnboardingPreviewRequestSchema = requestComponent(z.strictObject({
+  token: z.string().regex(/^[0-9A-Za-z_-]{16,64}$/),
+}), { id: "SmsOnboardingPreviewRequest", description: "Opaque single-use token to preview before explicit user confirmation." });
+
+export const smsOnboardingPreviewResponseSchema = responseComponent(z.object({
+  status: z.enum([
+    "ready",
+    "already_claimed",
+    "invalid_or_expired",
+    "conflict_other_account",
+    "already_bound_other_contact",
+    "ineligible",
+  ]),
+  contact: z.string().nullable(),
+  accountUserId: z.string().uuid().nullable(),
+  accountEmail: z.string().nullable(),
+  onboardingRequired: z.boolean(),
+  campaignSlug: z.string().nullable(),
+}), { id: "SmsOnboardingPreviewResponse", description: "Read-only authenticated preview of an SMS-first onboarding token so the user can confirm their full texting contact and signed-in account before binding." });
+
+export const smsOnboardingClaimRequestSchema = requestComponent(z.strictObject({
+  token: z.string().regex(/^[0-9A-Za-z_-]{16,64}$/),
+  expectedUserId: z.string().uuid().optional(),
+}), { id: "SmsOnboardingClaimRequest", description: "Opaque single-use token received by texting Dream before creating an account, optionally bound to the account ID shown on the confirmation screen." });
+
+export const smsOnboardingClaimResponseSchema = responseComponent(z.object({
+  status: z.enum([
+    "claimed",
+    "invalid_or_expired",
+    "conflict_other_account",
+    "already_bound_other_contact",
+    "account_mismatch",
+    "ineligible",
+  ]),
+  boundContact: z.string().nullable(),
+  alreadyBound: z.boolean(),
+  onboardingRequired: z.boolean(),
+  campaignSlug: z.string().nullable(),
+}), { id: "SmsOnboardingClaimResponse", description: "Result of claiming an SMS-first onboarding token on a verified session." });
+
 export type SmsActivationCodeRequest = z.infer<typeof smsActivationCodeRequestSchema>;
 export type SmsActivationCodeResponse = z.infer<typeof smsActivationCodeResponseSchema>;
 export type SmsFreeWeekResponse = z.infer<typeof smsFreeWeekResponseSchema>;
 export type SmsPreferencesUpdateRequest = z.infer<typeof smsPreferencesUpdateRequestSchema>;
 export type SmsPreferencesResponse = z.infer<typeof smsPreferencesResponseSchema>;
+export type PublicSmsOnboardingStatusResponse = z.infer<typeof publicSmsOnboardingStatusResponseSchema>;
+export type SmsOnboardingPreviewRequest = z.infer<typeof smsOnboardingPreviewRequestSchema>;
+export type SmsOnboardingPreviewResponse = z.infer<typeof smsOnboardingPreviewResponseSchema>;
+export type SmsOnboardingClaimRequest = z.infer<typeof smsOnboardingClaimRequestSchema>;
+export type SmsOnboardingClaimResponse = z.infer<typeof smsOnboardingClaimResponseSchema>;
 
 export const productActivityRequestSchema = requestComponent(z.strictObject({ event: z.enum(["visit", "interaction"]) }), { id: "ProductActivityRequest", description: "A foreground visit or deliberate product interaction; the server records its own timestamp." });
