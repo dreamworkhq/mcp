@@ -245,6 +245,8 @@ export const pipelineItemSchema = responseComponent(
     status: productPipelineStatusSchema,
     addedAt: isoDateTime,
     pipelineUpdatedAt: isoDateTime,
+    /** When submission was requested (never bumped by later worker stage updates). */
+    applyRequestedAt: isoDateTime.nullable().optional(),
     employerConfirmedAt: isoDateTime.nullable(),
     /**
      * True when the card is Not selected because an employer's rejection
