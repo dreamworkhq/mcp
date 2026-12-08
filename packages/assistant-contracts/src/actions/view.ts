@@ -423,7 +423,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Reword one line of the resume",
     description:
-      "Change one line of the resume on the resume rewriter page, the way the person just described: \"make that one shorter\", \"say I led the team of four\", \"start it with the result\". Pass what they said as `request`, in their words, including any fact they stated; a fact they said aloud may go on the line, and nothing else new will. The new wording lands on their screen with the change marked and is theirs to undo there. Nothing is saved to their profile; only their own Save does that. `line` is a line number from `get_resume_rewrite`, or the selection's `paragraphIndex` when they have a line open and say \"this one\". It works only while the rewriter page is open with a rewrite on it: `open` it first, and wait for the rewrite to be there. A refusal is an answer, not an error: `adds_fact` means the new wording needed a number or name the resume and the request do not contain, so ask them for it and try again with it in `request`; `no_change` means the line already reads that way; `saved` means the rewrite is already saved; you cannot reword its lines with this tool, and the person can click a resume line on the page to edit it directly (which saves at once; bullets added by answering questions cannot be edited inline).",
+      "Change one line of the resume on the resume rewriter page, the way the person just described: \"make that one shorter\", \"say I led the team of four\", \"start it with the result\". Pass what they said as `request`, in their words, including any fact they stated; a fact they said aloud may go on the line, and nothing else new will. While a rewrite is under review the new wording lands on their screen with the change marked, theirs to undo, and only their own Save keeps it. Once the rewrite is saved the new wording is saved over their resume at once, as a hand edit is. One line per call: a section or several bullets is one call per line. `line` is a line number from `get_resume_rewrite`, or the selection's `paragraphIndex` when they have a line open and say \"this one\". It works only while the rewriter page is open with a rewrite on it: `open` it first, and wait for the rewrite to be there. A refusal is an answer, not an error: `adds_fact` means the new wording needed a number or name the resume and the request do not contain, so ask them for it and try again with it in `request`; `no_change` means the line already reads that way; `line_missing` means no such line (bullets added by answering questions cannot be reworded).",
     input: z.object({
       line: z
         .int()
@@ -447,7 +447,7 @@ export const viewActions = [
     mcp: {
       expose: false,
       reason: "needs_attached_browser",
-      note: "The rewording lands in the review the person has open and is saved only by their own Save.",
+      note: "The rewording lands in the editor the person has open: in a review it waits for their Save, on a saved resume it saves at once.",
     },
   }),
 ] as const;
