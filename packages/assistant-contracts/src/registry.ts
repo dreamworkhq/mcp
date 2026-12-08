@@ -2,6 +2,7 @@ import type { ActionDefinition } from "./action.js";
 import { applyActions } from "./actions/apply.js";
 import { autopilotActions } from "./actions/autopilot.js";
 import { digestActions } from "./actions/digest.js";
+import { friendActions } from "./actions/friends.js";
 import { marketActions } from "./actions/market.js";
 import { matchesActions } from "./actions/matches.js";
 import { materialsActions } from "./actions/materials.js";
@@ -32,6 +33,7 @@ export const ACTIONS = [
   ...digestActions,
   ...marketActions,
   ...applyActions,
+  ...friendActions,
   ...viewActionDefinitions,
 ] as const;
 

@@ -73,6 +73,32 @@ export type FriendShortlistRefusal = {
 };
 
 export type FriendShortlistResponse = { shortlist: FriendShortlist };
+
+/**
+ * One of the sender's shortlists in their list. `token` follows the same rule
+ * as `FriendShortlist`; `joined` is true once an account claimed this link.
+ */
+export type FriendShortlistSummary = {
+  id: string;
+  status: FriendShortlistStatus;
+  friendFirstName: string | null;
+  token: string | null;
+  jobCount: number;
+  createdAt: string;
+  joined: boolean;
+};
+
+/**
+ * `GET /friend-shortlists`: the sender's newest shortlists, and how many
+ * friends joined through any of their links (invite or shortlist) and how many
+ * of those earned the sender their free days, not counting one taken back.
+ */
+export type FriendShortlistsResponse = {
+  shortlists: FriendShortlistSummary[];
+  referrals: { joined: number; rewarded: number };
+  offer: FriendShortlistOffer;
+};
+
 export type PublicFriendShortlistResponse = { shortlist: PublicFriendShortlist };
 export type FriendInviteResponse = { invite: FriendInvite };
 export type PublicFriendInviteResponse = { invite: PublicFriendInvite };

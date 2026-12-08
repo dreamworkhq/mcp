@@ -607,6 +607,8 @@ export type {
   FriendShortlistRefusalCode,
   FriendShortlistResponse,
   FriendShortlistStatus,
+  FriendShortlistSummary,
+  FriendShortlistsResponse,
   PublicFriendInvite,
   PublicFriendInviteResponse,
   PublicFriendShortlist,

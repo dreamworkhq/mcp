@@ -1,6 +1,6 @@
 {
   "version": "1.12.0",
-  "sourceCommit": "85643ca52d01c346d14023fc1402d8931b54423e",
+  "sourceCommit": "51ec15de6589cba6472c92d346ee0a840d4c3be5",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -95,6 +95,7 @@
     "packages/assistant-contracts/src/actions/apply.ts",
     "packages/assistant-contracts/src/actions/autopilot.ts",
     "packages/assistant-contracts/src/actions/digest.ts",
+    "packages/assistant-contracts/src/actions/friends.ts",
     "packages/assistant-contracts/src/actions/market.ts",
     "packages/assistant-contracts/src/actions/matches.ts",
     "packages/assistant-contracts/src/actions/materials.ts",
