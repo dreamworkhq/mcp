@@ -24,7 +24,14 @@ export type SmsLinkCardKind =
    * where a company logo goes. Its one brand is Autopilot, not a company.
    */
   | "autopilot_day"
+  /** A role from the person's matches they have not acted on yet. */
   | "new_match"
+  /** Tailored materials written for a role the person already has. */
+  | "materials"
+  /** A role the person brought in from a job link. */
+  | "imported_role"
+  /** Hiring contacts found for a role the person already has. */
+  | "hiring_contacts"
   /** Several events of different kinds in one text, such as the morning roundup. */
   | "updates"
   /** The person's own profile, sent with the welcome text. */
@@ -58,7 +65,10 @@ export type PublicSmsLinkCard = {
    * many events an `updates` card covers. Null on a single event.
    */
   count: number | null;
-  /** Match score from 0 to 100, on `new_match` only. */
+  /**
+   * Match score from 0 to 100, on a card about one role (`new_match`,
+   * `materials`, `imported_role`, `hiring_contacts`) when the score is known.
+   */
   matchPercent: number | null;
   /**
    * One short line the card's art does not draw, shown as the caption under
