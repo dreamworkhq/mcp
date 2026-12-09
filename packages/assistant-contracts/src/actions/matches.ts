@@ -312,6 +312,11 @@ export const matchesActions = [
         ),
         /** Board column as a status, or null when the role is not saved. */
         pipelineStatus: z.string().nullable(),
+        /**
+         * The saved role's posting closed or expired: nothing can be sent to
+         * it, so say it closed and offer an open match instead.
+         */
+        roleClosed: z.boolean(),
       }),
     }),
     authorization: { mode: "none" },

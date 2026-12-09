@@ -48,6 +48,11 @@ const pipelineCard = z.object({
    * `canceled`. Optional for older API compatibility.
    */
   submissionStatus: z.string().nullable().optional(),
+  /**
+   * The employer's posting closed or expired: nothing can be sent to it, so
+   * say it closed and offer an open match instead.
+   */
+  roleClosed: z.boolean(),
 });
 
 const PIPELINE_LIMIT_DEFAULT = 50;
