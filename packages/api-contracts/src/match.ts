@@ -231,6 +231,16 @@ export type MatchIntroFit =
   | (MatchIntroRecorded & {
       state: "shown";
       band: MatchIntroBand;
+      /**
+       * 0 to 10 with one decimal: the mean of the three 1-to-5 ratings,
+       * mapped as `(mean - 1) * 2.5`. Null when the score has no ratings.
+       */
+      score: number | null;
+      /**
+       * The first sentence of the scorer's rationale. Before a yes it passes
+       * the same check as the quote, and is null when it does not.
+       */
+      note: string | null;
       /** The pulled quote; null when no moment survives the before-a-yes scrub. */
       quote: string | null;
       /** The pulled moment's range in the full recording. */
