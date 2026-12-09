@@ -1006,7 +1006,7 @@ export const profileActions = [
         .enum(["normal", "daily_1", "high_only_90"])
         .optional()
         .describe(
-          "Proactive match frequency: normal (no daily cap; later texts in a day must clear a higher bar than the first, and a 90%+ role always clears it), daily_1 (one a day), or high_only_90 (90%+ roles only, one a day).",
+          "Proactive match frequency, shown in Settings as Message frequency: normal is High (no daily cap; later texts in a day must clear a higher bar than the first, and a 90%+ role always clears it), daily_1 is Medium (one a day), and high_only_90 is Low (90%+ roles only, one a day).",
         ),
       timezone: z
         .string()
