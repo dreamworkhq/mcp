@@ -129,7 +129,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards."
+            "description": "The role's id: a listing id from list_matches or search_jobs, a saved job's id or applicationId from get_pipeline, or a threadId from get_inbox."
           }
         },
         "required": [
@@ -812,7 +812,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards."
+            "description": "The role's id: a listing id from list_matches or search_jobs, a saved job's id or applicationId from get_pipeline, or a threadId from get_inbox."
           },
           "retry": {
             "description": "Start a new run after a failed one. Send true only when the person asked to try again after you told them it failed.",
@@ -2227,7 +2227,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards."
+            "description": "The role's id: a listing id from list_matches or search_jobs, a saved job's id or applicationId from get_pipeline, or a threadId from get_inbox."
           }
         },
         "required": [

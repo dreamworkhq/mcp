@@ -16,7 +16,7 @@ const roleIdInput = z
   .min(1)
   .max(80)
   .describe(
-    "The role's id: a listing id from list_matches or search_jobs, or a saved job's id. An applicationId works for roles among the person's 500 most recent board cards.",
+    "The role's id: a listing id from list_matches or search_jobs, a saved job's id or applicationId from get_pipeline, or a threadId from get_inbox.",
   );
 
 const fitAxisSchema = z.object({
