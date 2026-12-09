@@ -576,7 +576,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_career_record",
-    purpose: "Returns resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields.",
+    purpose: "Returns the account holder's profile name, resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields.",
     calls: "POST /assistant/actions/get_career_record",
   },
   {

@@ -638,7 +638,7 @@ export const profileActions = [
     risk: "read",
     title: "Read the career record",
     description:
-      "Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed. It carries titles and values, never resume text or a document body. Use it before writing anything about them and before judging fit. Their job-preference settings in full are `get_preferences`.",
+      "Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed, plus their `name` as their profile has it. It carries titles and values, never resume text or a document body. Use it before writing anything about them or for them, and before judging fit. Their job-preference settings in full are `get_preferences`.",
     input: z.object({
       include: z
         .array(z.enum(["facts", "vault", "stated", "hypotheses"]))
@@ -648,6 +648,13 @@ export const profileActions = [
         ),
     }),
     output: z.object({
+      name: z
+        .string()
+        .nullable()
+        .optional()
+        .describe(
+          "Their name as their profile has it, read with `stated`. Sign anything drafted for them with it. Null when it is not set or `stated` was left out; absent from older API responses.",
+        ),
       facts: z
         .object({
           functionPrimary: z.string().nullable(),
@@ -685,7 +692,7 @@ export const profileActions = [
     mcp: {
       expose: true,
       description:
-        "Returns resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields. Resume text and document bodies are excluded.",
+        "Returns the account holder's profile name, resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields. Resume text and document bodies are excluded.",
       readOnlyHint: true,
       openWorldHint: false,
     },

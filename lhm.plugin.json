@@ -1158,7 +1158,7 @@
     {
       "name": "get_career_record",
       "title": "Read the career record",
-      "description": "Returns resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields. Resume text and document bodies are excluded.",
+      "description": "Returns the account holder's profile name, resume-derived professional facts, document-vault metadata, person-stated preferences, writing preferences and unconfirmed hypotheses as separate fields. Resume text and document bodies are excluded.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1261,7 +1261,7 @@
         "type": "object",
         "properties": {
           "threadId": {
-            "description": "Read one thread in full instead of listing.",
+            "description": "Read one thread in full instead of listing. Copy a thread `id` from this action's list, or the id after \"thread\" in Recent employer emails, exactly as written. Never a company, email address, subject or application id: without a thread id, list first.",
             "type": "string"
           },
           "unansweredOnly": {
@@ -1393,7 +1393,7 @@
     {
       "name": "get_pipeline",
       "title": "Read the pipeline",
-      "description": "Returns saved and applied roles as board cards plus precomputed counts and summary stats (total and summary.uniqueCompanies honor status; counts, summary.appliedTotal, summary.appliedUniqueCompanies, summary.appliedLast7Days, summary.appliedUniqueCompaniesLast7Days, summary.appliedLast30Days, summary.appliedUniqueCompaniesLast30Days, and summary.awaitingYourAnswers cover the loaded board window across all columns including REJECTED and WITHDRAWN, bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling). Each card includes column, submissionStatus (not_started, queued, applying, waiting_for_user_input, awaiting_confirmation, applied, failed, canceled), match percent, salary, application id and last-updated time. summary.windowTruncated is true whenever either upstream limit was hit (so total, counts, and summary can be lower bounds even with fewer than 500 deduplicated cards), and complete identifies whether cards are truncated by limit or an upstream window cap. limit defaults to 50 cards and accepts up to 100; use a small limit when you only need totals or summary counts, and narrow with status when listing cards. Column values describe board state and do not establish employer receipt or response.",
+      "description": "Returns saved and applied roles as board cards plus precomputed counts and summary stats (total and summary.uniqueCompanies honor status; counts, summary.appliedTotal, summary.appliedUniqueCompanies, summary.appliedLast7Days, summary.appliedUniqueCompaniesLast7Days, summary.appliedLast30Days, summary.appliedUniqueCompaniesLast30Days, and summary.awaitingYourAnswers cover the loaded board window across all columns including REJECTED and WITHDRAWN, bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling). Each card includes column, submissionStatus (not_started, queued, applying, waiting_for_user_input, awaiting_confirmation, applied, failed, canceled), match percent, salary, application id, appliedAt, sentByAutopilot (Autopilot sent it rather than the account holder) and last-updated time. summary.windowTruncated is true whenever either upstream limit was hit (so total, counts, and summary can be lower bounds even with fewer than 500 deduplicated cards), and complete identifies whether cards are truncated by limit or an upstream window cap. limit defaults to 50 cards and accepts up to 100; use a small limit when you only need totals or summary counts, and narrow with status when listing cards. Column values describe board state and do not establish employer receipt or response.",
       "inputSchema": {
         "type": "object",
         "properties": {

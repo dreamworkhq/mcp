@@ -168,7 +168,9 @@ export const statusActions = [
       threadId: z
         .string()
         .optional()
-        .describe("Read one thread in full instead of listing."),
+        .describe(
+          "Read one thread in full instead of listing. Copy a thread `id` from this action's list, or the id after \"thread\" in Recent employer emails, exactly as written. Never a company, email address, subject or application id: without a thread id, list first.",
+        ),
       unansweredOnly: z
         .boolean()
         .optional()
@@ -304,7 +306,7 @@ export const statusActions = [
     risk: "cheap",
     title: "Mark recruiter messages read",
     description:
-      "Mark exact recruiter messages read, the way opening them in Messages does. Call it only after the person has actually been shown those messages — quoted, read out or summarized to them — and pass only those ids, so mail that arrived since stays unread. Never call it to silence a reminder or to tidy the inbox. There is no undo.",
+      "Mark exact recruiter messages read, the way opening them in Messages does. Call it only when the person asks you to mark them read, or after they have been shown those messages in full, quoted or read out; pass only those ids, so mail that arrived since stays unread. A summary is not reading it: mail you only summarized stays unread so they still open it in Messages. Never call it to silence a reminder or to tidy the inbox. There is no undo.",
     input: z.object({
       threadId: z
         .string()
