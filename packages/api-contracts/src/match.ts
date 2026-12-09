@@ -134,7 +134,7 @@ export type MatchIntroAttempt = {
 export type MatchIntroSignalState = MatchSignalRubric & {
   /** One of the three offered to a new person. */
   isDefault: boolean;
-  /** Null when never recorded, or every attempt was deleted. */
+  /** The latest take that did not fail, else the latest failed one. Null when never recorded, or every attempt was deleted. */
   latest: MatchIntroAttempt | null;
   /** Attempts counted against the limit in the current window. */
   attemptsUsed: number;
