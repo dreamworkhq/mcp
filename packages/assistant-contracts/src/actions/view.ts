@@ -411,7 +411,7 @@ export const viewActions = [
       revision: z.int(),
     }),
     authorization: { mode: "none" },
-    anchor: { route: "/pack/:listingId", target: "pack.header" },
+    anchor: { route: "/dashboard", target: "pack.header" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: { expose: false, reason: "needs_attached_browser" },

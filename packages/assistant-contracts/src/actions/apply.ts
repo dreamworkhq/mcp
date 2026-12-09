@@ -31,7 +31,7 @@ export const applyActions = [
       mode: "command",
       requires: ["explicit_verb", "unambiguous_target", "reviewed_revision"],
     },
-    anchor: { route: "/pack/:listingId", target: "pack.apply" },
+    anchor: { route: "/dashboard", target: "pack.apply" },
     invalidates: ["pipeline", "application-usage"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     sms: { mode: "bound_target" },
