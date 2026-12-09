@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { responseComponent, sharedComponent } from "../registry.js";
 import { isoDateTime, uuidString } from "./common.js";
-import { submissionStatusSchema } from "./pipeline.js";
+import {
+  applicationSubmissionSummarySchema,
+  submissionStatusSchema,
+} from "./pipeline.js";
 
 /**
  * The closed vocabulary of timeline facts. Each member names a row that
@@ -152,6 +155,25 @@ export const applicationSubmittedAnswerCaptureSchema = responseComponent(
   },
 );
 
+/**
+ * The earlier application a prior-submission stop matched. Present only when
+ * the attempt was stopped because an application to the same role already
+ * went in; nothing new was sent to the employer.
+ */
+const applicationPriorSubmissionSchema = responseComponent(
+  z.object({
+    /** The earlier application, when the stop recorded which one. */
+    applicationId: uuidString.nullable(),
+    /** When the earlier application was sent, when that is on record. Never estimated. */
+    submittedAt: isoDateTime.nullable(),
+  }),
+  {
+    id: "ApplicationPriorSubmission",
+    description:
+      "The earlier application to the same role that stopped this attempt as a duplicate.",
+  },
+);
+
 export const applicationTimelineResponseSchema = responseComponent(
   z.object({
     applicationId: uuidString,
@@ -180,6 +202,15 @@ export const applicationTimelineResponseSchema = responseComponent(
      * capture exists — all honest states, never errors.
      */
     submittedAnswers: applicationSubmittedAnswerCaptureSchema.nullable(),
+    /**
+     * The same submission summary `GET /pipeline` carries on the card. Its
+     * `unknown` and `unconfirmed` dispositions mean the employer may already
+     * have the application, whatever `status` reads. Null for a row nothing
+     * has tried to send.
+     */
+    submission: applicationSubmissionSummarySchema.nullable(),
+    /** Set when this attempt was stopped because an earlier application to the role already went in. */
+    priorSubmission: applicationPriorSubmissionSchema.nullable(),
   }),
   {
     id: "ApplicationTimelineResponse",

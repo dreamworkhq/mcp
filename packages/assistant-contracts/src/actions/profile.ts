@@ -653,7 +653,7 @@ export const profileActions = [
         .nullable()
         .optional()
         .describe(
-          "Their name as their profile has it, read with `stated`. Sign anything drafted for them with it. Null when it is not set or `stated` was left out; absent from older API responses.",
+          "Their name as their profile has it, or the name read off their resume header while the profile holds only a placeholder. Returned whatever `include` asks for. Sign anything drafted for them with it instead of asking for it. Null only when neither holds a name; absent from older API responses.",
         ),
       facts: z
         .object({

@@ -66,7 +66,7 @@ export const statusActions = [
     risk: "read",
     title: "Read what happened to one application",
     description:
-      "Read what actually happened to one application: a timeline of events plus the three facts the product may claim — submitted, confirmed by the employer, replied to. Each is a separate check against a separate record, and `truth.coverage` says how far the read could see: it covers mail sent to the person's Dreamwork application address, so mail an employer sent anywhere else is unknown, never a no, and an answer asserting \"nothing came back\" has to say so without suggesting they connect an inbox. Takes an application id, or a board card's `matchId`, which it resolves. It is the only action that can assert an outcome: the board's column cannot.",
+      "Read what actually happened to one application: a timeline of events plus the three facts the product may claim — submitted, confirmed by the employer, replied to. Each is a separate check against a separate record, and `truth.coverage` says how far the read could see: it covers mail sent to the person's Dreamwork application address, so mail an employer sent anywhere else is unknown, never a no, and an answer asserting \"nothing came back\" has to say so without suggesting they connect an inbox. Takes an application id, or a board card's `matchId`, which it resolves. It is the only action that can assert an outcome: the board's column cannot. `status` `awaiting_confirmation` or `unconfirmed` means the submission may already have reached the employer, and `already_applied` means an earlier application to the role went in and this attempt sent nothing new; for all three `safeToRetry` is false, so never say it did not go through and never offer to apply again.",
     input: z.object({
       applicationId: z
         .string()
@@ -141,6 +141,38 @@ export const statusActions = [
         // Older APIs omit the field; the MCP client validates outputs
         // fail-closed, so absence must parse during version skew.
         .default(null),
+      safeToRetry: z
+        .boolean()
+        .nullable()
+        .default(null)
+        .describe(
+          "False when sending this application again could put a second copy in front of the employer: the submission is unconfirmed, or an earlier application to the role already went in. Null when this read does not decide it.",
+        ),
+      modelHint: z
+        .string()
+        .nullable()
+        .default(null)
+        .describe(
+          "What to tell the person about a state that is easy to misread, such as an unconfirmed submission or an earlier application that stopped this one. Follow it over the bare status.",
+        ),
+      statusUrl: z
+        .string()
+        .nullable()
+        .default(null)
+        .describe(
+          "The application's page on Dreamwork, where its status updates. Link this, never the employer's posting, when the person asks where to check.",
+        ),
+      priorApplication: z
+        .object({
+          applicationId: z.string().nullable(),
+          /** When the earlier application was sent; null when not on record. */
+          submittedAt: z.string().nullable(),
+        })
+        .nullable()
+        .default(null)
+        .describe(
+          "Set when this attempt was stopped because an earlier application to the same role already went in.",
+        ),
     }),
     authorization: { mode: "none" },
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
@@ -150,7 +182,7 @@ export const statusActions = [
     mcp: {
       expose: true,
       description:
-        "Returns an application's event timeline and separate submitted, employerConfirmed and replied facts. An application id or pipeline matchId resolves the application. Coverage names the mail this read inspected, normally only mail sent to the account's Dreamwork application address; employer mail sent anywhere else is not visible here and stays unknown. personalInboxConnected false is the normal state, not a setup step. The board column alone is not submission evidence. submittedAnswers contains captured employer-form values and cover-letter delivery for the proven submitted attempt, or null when submission, the attempt or a capture is unproven or unavailable.",
+        "Returns an application's event timeline and separate submitted, employerConfirmed and replied facts. An application id or pipeline matchId resolves the application. Coverage names the mail this read inspected, normally only mail sent to the account's Dreamwork application address; employer mail sent anywhere else is not visible here and stays unknown. personalInboxConnected false is the normal state, not a setup step. The board column alone is not submission evidence. submittedAnswers contains captured employer-form values and cover-letter delivery for the proven submitted attempt, or null when submission, the attempt or a capture is unproven or unavailable. status awaiting_confirmation or unconfirmed means the submission may already have reached the employer; already_applied means an earlier application to the role went in and nothing new was sent. safeToRetry false means another application could duplicate one the employer may hold. statusUrl is the application's Dreamwork page; priorApplication names the earlier application and its send time when recorded.",
       readOnlyHint: true,
       openWorldHint: false,
     },
