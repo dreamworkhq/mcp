@@ -223,7 +223,9 @@ type MatchIntroRecorded = {
 /**
  * One of a job's three signals for one person. `shown` and `insufficient`
  * come from the person's latest shared, unexpired, ready situation for that
- * signal; `not_recorded` means there is none.
+ * signal; `not_recorded` means there is none. On a staff demo job a signal
+ * with no shared situation may carry a sample instead, with `hasVideo` false
+ * (docs/MATCH.md, "Sample recordings in a demo").
  */
 export type MatchIntroFit =
   | (MatchIntroRecorded & {
