@@ -58,6 +58,192 @@ export type MatchSearchProgress = {
   corpusSize: number | null;
 };
 
+/**
+ * The ten Intro signals (`docs/MATCH.md`, "Intro"), in the order every
+ * surface lists them. A company picks three per job; a person records one
+ * five-minute situation per signal.
+ */
+export type MatchSignal =
+  | "problem_framing"
+  | "tradeoff_judgment"
+  | "checking_ai_output"
+  | "delegating_to_ai"
+  | "calibrated_confidence"
+  | "care_follow_through"
+  | "learning_fast"
+  | "ownership_candor"
+  | "composure"
+  | "collaboration";
+
+/** One signal as both sides name it. The API holds the catalog; the web renders it from here. */
+export type MatchSignalInfo = { id: MatchSignal; name: string; definition: string };
+
+/** The published rubric for one signal: what a 1, a 3 and a 5 look like. */
+export type MatchSignalRubric = MatchSignalInfo & {
+  rubricVersion: string;
+  anchors: { 1: string; 3: string; 5: string };
+};
+
+/** A scored signal's band. Never a number on any wire type. */
+export type MatchIntroBand = "strong" | "solid" | "developing";
+
+/** Where one recorded situation stands. `deleted` keeps only audit fields. */
+export type MatchIntroStatus = "recording" | "processing" | "ready" | "failed" | "deleted";
+
+/**
+ * The five GPT-Live `session.closed` reasons. The server adds `cap` and
+ * `abandoned` itself.
+ */
+export type MatchIntroCloseReason = "close_requested" | "expired" | "content" | "remote_hangup" | "connection_lost";
+
+/** One quoted moment of the person's own words, with its place in the recording. */
+export type MatchIntroMoment = {
+  /** Stable index within the situation's current score; what `pickedMoment` names. */
+  index: number;
+  quote: string;
+  startMs: number;
+  endMs: number;
+};
+
+/** The person's latest attempt at one signal, exactly as a company would read it plus their own controls. */
+export type MatchIntroAttempt = {
+  situationId: string;
+  attempt: number;
+  status: Exclude<MatchIntroStatus, "deleted">;
+  /** `insufficient_evidence` is never a band. Null until scored. */
+  result: "scored" | "insufficient_evidence" | null;
+  band: MatchIntroBand | null;
+  /** The pulled quote a company sees, scrubbed of names, employers and contacts. */
+  quote: string | null;
+  pickedMoment: number | null;
+  /** The supporting moments the person may pick the pulled quote from. */
+  moments: MatchIntroMoment[];
+  /**
+   * Companies matched to the person may watch this recording and read its
+   * quote. Off until the person turns it on; nothing else exposes a recording.
+   */
+  shared: boolean;
+  recordedAt: string;
+  expiresAt: string;
+  /** A video object exists for this situation. */
+  hasVideo: boolean;
+  /** Distinct companies that have played this recording. */
+  companiesWatched: number;
+};
+
+export type MatchIntroSignalState = MatchSignalRubric & {
+  /** One of the three offered to a new person. */
+  isDefault: boolean;
+  /** Null when never recorded, or every attempt was deleted. */
+  latest: MatchIntroAttempt | null;
+  /** Attempts counted against the limit in the current window. */
+  attemptsUsed: number;
+  canRecord: boolean;
+  /** When the next attempt opens, while `canRecord` is false for the limit. */
+  nextAttemptAt: string | null;
+};
+
+/** `GET /match/me/intro`: the ten signals, the defaults, and the hard cap on one situation. */
+export type MatchIntro = {
+  signals: MatchIntroSignalState[];
+  defaults: MatchSignal[];
+  capSeconds: number;
+  /** Attempts allowed per signal in any `attemptWindowDays`. */
+  attemptLimit: number;
+  attemptWindowDays: number;
+};
+
+/** `POST /match/me/intro/situations`. `sdpOffer` is the browser's WebRTC offer, relayed unread. */
+export type MatchIntroStartRequest = { signal: MatchSignal; sdpOffer: string };
+
+/**
+ * Bunny Stream TUS fields for a browser-direct resumable upload. The library
+ * API key never leaves the API; `signature` is computed from it server-side.
+ */
+export type MatchIntroVideoUpload = {
+  endpoint: string;
+  libraryId: string;
+  videoId: string;
+  /** Unix seconds. */
+  expiresAt: number;
+  signature: string;
+};
+
+export type MatchIntroStarted = {
+  situationId: string;
+  sdpAnswer: string;
+  capSeconds: number;
+  /** Text shown on screen while the interviewer reads it, such as the AI output to check. */
+  artifact: string | null;
+  video: MatchIntroVideoUpload;
+};
+
+/**
+ * What a browser can truthfully report: the person ended it, or the call
+ * dropped on their side. The provider's other reasons reach the server over
+ * the sideband.
+ */
+export type MatchIntroClientCloseReason = "close_requested" | "connection_lost";
+
+export type MatchIntroCloseRequest = { reason: MatchIntroClientCloseReason };
+
+/** `PUT /match/me/intro/situations/:id`. */
+export type MatchIntroUpdateRequest = { shared?: boolean; pickedMoment?: number };
+
+/** A short-lived signed player URL. `clip` is the pulled moment's range when one is set. */
+export type MatchIntroPlayback = {
+  url: string;
+  expiresAt: string;
+  clip: { startMs: number; endMs: number } | null;
+};
+
+/** A short-lived signed image URL. */
+export type MatchIntroPoster = { url: string; expiresAt: string };
+
+/**
+ * What a recorded, shared, current situation gives a company, before or
+ * after a yes. A person who shared a situation agreed that companies matched
+ * to them can watch it, so the recording plays before a yes; the person's
+ * name, contacts and employers still wait for one, and before a yes every
+ * quote is scrubbed of them. Playback itself is a separate, logged call.
+ */
+type MatchIntroRecorded = {
+  signal: MatchSignal;
+  attempt: number;
+  /** Supporting moments, each a quote with its range in the full recording. */
+  moments: MatchIntroMoment[];
+  /** Length of the recording in seconds, from the server's clock. */
+  durationSeconds: number | null;
+  /** Null when the video host's image delivery is not configured or no video arrived. */
+  poster: MatchIntroPoster | null;
+  /** A video object exists for this situation. */
+  hasVideo: boolean;
+};
+
+/**
+ * One of a job's three signals for one person. `shown` and `insufficient`
+ * come from the person's latest shared, unexpired, ready situation for that
+ * signal; `not_recorded` means there is none.
+ */
+export type MatchIntroFit =
+  | (MatchIntroRecorded & {
+      state: "shown";
+      band: MatchIntroBand;
+      /** The pulled quote; null when no moment survives the before-a-yes scrub. */
+      quote: string | null;
+      /** The pulled moment's range in the full recording. */
+      pulled: { startMs: number; endMs: number } | null;
+    })
+  | (MatchIntroRecorded & { state: "insufficient" })
+  | { signal: MatchSignal; state: "not_recorded" };
+
+/** The job's Intro signals and the catalog the picker renders. Null on `MatchJob` while Intro is off. */
+export type MatchJobIntro = {
+  /** Exactly three: the company's pick, or the default three until it changes them. */
+  chosen: MatchSignal[] | null;
+  catalog: MatchSignalInfo[];
+};
+
 export type MatchCandidate = RecruitCandidate & {
   /** This job's ask to the person, if one was sent. */
   ask: MatchAskStatus | null;
@@ -69,6 +255,8 @@ export type MatchCandidate = RecruitCandidate & {
    * Absent when they have none to show.
    */
   inTheirWords?: string[];
+  /** One entry per signal the job chose, in the job's order. Absent while Intro is off or the job chose none. */
+  introFits?: MatchIntroFit[];
 };
 
 /**
@@ -144,6 +332,8 @@ export type MatchJob = {
    */
   agentQuestions: Record<string, MatchAgentExchange[]> | null;
   autopilot: MatchAutopilot;
+  /** Null while Intro is switched off (`MATCH_INTERVIEW_ENABLED`). */
+  introSignals: MatchJobIntro | null;
 };
 
 export type MatchJobSummary = {
@@ -175,6 +365,8 @@ export type MatchUpdateJobRequest = {
   status?: Exclude<MatchJobStatus, "draft">;
   /** Null clears the rules. */
   autopilot?: MatchAutopilotRules | null;
+  /** Exactly three distinct signals, or null to clear. 404 while Intro is off. */
+  interviewSignals?: MatchSignal[] | null;
 };
 
 /**
@@ -205,6 +397,8 @@ export type MatchPerson = {
   offerBase: number | null;
   /** The outcome stages the company may move this person to now; empty before Meet. */
   moves: MatchOutcomeStage[];
+  /** One entry per signal the job chose. Absent while Intro is off or the job chose none. */
+  introFits?: MatchIntroFit[];
 };
 
 export type MatchPeopleResponse = { people: MatchPerson[] };
@@ -371,6 +565,8 @@ export type MatchMe = {
   noteEnabled: boolean;
   /** Null when the note is off or none is saved. */
   note: MatchMeNote | null;
+  /** Intro is on (`MATCH_INTERVIEW_ENABLED`). */
+  introEnabled: boolean;
 };
 
 export type MatchUpdateTermsRequest = Partial<MatchTerms>;
@@ -411,6 +607,11 @@ export type MatchAsk = {
   bookingUrl: string | null;
   /** Yearly base pay in USD the company offered, once it recorded an offer. */
   offerBase: number | null;
+  /**
+   * The job's Intro signals the person has no shared, current situation for,
+   * which the ask invites them to record. Null while Intro is off.
+   */
+  introMissing: MatchSignal[] | null;
 };
 
 export type MatchAsksResponse = { asks: MatchAsk[] };
