@@ -84,7 +84,9 @@ export const researchActions = [
         .trim()
         .max(200)
         .optional()
-        .describe("Words in the job title or company name."),
+        .describe(
+          "Words that must all appear in the job title or company name. Keep it to one short title word (`postgres` also matches PostgreSQL; `postgresql` misses Postgres). For alternatives such as \"postgres or backend\", make one call per word. Put a company in `company` and a level in `seniority`, not here.",
+        ),
       company: z.string().trim().max(120).optional().describe("Company name or domain."),
       function: z
         .array(jobFunctionInputSchema)
