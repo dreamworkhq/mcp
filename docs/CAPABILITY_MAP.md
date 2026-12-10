@@ -222,7 +222,7 @@ What Dream does with each of the 73 data capabilities when the person is texting
 | `search_jobs` | Search every open listing Dreamwork holds, not only the person's matches: by words in the title or company, company, function, seniority, remote, location, posting age and pay floor. | Runs |
 | `set_autopilot` | Turn Autopilot on or off. | Held until their next text says yes, except a plain command with `state` `off` or `paused`, which runs |
 | `set_reminder` | Set a reminder Dream texts the person at a time they choose: "remind me Friday morning to follow up with G2i", "nudge me in 5 days if they haven't replied", "remind me an hour before my interview Tuesday at 2". | Runs |
-| `start_checkout` | Begin a plan change by returning a checkout URL for the browser to open. | Not over text: starts a purchase, which happens on the plans page (`/billing`) |
+| `start_checkout` | Begin a plan change by returning a checkout URL for the browser to open. | Not over text: starts a purchase, which happens on the plans page (`/settings/billing`) |
 | `start_friend_shortlist` | Builds a shareable page of up to ten roles that fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. | Runs |
 | `strengthen_application` | Improve every asset of one application together: it reads the role, the existing materials and the person's recorded evidence, then composes one edit per asset itself. | Runs |
 | `undo_last` | Reverse the most recent action that offered an undo, or the one `taskId` names. | Runs |

@@ -120,7 +120,7 @@ export const applyActions = [
     sms: {
       mode: "deny",
       reason: "starts a purchase, which happens on the plans page",
-      webPath: "/billing",
+      webPath: "/settings/billing",
     },
     mcp: {
       expose: true,
