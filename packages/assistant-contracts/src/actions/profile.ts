@@ -518,8 +518,13 @@ export const profileActions = [
     risk: "read",
     title: "Read profile details",
     description:
-      "Read the facts about the person that go on applications: name, the account email, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages, and, outside text, the screening answers they stated). Over text the screening answers are withheld (null): they can be sensitive, so name one only when asked about that one, and never recite them. `unanswered` names what they have never given. Use it for \"what email/number/address do you have for me\" and read it before changing any of these. Changes go through `save_application_answers` (name, phone, address, location, links, answers) and `update_sms_preferences` (time zone). The email is the address they sign in with and cannot be changed in a conversation. `phone` is the number employers see, not the number they text Dream from; changing it never changes that.",
-    input: z.object({}),
+      "Read the person's profile: name, the email they sign in with, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages). Screening answers (criminal history, medical and disability questions, clearance, background-check consent) come back only with `includeScreeningAnswers: true`: set it when the person asks about one of those, then tell them the one they asked about rather than reciting the rest. `unanswered` names what they have never given. Use it for \"what email/number/address do you have for me\" and read it before changing any of these. Changes go through `save_application_answers` (name, phone, address, location, links, answers) and `update_sms_preferences` (time zone). The email is the address they sign in with and cannot be changed in a conversation. `phone` is the number employers see, not the number they text Dream from; changing it never changes that.",
+    input: z.object({
+      includeScreeningAnswers: z
+        .boolean()
+        .optional()
+        .describe("True only when the person asked about one of their screening answers."),
+    }),
     output: z.object({
       name: z.string().nullable(),
       email: z
@@ -562,7 +567,7 @@ export const profileActions = [
           .describe("Highest education level and languages, as stored."),
         screeningAnswers: z
           .unknown()
-          .describe("Screening answers the person stated; null over text."),
+          .describe("Screening answers the person stated; null unless includeScreeningAnswers."),
       }),
       unanswered: z
         .array(z.string())
