@@ -371,7 +371,7 @@ export const statusActions = [
     risk: "read",
     title: "Read what the plan still allows",
     description:
-      "Read what the person's plan still allows: their `tier` (`pro` and `dreamer` are paid plans; `free` is the free plan), application packs used today against their daily limit (`packsLimit: null` means unlimited; otherwise resets at `resetsAt`), and applications used against the account's enforced one-tap application allowance (`applicationsLimit`, over `applicationsPeriod`: `month` on paid plans — shared across one-tap Apply and Autopilot — `lifetime` credits on Free, or `none` when one-tap Apply is unmetered for an admin account (`applicationsLimit: null`, NOT unavailable) or unavailable (`applicationsLimit: 0`); resets at `applicationsResetsAt` when monthly). When `instantApplyAvailable` is false, one-off Instant Applies are currently paused globally for this account so remaining application allowances or Free lifetime credits cannot be spent right now. When `applicationsSmsExcluded` is true (Free lifetime credits), those credits cannot be spent over SMS (applying over text still requires a paid plan), though they remain usable outside SMS (on the web app, Voice, or API key) when `instantApplyAvailable` is true. Autopilot availability depends on both plan/admin entitlement and rollout cohort, and Autopilot always enforces its own finite daily and monthly caps (even for admin accounts); call `get_autopilot_status` for Autopilot status and caps. Read this before promising work that costs an allowance, and to explain a refusal precisely instead of guessing at a paywall. Do NOT use it to offer an upgrade unprompted.",
+      "Read what the person's plan still allows: their `tier` (`pro` and `dreamer` are paid plans; `free` is the free plan), application packs used today against their daily limit (`packsLimit: null` means unlimited; otherwise resets at `resetsAt`), and the applications they may send. `applicationsAccess` says which rule applies. `plan_limit`: the account's own limit, `applicationsUsedToday` of `applicationsLimit` used over `applicationsPeriod` (`month` is a paid plan's monthly application limit, shared by one-tap Apply and Autopilot, resetting at `applicationsResetsAt`; `lifetime` is Free's lifetime free applications, never reset). `not_included`: this account cannot send applications on its current plan; when they ask to apply or what they can send, tell them plainly that their plan does not include sending applications, and never imply they can apply. `admin_exempt`: an admin account exempt from the application limit; say the exemption comes from the admin account and never that the plan itself has no limit. When `instantApplyAvailable` is false, one-off Instant Applies are currently paused globally for this account so remaining application allowances or Free lifetime credits cannot be spent right now. When `applicationsSmsExcluded` is true (Free lifetime credits), those credits cannot be spent over SMS (applying over text still requires a paid plan), though they remain usable outside SMS (on the web app, Voice, or API key) when `instantApplyAvailable` is true. Autopilot availability depends on both plan/admin entitlement and rollout cohort, and Autopilot always enforces its own finite daily and monthly caps (even for admin accounts); call `get_autopilot_status` for Autopilot status and caps. Read this before promising work that costs an allowance, to answer any question about application limits, and to explain a refusal precisely instead of guessing at a paywall. Do NOT use it to offer an upgrade unprompted.",
     input: z.object({}),
     output: z.object({
       tier: z.enum(["free", "pro", "dreamer"]),
@@ -379,14 +379,20 @@ export const statusActions = [
       packsLimit: z.int().nullable(),
       /** Applications used in the active `applicationsPeriod` window (kept under this key for client compatibility). */
       applicationsUsedToday: z.int(),
-      /** Enforced application limit for `applicationsPeriod`, or null when one-tap applications are unmetered. */
+      /** Enforced application limit for `applicationsPeriod`: null when `admin_exempt`, 0 when `not_included`. */
       applicationsLimit: z.int().nullable(),
       /** When the daily pack allowance resets, or null when packs are unlimited. */
       resetsAt: z.string().nullable(),
       /** Window that `applicationsUsedToday` and `applicationsLimit` measure. */
       applicationsPeriod: z.enum(["month", "lifetime", "none"]).optional(),
-      /** When a monthly application allowance resets; null for lifetime credits, unlimited, or unavailable allowances. */
+      /** When a monthly application allowance resets; null for every other `applicationsPeriod`. */
       applicationsResetsAt: z.string().nullable().optional(),
+      /**
+       * Which rule governs sending applications. A field of its own, not new
+       * `applicationsPeriod` values, because published MCP clients validate
+       * output against the enum they shipped with and drop unknown keys.
+       */
+      applicationsAccess: z.enum(["plan_limit", "admin_exempt", "not_included"]),
       /** True when the reported application credits (Free lifetime credits) cannot be spent over SMS. */
       applicationsSmsExcluded: z.boolean().optional(),
       /** Whether one-off Instant Applies are currently enabled for this account (false when globally paused). */
@@ -399,7 +405,7 @@ export const statusActions = [
     mcp: {
       expose: true,
       description:
-        "Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt). A null limit represents an unlimited allowance.",
+        "Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt). applicationsAccess is plan_limit (the account's own monthly or lifetime limit), not_included (this plan cannot send applications), or admin_exempt (an admin account exempt from the limit).",
       readOnlyHint: true,
       openWorldHint: false,
     },
