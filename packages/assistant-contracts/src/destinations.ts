@@ -50,7 +50,6 @@ export const DESTINATION_QUERY_KEYS: Readonly<
   applications: ["settings"],
   profile: ["section", "field"],
   messages: ["thread"],
-  resume_rewriter: ["start"],
 };
 
 function wellFormed(value: string): string {
@@ -107,8 +106,8 @@ export function resolveDestinationPath(
  * them: `job` and `pack` each take a `listingId`; `applications` takes
  * `settings`, which opens Application settings; `profile` takes `section`
  * and, on the About section, `field`; `messages` takes `thread`, though
- * `open_thread` is the action that names one; `resume_rewriter` takes `start`,
- * which begins a rewrite on arrival. A key the app does not read is
+ * `open_thread` is the action that names one. `resume_rewriter` takes none:
+ * the page begins a rewrite on arrival when none is held. A key the app does not read is
  * dropped rather than carried, so a param invented here changes nothing.
  */
 export const openParamsSchema = z.record(z.string(), z.string());
