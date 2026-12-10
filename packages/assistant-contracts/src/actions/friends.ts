@@ -69,7 +69,7 @@ export const friendActions = [
     risk: "async",
     title: "Start a job shortlist for a friend",
     description:
-      "Builds a shareable page of the ten roles that best fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. Takes about thirty seconds; the result carries `shareUrl` once ready, or `status: \"building\"` when it is still going, in which case `get_friend_referrals` returns the link shortly. Ten a day. When they have no LinkedIn link for the friend, give them their invite link from `get_friend_referrals` instead. Dream never contacts the friend: the person shares the link.",
+      "Builds a shareable page of up to ten roles that fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. Takes about thirty seconds; the result carries `shareUrl` once ready, or `status: \"building\"` when it is still going, in which case `get_friend_referrals` returns the link shortly. Ten shortlists a day. When they have no LinkedIn link for the friend, give them their invite link from `get_friend_referrals` instead. Dream never contacts the friend: the person shares the link.",
     input: z.object({
       linkedinUrl: z
         .string()
