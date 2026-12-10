@@ -269,6 +269,14 @@ export type MatchCandidate = RecruitCandidate & {
   inTheirWords?: string[];
   /** One entry per signal the job chose, in the job's order. Absent while Intro is off or the job chose none. */
   introFits?: MatchIntroFit[];
+  /** The person said yes to this job's ask, at any later stage too. */
+  saidYes: boolean;
+  /**
+   * First name and last initial ("Maya R."), present when the person turned
+   * on `showName` or said yes to this job. Absent otherwise; the card stays
+   * anonymous.
+   */
+  displayName?: string;
 };
 
 /**
@@ -472,6 +480,8 @@ export type MatchTerms = {
   /** Company names as the person typed them; the API resolves them to companies. */
   blockedCompanies: string[];
   findable: boolean;
+  /** Show first name and last initial to matched companies before a yes. Off by default. */
+  showName: boolean;
 };
 
 /** What we read from the resume, shown back once for the person to confirm. */
