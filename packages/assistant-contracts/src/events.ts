@@ -129,6 +129,8 @@ export const ASSISTANT_EVENTS = {
 
   /** Web. The dock opened. Props: {route, trigger}. */
   OPENED: "assistant_opened",
+  /** Web. The resting orb raised a pick-up-from-text bubble. Props: {source, route_matched, view}. */
+  HANDOFF_SHOWN: "assistant_handoff_shown",
   /** Web. The user sent a turn. Props: {modality, chars, route}. */
   TURN_SENT: "assistant_turn_sent",
   /**
