@@ -109,8 +109,12 @@ export {
   applicationNeedsInfoInvalidAnswersSchema,
   applicationNeedsInfoQuestionSchema,
   applicationNeedsInfoResponseSchema,
-  applicationsAwaitingAnswersResponseSchema,
 } from "./schemas/application-needs-info.js";
+export {
+  ATTENTION_ITEM_KINDS,
+  attentionItemSchema,
+  attentionResponseSchema,
+} from "./schemas/attention.js";
 import type {
   applicationNeedsInfoAnswerRequestSchema as needsInfoAnswerRequestSchema,
   applicationNeedsInfoAnswerResponseSchema as needsInfoAnswerResponseSchema,
@@ -118,9 +122,14 @@ import type {
   applicationNeedsInfoInvalidAnswersSchema as needsInfoInvalidAnswersSchema,
   applicationNeedsInfoQuestionSchema as needsInfoQuestionSchema,
   applicationNeedsInfoResponseSchema as needsInfoResponseSchema,
-  applicationsAwaitingAnswersResponseSchema as awaitingAnswersResponseSchema,
 } from "./schemas/application-needs-info.js";
-export type ApplicationsAwaitingAnswers = z.infer<typeof awaitingAnswersResponseSchema>;
+import type {
+  attentionItemSchema as attentionItemSchemaType,
+  attentionResponseSchema as attentionResponseSchemaType,
+} from "./schemas/attention.js";
+export type AttentionItem = z.infer<typeof attentionItemSchemaType>;
+export type AttentionItemKind = AttentionItem["kind"];
+export type AttentionResponse = z.infer<typeof attentionResponseSchemaType>;
 export type ApplicationNeedsInfo = z.infer<typeof needsInfoResponseSchema>;
 export type ApplicationNeedsInfoQuestion = z.infer<typeof needsInfoQuestionSchema>;
 export type ApplicationNeedsInfoAnswerRequest = z.infer<typeof needsInfoAnswerRequestSchema>;

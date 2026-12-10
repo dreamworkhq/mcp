@@ -1124,6 +1124,22 @@
       }
     },
     {
+      "name": "get_attention_items",
+      "title": "Read what needs the person",
+      "description": "Returns the items that need the account holder, sorted by rank: payment_failed (billing portal), autopilot_setup_required (profile setup), answers_waiting (count, soonest application, up to three companies), inbox_disconnected (connected email stopped working; sending moved to the Dreamwork inbox) and plan_ended (renew on Billing). An empty list means nothing is waiting.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Read what needs the person",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "get_autopilot_settings",
       "title": "Read Autopilot settings",
       "description": "Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. Reading settings starts no applications.",

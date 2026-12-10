@@ -35,8 +35,8 @@ import {
   applicationNeedsInfoDismissResponseSchema,
   applicationNeedsInfoInvalidAnswersSchema,
   applicationNeedsInfoResponseSchema,
-  applicationsAwaitingAnswersResponseSchema,
 } from "./schemas/application-needs-info.js";
+import { attentionResponseSchema } from "./schemas/attention.js";
 import { applicationTimelineResponseSchema } from "./schemas/application-timeline.js";
 import {
   profileResumeHtmlResponseSchema,
@@ -170,25 +170,6 @@ const unauthorized: OperationResponse = {
  * enforces ordering and operationId uniqueness.
  */
 export const operations: readonly OperationDescriptor[] = [
-  {
-    operationId: "getApplicationsAwaitingAnswers",
-    method: "get",
-    path: "/applications/awaiting-answers",
-    fastifyPath: "/applications/awaiting-answers",
-    summary: "Count the applications waiting on the person's answers",
-    description:
-      "How many of the caller's applications are held for answers only they can give, the one that expires soonest, and up to three company names. Kept off `/users/me` so the session probe's strict client parser never meets a new field.",
-    tags: ["applications"],
-    auth: "user-session",
-    contractMaturity: "handler-verified",
-    responses: {
-      "200": {
-        description: "The waiting applications, possibly none.",
-        schema: applicationsAwaitingAnswersResponseSchema,
-      },
-      "401": unauthorized,
-    },
-  },
   {
     operationId: "updateApplicationMaterials",
     method: "patch",
@@ -3050,6 +3031,25 @@ export const operations: readonly OperationDescriptor[] = [
     summary: "Replace apply preferences", tags: ["users"], auth: "user-session", contractMaturity: "documented",
     requestBody: { description: "The complete apply preference set", contentType: "application/json", required: true, schema: applyPreferencesUpdateRequestSchema },
     responses: { "200": { description: "Stored apply preferences", schema: applyPreferencesSchema }, "400": { description: "Invalid apply preferences", schema: errorResponseSchema }, "401": unauthorized, "404": { description: "User not found", schema: errorResponseSchema } },
+  },
+  {
+    operationId: "getAttention",
+    method: "get",
+    path: "/users/me/attention",
+    fastifyPath: "/users/me/attention",
+    summary: "List what needs the person, most urgent first",
+    description:
+      "The header bell's list: a failed payment, Autopilot setup the profile still needs, applications waiting on answers, a connected email that stopped working, and a plan that ended. Each kind appears at most once, sorted by its fixed rank. Kept off `/users/me` so the session probe's strict client parser never meets a new field.",
+    tags: ["users"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    responses: {
+      "200": {
+        description: "The items that apply, possibly none.",
+        schema: attentionResponseSchema,
+      },
+      "401": unauthorized,
+    },
   },
   {
     operationId: "getCommunicationPreferences", method: "get",

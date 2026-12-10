@@ -565,6 +565,11 @@ export const MCP_TOOLS: McpTool[] = [
     calls: "POST /assistant/actions/get_application_status",
   },
   {
+    name: "get_attention_items",
+    purpose: "Returns the items that need the account holder, sorted by rank: payment_failed (billing portal), autopilot_setup_required (profile setup), answers_waiting (count, soonest application, up to three companies), inbox_disconnected (connected email stopped working; sending moved to the Dreamwork inbox) and plan_ended (renew on Billing).",
+    calls: "POST /assistant/actions/get_attention_items",
+  },
+  {
     name: "get_autopilot_settings",
     purpose: "Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum.",
     calls: "POST /assistant/actions/get_autopilot_settings",

@@ -406,6 +406,64 @@ export const statusActions = [
   }),
 
   defineAction({
+    id: "get_attention_items",
+    kind: "data",
+    risk: "read",
+    title: "Read what needs the person",
+    description:
+      "Read everything that needs the person, most urgent first, the same list the bell in the app's header shows: `payment_failed` (their card failed and Autopilot has paused; they fix it in the billing portal), `autopilot_setup_required` (Autopilot is on but their profile is missing details a send needs), `answers_waiting` (applications held for answers only they can give; `count`, the soonest `first` one and up to three `companies`), `inbox_disconnected` (their connected email stopped working, so applications now send from their Dreamwork inbox; they reconnect it on Profile), and `plan_ended` (their paid plan ended; they renew on Billing). An empty list means nothing needs them. Use it for \"is anything waiting on me\" or \"why did Autopilot stop\". It changes nothing; to answer waiting questions read them with `get_application_questions`.",
+    input: z.object({}),
+    output: z.object({
+      items: z
+        .array(
+          z.discriminatedUnion("kind", [
+            z.object({ kind: z.literal("payment_failed"), rank: z.literal(1), action: z.literal("billing_portal") }),
+            z.object({ kind: z.literal("autopilot_setup_required"), rank: z.literal(2), action: z.literal("onboarding") }),
+            z.object({
+              kind: z.literal("answers_waiting"),
+              rank: z.literal(3),
+              action: z.literal("answer_questions"),
+              count: z.int(),
+              first: z.object({
+                jobId: z.string(),
+                applicationId: z.string(),
+                company: z.string(),
+                title: z.string(),
+                questions: z.int(),
+              }),
+              companies: z.array(z.string()),
+              since: z.string(),
+            }),
+            z.object({
+              kind: z.literal("inbox_disconnected"),
+              rank: z.literal(4),
+              href: z.literal("/profile#personal-email"),
+              since: z.string(),
+            }),
+            z.object({
+              kind: z.literal("plan_ended"),
+              rank: z.literal(5),
+              href: z.literal("/billing"),
+              paidThrough: z.string().nullable(),
+            }),
+          ]),
+        )
+        .describe("At most one item per kind, sorted by rank (1 is most urgent)."),
+    }),
+    authorization: { mode: "none" },
+    invalidates: [],
+    event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
+    mcp: {
+      expose: true,
+      description:
+        "Returns the items that need the account holder, sorted by rank: payment_failed (billing portal), autopilot_setup_required (profile setup), answers_waiting (count, soonest application, up to three companies), inbox_disconnected (connected email stopped working; sending moved to the Dreamwork inbox) and plan_ended (renew on Billing). An empty list means nothing is waiting.",
+      readOnlyHint: true,
+      openWorldHint: false,
+    },
+  }),
+
+  defineAction({
     id: "get_task",
     kind: "data",
     risk: "read",
