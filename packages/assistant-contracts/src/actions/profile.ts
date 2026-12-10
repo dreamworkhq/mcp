@@ -490,7 +490,7 @@ export const profileActions = [
     risk: "read",
     title: "Read job preferences",
     description:
-      "Read the person's stated job preferences: target functions, preferred locations, accepted work modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, the level they match at, appetite for AI-centred roles, and whether cover letters are on. It also names the keys they have never answered, which is what makes a weak feed explicable. Read it before changing any of it and before explaining why their matches look the way they do. Resume content and work history are `get_career_record`.",
+      "Read the person's stated job preferences: target functions, preferred locations, accepted work modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, the level they match at, appetite for AI-centred roles, and whether cover letters are on. It also names the keys they have never answered, which is what makes a weak feed explicable. Read it before changing any of it and before explaining why their matches look the way they do. Their name, email, the phone on applications (not the number they text from), address, links, work eligibility and education are `get_profile_details`; resume content and work history are `get_career_record`.",
     input: z.object({}),
     output: z.object({
       preferences: storedPreferencesSchema,
@@ -509,6 +509,74 @@ export const profileActions = [
         "Returns stated target functions, work locations and modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, seniority, AI-role interest and cover-letter settings. unanswered identifies preference keys the account holder has not supplied. It does not return resume content or work history.",
       readOnlyHint: true,
       openWorldHint: false,
+    },
+  }),
+
+  defineAction({
+    id: "get_profile_details",
+    kind: "data",
+    risk: "read",
+    title: "Read profile details",
+    description:
+      "Read the facts about the person that go on applications: name, the account email, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages, and, outside text, the screening answers they stated). Over text the screening answers are withheld (null): they can be sensitive, so name one only when asked about that one, and never recite them. `unanswered` names what they have never given. Use it for \"what email/number/address do you have for me\" and read it before changing any of these. Changes go through `save_application_answers` (name, phone, address, location, links, answers) and `update_sms_preferences` (time zone). The email is the address they sign in with and cannot be changed in a conversation. `phone` is the number employers see, not the number they text Dream from; changing it never changes that.",
+    input: z.object({}),
+    output: z.object({
+      name: z.string().nullable(),
+      email: z
+        .string()
+        .nullable()
+        .describe("The account's sign-in email. Read only."),
+      phone: z
+        .string()
+        .nullable()
+        .describe("The phone on applications. Not the texting number."),
+      phoneDialCode: z.string().nullable(),
+      mailingAddress: z
+        .object({
+          line1: z.string(),
+          line2: z.string().optional(),
+          city: z.string(),
+          region: z.string(),
+          postalCode: z.string(),
+          country: z.string(),
+        })
+        .nullable(),
+      currentLocation: z
+        .string()
+        .nullable()
+        .describe("Where they live now. Not where they want to work."),
+      links: z.object({
+        linkedinUrl: z.string().nullable(),
+        githubUrl: z.string().nullable(),
+        websiteUrl: z.string().nullable(),
+        portfolioUrl: z.string().nullable(),
+      }),
+      timezone: z.string().nullable(),
+      applicationAnswers: z.object({
+        maxTravelPercent: z.number().nullable(),
+        eligibility: z
+          .unknown()
+          .describe("Citizenship and, per country, authorization and sponsorship, as stored."),
+        qualifications: z
+          .unknown()
+          .describe("Highest education level and languages, as stored."),
+        screeningAnswers: z
+          .unknown()
+          .describe("Screening answers the person stated; null over text."),
+      }),
+      unanswered: z
+        .array(z.string())
+        .describe("Details the person has never given."),
+    }),
+    authorization: { mode: "none" },
+    anchor: { route: "/profile", target: "profile.preferences" },
+    invalidates: [],
+    event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    sms: { mode: "allow" },
+    mcp: {
+      expose: false,
+      reason: "duplicate_of_mcp_tool",
+      note: "MCP clients read these through the hand-written get_profile tool.",
     },
   }),
 
@@ -567,7 +635,7 @@ export const profileActions = [
     risk: "cheap",
     title: "Save the person's application answers",
     description:
-      "Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. Send only what they said. `answers` holds the application-answer groups (`eligibility.countries` replaces the stored list, so resend every country); `contact` holds phone, mailing address, where they live now, and links. `statedByPerson: true` attests that every value came from the person in this conversation: never fill one from a resume, a listing, or a guess, and never default work eligibility, sponsorship or pay. With only `onboarding` missing, call it with no answers to finish setup. The result says `ready` and what is `stillMissing`. It sends no application; `apply` is still its own request.",
+      "Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. Send only what they said. `answers` holds the application-answer groups (`eligibility.countries` replaces the stored list, so resend every country); `contact` holds name, the phone on applications (never the number they text from), mailing address, where they live now, and links. Read `get_profile_details` first so you know what is stored. The account email cannot be changed here. `statedByPerson: true` attests that every value came from the person in this conversation: never fill one from a resume, a listing, or a guess, and never default work eligibility, sponsorship or pay. With only `onboarding` missing, call it with no answers to finish setup. The result says `ready` and what is `stillMissing`. It sends no application; `apply` is still its own request.",
     input: z.object({
       answers: applicationAnswersSchema.optional(),
       contact: contactAnswersSchema.optional(),
@@ -955,7 +1023,7 @@ export const profileActions = [
     risk: "read",
     title: "Read communication preferences",
     description:
-      "Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). `jobAlertEligibility` is separately whether email alerts would actually arrive — a bounced address or an unsubscribe stops mail a setting says is on. Account, security, billing and essential employer mail are not in this list. Job preferences are `get_preferences`.",
+      "Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). `jobAlertEligibility` is separately whether email alerts would actually arrive — a bounced address or an unsubscribe stops mail a setting says is on. Account, security, billing and essential employer mail are not in this list. Job preferences are `get_preferences`; their email address and the phone on applications are `get_profile_details`; neither read returns the number they text from.",
     input: z.object({}),
     output: z.object({
       jobAlerts: jobAlertsSchema,
