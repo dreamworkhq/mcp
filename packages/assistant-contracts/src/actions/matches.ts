@@ -35,6 +35,16 @@ const jobSummary = z.object({
   score: z.number().nullable(),
   saved: z.boolean(),
   applied: z.boolean(),
+  /**
+   * Defaults to false so an older API that omits the key still parses in the
+   * MCP client during version skew.
+   */
+  appliesOnEmployerSite: z
+    .boolean()
+    .default(false)
+    .describe(
+      "True when this employer takes applications only on its own site: Dreamwork cannot send one, by apply or Autopilot. Never offer to apply; point them to sourceUrl.",
+    ),
   whyItMatches: z
     .array(z.string())
     .describe(
