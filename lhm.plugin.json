@@ -1714,7 +1714,7 @@
     {
       "name": "get_usage",
       "title": "Read what the plan still allows",
-      "description": "Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt). applicationsAccess is plan_limit (the account's own monthly or lifetime limit), not_included (this plan cannot send applications), or admin_exempt (an admin account exempt from the limit). freeWeek (status, endsAt) appears while a free week of Dream by text is open, running or just ended.",
+      "description": "Returns daily pack usage and limit (with daily resetsAt) plus enforced application usage and limit (applicationsUsedToday, applicationsLimit, applicationsPeriod as month, lifetime, or none, and applicationsResetsAt). applicationsAccess is plan_limit (the account's own monthly or lifetime limit), not_included (this plan cannot send applications), or admin_exempt (an admin account exempt from the limit). freeWeek (status, endsAt, endsAtLocal, hoursLeft) appears while a free week of Dream by text is open, running or just ended.",
       "inputSchema": {
         "type": "object",
         "properties": {},
