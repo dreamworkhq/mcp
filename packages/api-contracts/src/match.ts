@@ -277,7 +277,24 @@ export type MatchCandidate = RecruitCandidate & {
    * anonymous.
    */
   displayName?: string;
+  /** The company moved this person to its Shortlist (`docs/MATCH.md`). */
+  shortlisted: boolean;
+  /** The company asked this person, after their yes, to record the job's missing signals. */
+  videoRequested: boolean;
 };
+
+/**
+ * Moves a person to the Shortlist. `invite` also chooses Meet on a yes, which
+ * sends them the booking link; a person not asked yet is invited with an ask,
+ * which the page sends separately. Without it nothing reaches the person.
+ */
+export type MatchShortlistRequest = { invite?: true };
+
+/** Where the person stands after the move. */
+export type MatchShortlistResponse = { shortlisted: boolean; ask: MatchAskStatus | null };
+
+/** After a request for video, or a repeat of one. */
+export type MatchVideoRequestResponse = { videoRequested: true };
 
 /**
  * `yes` counts the people waiting on the company's Meet or Pass; `meeting`
@@ -634,6 +651,8 @@ export type MatchAsk = {
    * which the ask invites them to record. Null while Intro is off.
    */
   introMissing: MatchSignal[] | null;
+  /** After the yes, the company asked for a recording of `introMissing`. */
+  videoRequested: boolean;
 };
 
 export type MatchAsksResponse = { asks: MatchAsk[] };
