@@ -3660,7 +3660,7 @@
             ]
           },
           "cadence": {
-            "description": "Proactive match frequency, shown in Settings as Message frequency: normal is High (no daily cap; later texts in a day must clear a higher bar than the first, and a 90%+ role always clears it), daily_1 is Medium (at most one match text a day), and high_only_90 is Low (at most one 90%+ match text a day). These limit match texts only: news from an employer and questions an application is waiting on always come through.",
+            "description": "Proactive match frequency, shown in Settings as Message frequency: normal is High (up to five match texts a day: 90%+ roles as they land, at most three below 90%), daily_1 is Medium (at most one match text a day), and high_only_90 is Low (at most one 90%+ match text a day). These limit match texts only: news from an employer and questions an application is waiting on always come through.",
             "type": "string",
             "enum": [
               "normal",
