@@ -133,6 +133,20 @@ export const meUserSchema = responseComponent(
     // The currency this account's Pro card and checkout are priced in: euros
     // for a new subscriber in Europe, dollars for everyone else.
     proPriceCurrency: planPriceCurrencySchema,
+    smsFreeWeek: z
+      .object({
+        status: z.enum(["not_started", "active", "ended"]),
+        endsAt: isoDateTime.nullable(),
+        endsAtLocal: z
+          .string()
+          .nullable()
+          .describe("`endsAt` on the account's own clock, e.g. \"Saturday, December 13 at 7:30 PM (America/Los_Angeles, UTC-8)\"; null before the week starts or when no time zone is saved."),
+        hoursLeft: z.int().nullable().describe("Whole hours until `endsAt`, 0 once it has passed; null before the week starts."),
+      })
+      .optional()
+      .describe(
+        "The free week of Dream by text, while it is the only thing letting this account text: `not_started` until a phone connects (`endsAt` null), `active` until `endsAt`, `ended` through the reply grace after it. Absent for paid and admin accounts and outside a week; an admin acting as Free on a free-week day reads as that day.",
+      ),
   }),
   {
     id: "MeUser",
