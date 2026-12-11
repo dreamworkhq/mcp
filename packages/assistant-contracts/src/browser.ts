@@ -246,9 +246,10 @@ export const ASSISTANT_EVENTS = {
    */
   VOICE_SESSION_CLOSED: "assistant_voice_session_closed",
   /**
-   * Web. It exists because a session that connects and never hears anything
-   * is, from this server, indistinguishable from one nobody spoke into: no
-   * error is logged on either. No caption, no transcript, no utterance, ever.
+   * Web. The first input transcript of a voice session arrived. It exists
+   * because a session that connects and never hears anything is, from this
+   * server, indistinguishable from one nobody spoke into: no error is logged
+   * on either. No caption, no transcript, no utterance, ever.
    */
   VOICE_FIRST_TRANSCRIPT: "assistant_voice_first_transcript",
   /** Web. The paired negative of the event above: a door that opened onto silence. */
