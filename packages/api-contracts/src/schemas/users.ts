@@ -371,6 +371,7 @@ export const communicationPreferencesResponseSchema = responseComponent(z.object
   smsPausedUntil: isoDateTime.nullable().describe("ISO timestamp when an active snooze automatically expires, or null."),
   smsCadence: z.enum(["normal", "daily_1", "high_only_90"]).describe("Proactive fresh-match text cadence preference."),
   smsEligible: z.boolean(),
+  smsFreeWeekEndsAt: isoDateTime.nullable().describe("When the free week that is the only thing letting this account text ends. Still set during the three days after it, when Dream answers texts but sends no new matches; null for an account with a plan or with no free week."),
   smsChannelEnabled: z.boolean().describe("Whether the text channel is open to this account for opt-in: the deployment's kill switch and its rollout cohort."),
   smsTextAddress: z.string().nullable().describe("The address people text to reach Dream: an E.164 phone number or an iMessage email. Null when the channel is closed to this account or the deployment has no address configured, in which case a number connects only by verification code."),
 }), { id: "CommunicationPreferences", description: "Saved communication choices and effective job-alert delivery eligibility." });
