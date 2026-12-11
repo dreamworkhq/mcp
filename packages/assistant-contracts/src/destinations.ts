@@ -1,44 +1,14 @@
 import { z } from "zod";
 
+import { DESTINATION_PATHS, OPEN_DESTINATION_NAMES } from "./browser.js";
+
 /**
- * The product's pages, by name.
- *
- * A destination is a NAME rather than a path, so nothing in the system types a
- * URL by hand. `DESTINATION_PATHS` and `DESTINATION_QUERY_KEYS` are the single
- * contract shared across the API (`assistant-actions.ts`, `prompt.ts`) and the
- * browser (`apps/web/src/lib/assistant/viewActions.ts`, which mirrors the table
- * under `import type` and proves parity in `viewActions.test.ts`).
+ * The product's pages, by name. A destination is a name rather than a path, so
+ * nothing in the system types a URL by hand.
  */
-export const openDestinationSchema = z.enum([
-  "matches",
-  "browse",
-  "applications",
-  "messages",
-  "profile",
-  "billing",
-  "help",
-  "feedback",
-  "job",
-  "pack",
-  "resume_rewriter",
-]);
+export const openDestinationSchema = z.enum(OPEN_DESTINATION_NAMES);
 
 export type OpenDestination = z.infer<typeof openDestinationSchema>;
-
-/** Canonical route template for every named destination. */
-export const DESTINATION_PATHS: Readonly<Record<OpenDestination, string>> = {
-  matches: "/",
-  browse: "/browse",
-  applications: "/dashboard",
-  messages: "/messages",
-  profile: "/profile",
-  billing: "/billing",
-  help: "/help",
-  feedback: "/feedback",
-  job: "/job/:listingId",
-  pack: "/pack/:listingId",
-  resume_rewriter: "/resume-editor",
-};
 
 /**
  * Query keys each destination reads from the URL, in canonical order.

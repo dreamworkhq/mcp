@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Anchor } from "./action.js";
+import { CONTINUATION_NOTE_LIMIT } from "./browser.js";
 import type { DiffSummary } from "./actions/materials.js";
 import { contextEnvelopeSchema } from "./envelope.js";
 import type { Receipt } from "./receipt.js";
@@ -92,7 +93,7 @@ export const turnRequestSchema = z.object({
       /** What the browser actually did. `done: false` names why not. */
       outcome: z.object({
         done: z.boolean(),
-        note: z.string().max(200).optional(),
+        note: z.string().max(CONTINUATION_NOTE_LIMIT).optional(),
         /**
          * The browser already told the person the view landed, in the moment
          * it settled and before this leg was posted. The model is then owed
