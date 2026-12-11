@@ -94,7 +94,8 @@ export const autopilotActions = [
       /** The plan's steady daily limit, whichever allowance applies today. */
       usualDailyLimit: z.int().nullable(),
       /** This month's use of the plan's monthly allowance, which Autopilot
-       *  shares with one-tap Apply: both paths' sends, in-flight included. */
+       *  shares with one-tap Apply: both paths' sends, in-flight included.
+       *  Sends from before the account's first charge that month are left out. */
       sentThisMonth: z.int(),
       monthlyLimit: z.int().nullable(),
       /** Display-percentage match floor a role must clear to be picked up. */
