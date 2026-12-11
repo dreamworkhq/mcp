@@ -182,9 +182,9 @@ export type ActionMcpExposure = ActionMcpExposed | ActionMcpHidden;
  *                    something (pausing Autopilot) and so may run on a plain
  *                    command with `ASSISTANT_COMMAND_MODE` on; every other
  *                    call waits for the yes.
- * - `bound_target` — runs only against the role bound as the person's pending
- *                    text target (`engine/sms/pending-target.ts`); their reply
- *                    to that offer is the go-ahead.
+ * - `bound_target` — runs only on a role a delivered text already offered
+ *                    (`applicationShownBySmsBefore`); their reply to that
+ *                    offer is the go-ahead.
  * - `deny`         — never offered over text. `reason` is the clause the
  *                    prompt and the capability map print, and `webPath` is the
  *                    dreamworkhq.com page that does it instead.
