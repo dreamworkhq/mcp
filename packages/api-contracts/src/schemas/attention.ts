@@ -80,6 +80,6 @@ export const attentionResponseSchema = responseComponent(
   {
     id: "AttentionResponse",
     description:
-      "Everything that needs the person, most urgent first: the header bell's list. Empty when nothing does.",
+      "Action items for header notifications, most urgent first. The list is empty when nothing needs attention.",
   },
 );

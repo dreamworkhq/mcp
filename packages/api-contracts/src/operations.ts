@@ -3039,7 +3039,7 @@ export const operations: readonly OperationDescriptor[] = [
     fastifyPath: "/users/me/attention",
     summary: "List what needs the person, most urgent first",
     description:
-      "The header bell's list: a failed payment, Autopilot setup the profile still needs, applications waiting on answers, a connected email that stopped working, and a plan that ended. Each kind appears at most once, sorted by its fixed rank. Kept off `/users/me` so the session probe's strict client parser never meets a new field.",
+      "Header notifications can include a failed payment, incomplete Autopilot setup, applications waiting for answers, a disconnected inbox and an expired plan. Each kind appears at most once, sorted by its fixed rank. Kept off `/users/me` so the session probe's strict client parser never meets a new field.",
     tags: ["users"],
     auth: "user-session",
     contractMaturity: "handler-verified",
