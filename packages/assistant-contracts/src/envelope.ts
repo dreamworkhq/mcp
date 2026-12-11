@@ -35,12 +35,11 @@ export const contextEnvelopeSchema = z.object({
   /** New uuid per snapshot; the utterance references it. */
   envelopeId: z.string(),
   capturedAt: z.string(),
-  /** Route template, e.g. `/pack/:listingId`; params resolve separately. */
+  /** Route template, e.g. `/job/:listingId`; params resolve separately. */
   route: z.string(),
   view: z.enum([
     "matches",
     "job",
-    "pack",
     "applications",
     "profile",
     "messages",
@@ -252,10 +251,9 @@ export const contextEnvelopeSchema = z.object({
        * The board is a surface where somebody reads a document and then says
        * "send it", and `apply`'s ladder checks that the version they looked at
        * is the version that would go. Without this the board could satisfy
-       * that check only by accident: the top-level `materialsRevision` and
-       * `openDocument` are the pack page's fields, and the station publishes
-       * them too, but a revision belongs to the row that is open and this is
-       * where it is read from.
+       * that check only by accident: the station also publishes the top-level
+       * `materialsRevision` and `openDocument`, but a revision belongs to the
+       * row that is open and this is where it is read from.
        */
       openDocRevision: z.number().nullable(),
       sections: z.object({

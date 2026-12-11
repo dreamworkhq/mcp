@@ -175,13 +175,13 @@ export const viewActions = [
     risk: "cheap",
     title: "Open a page",
     description:
-      "Move the person's browser to one of the product's named pages, from the fixed set in `destination` — you do not type a URL. Use it when the answer is on a page they are not on: \"take me to my matches\", \"show me my applications\", \"open that role\". `job` and `pack` each open one listing or its materials and need `params.listingId`. `resume_rewriter` is the page that rewrites their main resume line by line and shows every change: open it for \"improve my resume\", \"fix my resume\", \"clean up my resume\".",
+      "Move the person's browser to one of the product's named pages, from the fixed set in `destination` — you do not type a URL. Use it when the answer is on a page they are not on: \"take me to my matches\", \"show me my applications\", \"open that role\". `job` opens one listing and needs `params.listingId`; `open_application` opens a role's materials. `resume_rewriter` is the page that rewrites their main resume line by line and shows every change: open it for \"improve my resume\", \"fix my resume\", \"clean up my resume\".",
     input: z.object({
       destination: openDestinationSchema.describe("Which named page to open."),
       params: openParamsSchema
         .optional()
         .describe(
-          "`job` and `pack` take `listingId`. `applications` takes `settings: \"open\"`, which opens Application settings on the Dashboard: how the Apply button behaves, which resume is sent, and Autopilot's switch and settings. `profile` takes `section` — `about` (About you), `preferences` (Job preferences), `resume` (Resume), `vault` (Work vault), `ai` (AI writing, the voice their documents are written in), `communications` (Notifications, the email settings), `dream` (Dream: connect a phone to text with Dream, pause those texts or disconnect), `agent` (Connect MCP: API keys and connecting their own AI agent or MCP client; never `ai`), `billing` (Subscription), `help` (Help & Feedback) — and, on `about` only, `field`, which opens one row in its editor: `fullName`, `phone`, `currentCompany`, `address`, `linkedin`, `github`, `portfolio`, `website`, `twitter`. The visible label works as a section too (\"notifications\" opens `communications`); a section that is neither is refused, not landed on About. Email is not editable there. `resume_rewriter` takes no params: it begins a rewrite as it opens when there is none for their resume, and shows the one already there otherwise.",
+          "`job` takes `listingId`. `applications` takes `settings: \"open\"`, which opens Application settings on the Dashboard: how the Apply button behaves, which resume is sent, and Autopilot's switch and settings. `profile` takes `section` — `about` (About you), `preferences` (Job preferences), `resume` (Resume), `vault` (Work vault), `ai` (AI writing, the voice their documents are written in), `communications` (Notifications, the email settings), `dream` (Dream: connect a phone to text with Dream, pause those texts or disconnect), `agent` (Connect MCP: API keys and connecting their own AI agent or MCP client; never `ai`), `billing` (Subscription), `help` (Help & Feedback) — and, on `about` only, `field`, which opens one row in its editor: `fullName`, `phone`, `currentCompany`, `address`, `linkedin`, `github`, `portfolio`, `website`, `twitter`. The visible label works as a section too (\"notifications\" opens `communications`); a section that is neither is refused, not landed on About. Email is not editable there. `resume_rewriter` takes no params: it begins a rewrite as it opens when there is none for their resume, and shows the one already there otherwise.",
         ),
     }),
     output: z.object({ route: z.string() }),
@@ -400,7 +400,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Open a document",
     description:
-      "Open one of an application's materials in the review station so the person can read it. This is the pack page's action and it takes an `applicationId`, which exists only once a real application does. Opening a document is what makes its revision reviewed, the precondition `apply` checks, so open the materials before proposing to send them. On the Dashboard prefer `open_application`: it takes a `matchId`, which every row has, and can select the employer's description as well.",
+      "Open one of an application's materials in the review station so the person can read it. It takes an `applicationId`, which exists only once a real application does. Opening a document is what makes its revision reviewed, the precondition `apply` checks, so open the materials before proposing to send them. On the Dashboard prefer `open_application`: it takes a `matchId`, which every row has, and can select the employer's description as well.",
     input: z.object({
       applicationId: z.string(),
       asset: z.enum(["resume", "cover_letter", "answers"]),

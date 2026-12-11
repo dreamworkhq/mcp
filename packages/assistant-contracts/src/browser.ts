@@ -101,7 +101,6 @@ export const OPEN_DESTINATION_NAMES = [
   "help",
   "feedback",
   "job",
-  "pack",
   "resume_rewriter",
 ] as const;
 
@@ -117,7 +116,6 @@ export const DESTINATION_PATHS: Readonly<
   help: "/help",
   feedback: "/feedback",
   job: "/job/:listingId",
-  pack: "/pack/:listingId",
   resume_rewriter: "/resume-editor",
 };
 

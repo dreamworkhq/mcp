@@ -73,7 +73,7 @@ export function resolveDestinationPath(
 
 /**
  * The values a destination needs, as the browser's own query allowlist reads
- * them: `job` and `pack` each take a `listingId`; `applications` takes
+ * them: `job` takes a `listingId`; `applications` takes
  * `settings`, which opens Application settings; `profile` takes `section`
  * and, on the About section, `field`; `messages` takes `thread`, though
  * `open_thread` is the action that names one. `resume_rewriter` takes none:
