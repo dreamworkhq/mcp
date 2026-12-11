@@ -16,7 +16,7 @@ export type MatchJobStatus = "draft" | "live" | "closed";
 
 /**
  * Where a person stands with the company after it chose to meet them. The
- * company moves an ask among these (`docs/MATCH.md`, "Outcome stages").
+ * company moves an ask among these (`docs/MATCH.md`).
  */
 export type MatchOutcomeStage = "meeting" | "interviewing" | "offer" | "hired" | "declined";
 
@@ -59,7 +59,7 @@ export type MatchSearchProgress = {
 };
 
 /**
- * The ten Intro signals (`docs/MATCH.md`, "Intro"), in the order every
+ * The ten Intro signals (`docs/MATCH.md`), in the order every
  * surface lists them. A company picks three per job; a person records one
  * five-minute situation per signal.
  */
@@ -225,7 +225,7 @@ type MatchIntroRecorded = {
  * come from the person's latest shared, unexpired, ready situation for that
  * signal; `not_recorded` means there is none. On a staff demo job a signal
  * with no shared situation may carry a sample instead, with `hasVideo` false
- * (docs/MATCH.md, "Sample recordings in a demo").
+ * (docs/MATCH.md).
  */
 export type MatchIntroFit =
   | (MatchIntroRecorded & {
@@ -338,7 +338,7 @@ export type MatchJob = {
   notifyNewFits: boolean;
   /** Business days the company commits to answer a yes within. */
   answerByDays: number;
-  /** True once the first asks went out; in V1 nothing is charged (`docs/MATCH.md`, "Money"). */
+  /** True once the first asks went out; in V1 nothing is charged (`docs/MATCH.md`). */
   paid: boolean;
   /** True once a hirer confirmed the role is approved and budgeted (`docs/MATCH.md`). */
   budgetApproved: boolean;
@@ -366,7 +366,7 @@ export type MatchJobSummary = {
 
 export type MatchJobsResponse = { jobs: MatchJobSummary[] };
 
-/** A job's text, or a public preview whose posting becomes the job (`docs/MATCH.md`, "Public preview"). */
+/** A job's text, or a public preview whose posting becomes the job (`docs/MATCH.md`). */
 export type MatchCreateJobRequest = { jobText: string } | { previewId: string };
 
 export type MatchUpdateJobRequest = {
@@ -437,7 +437,7 @@ export type MatchPayStep = { pay: number; people: MatchCurveCount };
 
 /**
  * How many strong fits the job reaches at each pay level, from the current
- * run's scores (`docs/MATCH.md`, "Pay curve"). Counts only: no floor or
+ * run's scores (`docs/MATCH.md`). Counts only: no floor or
  * person is ever named.
  */
 export type MatchPayCurve = {
