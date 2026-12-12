@@ -46,6 +46,7 @@ export {
   HOSTED_GUEST_ID_PREFIX,
   MCP_RESOURCE_HEADER,
   mcpResourceAllowed,
+  museMcpResource,
   openAiMcpResource,
 } from "./mcp-resources.js";
 

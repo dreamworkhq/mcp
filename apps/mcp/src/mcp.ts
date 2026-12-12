@@ -43,6 +43,7 @@ export {
   HOSTED_GUEST_ID_PREFIX,
   MCP_RESOURCE_HEADER,
   openAiMcpResource,
+  museMcpResource,
 } from "@jobless/assistant-contracts";
 
 const applicationMaterialsReadResponseSchema = applicationMaterialsResponseSchema.extend({
@@ -344,7 +345,7 @@ function createDreamworkToolRegistrar(
   notices: UnreadNotices | null,
   authRequired: typeof AUTH_REQUIRED_MESSAGE,
   authRejected: typeof AUTH_REQUIRED_MESSAGE,
-  distribution: "default" | "openai",
+  distribution: "default" | "openai" | "muse",
 ): DreamworkToolRegistrar {
   return function registerDreamworkTool(name, definition) {
     if (PUBLIC_MCP_TOOL_NAMES.has(name) === definition.requiresAuth) {
@@ -371,6 +372,16 @@ function createDreamworkToolRegistrar(
       } catch (err) {
         if (err instanceof AuthRequiredError) {
           return errorResult(api.isAuthenticated ? authRejected : authRequired);
+        }
+        if (distribution === "muse") {
+          // Upstream errors can contain query parameters, user IDs and SQL.
+          if (err instanceof ApiError) {
+            if (err.status === 429) return errorResult({ error: "Rate limited. Wait before retrying.", status: 429 });
+            if (err.status === 403) return errorResult({ error: "Access denied.", status: 403 });
+            if (err.status === 404) return errorResult({ error: "Record unavailable.", status: 404 });
+            if (err.status === 400) return errorResult({ error: "Check the search inputs.", status: 400 });
+          }
+          return errorResult({ error: "Request failed. Results are unknown. Check status before retrying." });
         }
         if (err instanceof ApiError) {
           const result = errorResult({ error: err.message });
@@ -533,9 +544,34 @@ export interface UnreadNoticeOptions {
   now?: () => number;
 }
 
+// Opt in by name. New registry actions and hand-written tools stay out until
+// reviewed alongside the Muse grant's API routes.
+const MUSE_READS: ReadonlySet<string> = new Set([
+  "browse_listings", "get_listing", "get_market_pulse",
+  "get_top_hiring_companies", "get_company_profile", "list_matches",
+  "get_resume_version", "get_pack_status", "get_application_documents",
+]);
+
+const MUSE_WRITES = new Set([
+  "save_job", "upload_resume", "analyze_fit", "prepare_applications",
+  "generate_pack", "edit_cover_letter", "edit_resume", "format_resume",
+]);
+
+const MUSE_DESCRIPTIONS: Record<string, string> = {
+  save_job: "Save one selected role. This may start drafting and counts against the save limit.",
+  analyze_fit: "Run and store a fit analysis for a saved role. Compare strengths and gaps.",
+  prepare_applications: "Save up to ten selected roles and prepare tailored resumes and cover letters. Defaults to both. Uses save or pack allowances. Report each result and poll get_pack_status. Never submits.",
+  generate_pack: "Queue a resume and cover letter for a saved role. Uses one pack allowance and may replace existing drafts. Select assets to limit generation.",
+  get_application_documents: "Retrieve short-lived private download links for a resume (PDF and DOCX) and cover letter (PDF). Check resume.source before calling it tailored and check coverLetter.included and present before promising a letter. Null links are unavailable. Do not share externally.",
+  edit_resume: "Revise the tailored resume for one application following the user's instruction. Requires an existing tailored draft.",
+  edit_cover_letter: "Revise an existing cover letter for one application following the user's instruction.",
+};
+
+const MUSE_INSTRUCTIONS = "Search jobs, compare employers and review ranked matches. Use get_listing for details. Respect filter notes and distinguish a building pool from an empty result. Only replace the main resume with explicit permission and a fresh get_resume_version. Prepare drafts for the roles the person selects. Check get_pack_status, then retrieve private links with get_application_documents. Review drafts with the person. Never submit applications, enable Autopilot or send messages.";
+
 export interface McpServerOptions {
   /** OpenAI excludes digital purchase tools and minimizes data sent to the host. */
-  distribution?: "default" | "openai";
+  distribution?: "default" | "openai" | "muse";
   /**
    * Append a notice about unread recruiter mail to tool results. Absent means
    * off, so an embedding (a test, the docs renderer) never makes a call it
@@ -711,7 +747,8 @@ export function createMcpServer(
   api: ApiClient,
   options: McpServerOptions = {},
 ): McpServer {
-  const distribution = options.distribution ?? "default";
+  const muse = options.distribution === "muse";
+  const distribution = options.distribution === "openai" ? "openai" : "default";
   const instructions = mcpInstructions(
     distribution,
     options.unreadNotices !== undefined,
@@ -725,7 +762,7 @@ export function createMcpServer(
     {
       // A guest on the OpenAI endpoint is a directory scan or a ChatGPT
       // install before sign-in; it connects through OAuth, never an API key.
-      instructions: api.isAuthenticated || distribution === "openai"
+      instructions: muse ? MUSE_INSTRUCTIONS : api.isAuthenticated || distribution === "openai"
         ? instructions
         : guestInstructions(options.guestSignIn ?? "api_key") + instructions,
       maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS,
@@ -741,17 +778,27 @@ export function createMcpServer(
     if (v) api.setClientInfo(v.name, v.version);
   };
 
-  const notices = options.unreadNotices
+  const notices = !muse && options.unreadNotices
     ? createUnreadNotices(api, options.unreadNotices)
     : null;
-  const registerDreamworkTool = createDreamworkToolRegistrar(
+  const register = createDreamworkToolRegistrar(
     server,
     api,
     notices,
     options.authRequiredMessage ?? AUTH_REQUIRED_MESSAGE,
     options.authRequiredMessage ?? KEY_REJECTED_MESSAGE,
-    distribution,
+    muse ? "muse" : distribution,
   );
+
+  const registerDreamworkTool: DreamworkToolRegistrar = (name, definition) => {
+    if (muse) {
+      if (!MUSE_READS.has(name) && !MUSE_WRITES.has(name)) return;
+      if (definition.annotations.readOnlyHint !== MUSE_READS.has(name)) {
+        throw new Error(`Unexpected Muse permission for ${name}`);
+      }
+    }
+    register(name, definition);
+  };
 
   // One tool per exposed data action, generated from
   // `packages/assistant-contracts`, the same registry the site assistant and
@@ -770,13 +817,17 @@ export function createMcpServer(
     const held = action.authorization.mode === "command";
     const outputSchema = definition.outputSchema;
 
+    const drafting = muse && ["prepare_applications", "generate_pack"].includes(definition.name);
+    const input = drafting ? definition.inputSchema.extend({
+      assets: z.array(z.enum(["resume", "coverLetter"])).min(1).max(2).optional(),
+    }) : definition.inputSchema;
     registerDreamworkTool(definition.name, {
       title: definition.title,
-      description: definition.description,
-      annotations: definition.annotations,
-      inputSchema: held
-        ? definition.inputSchema.extend(CONFIRMATION_TOKEN_INPUT)
-        : definition.inputSchema,
+      description: muse ? MUSE_DESCRIPTIONS[definition.name] ?? definition.description : definition.description,
+      annotations: muse && definition.name === "analyze_fit"
+        ? { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+        : definition.annotations,
+      inputSchema: held ? input.extend(CONFIRMATION_TOKEN_INPUT) : input,
       // An action that can be held answers `held` (not an error, and carrying
       // no output), and the SDK demands `structuredContent` from every tool
       // that advertises an `outputSchema`. So the registry's output contract
@@ -789,6 +840,7 @@ export function createMcpServer(
           string,
           unknown
         >;
+        if (drafting) actionArgs.assets ??= ["resume", "coverLetter"];
         const response = await api.post<AssistantActionResponse>(
           `/assistant/actions/${definition.name}`,
           {
@@ -799,6 +851,12 @@ export function createMcpServer(
           },
         );
 
+        if (muse && response.status !== "completed" && response.status !== "queued") {
+          if (definition.name === "get_company_profile" && response.error?.code === "action_needs_input") {
+            return errorResult({ error: "Specify the employer by its website domain." });
+          }
+          return errorResult({ error: "Request failed. Results are unknown. Check status before retrying." });
+        }
         if (response.status === "held") {
           return heldResult(definition.name, response);
         }
@@ -815,7 +873,7 @@ export function createMcpServer(
         }
 
         if (!outputSchema) {
-          return withHandoff(json(response.output), response.handoff);
+          return withHandoff(json(response.output), muse ? undefined : response.handoff);
         }
         const parsed = outputSchema.safeParse(response.output);
         if (!parsed.success) {
@@ -834,7 +892,7 @@ export function createMcpServer(
         notices?.observe(definition.name, data);
         return withHandoff(
           held ? json(data) : structuredJson(data),
-          response.handoff,
+          muse ? undefined : response.handoff,
         );
       },
     });
@@ -1206,6 +1264,18 @@ export function createMcpServer(
     },
   });
 
+  if (muse) registerDreamworkTool("get_resume_version", {
+    title: "Read resume version",
+    description: "Read the current profile identity version before replacing the main resume.",
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    inputSchema: z.object({}),
+    requiresAuth: true,
+    handler: async () => {
+      const { profileIdentityVersion } = await api.get<{ profileIdentityVersion: number }>("/profile/resume-version");
+      return json({ profileIdentityVersion });
+    },
+  });
+
   registerDreamworkTool("upload_resume", {
     title: "Upload resume",
     description:
@@ -1226,7 +1296,9 @@ export function createMcpServer(
         .enum(["pdf", "docx", "txt", "md", "png", "jpg", "jpeg", "webp"])
         .describe("File format"),
       filename: z.string().optional().describe("Original filename"),
-      expectedProfileIdentityVersion: z
+      expectedProfileIdentityVersion: muse
+        ? z.number().int().positive().describe("Current value from get_resume_version.")
+        : z
         .number()
         .int()
         .positive()
@@ -1428,7 +1500,7 @@ export function createMcpServer(
     },
   });
 
-  registerWorkflowPrompts(server, distribution, heldToolNames(distribution));
+  if (!muse) registerWorkflowPrompts(server, distribution, heldToolNames(distribution));
 
   return server;
 }

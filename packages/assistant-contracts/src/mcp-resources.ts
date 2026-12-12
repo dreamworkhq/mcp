@@ -1,13 +1,23 @@
 /** Append to the path of an already canonical MCP resource from validated configuration. */
-export function openAiMcpResource(resource: string): string {
+function childResource(resource: string, name: "openai" | "muse"): string {
   const queryAt = resource.indexOf("?");
   const path = queryAt === -1 ? resource : resource.slice(0, queryAt);
   const query = queryAt === -1 ? "" : resource.slice(queryAt);
-  return `${path.replace(/\/$/u, "")}/openai${query}`;
+  return `${path.replace(/\/$/u, "")}/${name}${query}`;
+}
+
+export function openAiMcpResource(resource: string): string {
+  return childResource(resource, "openai");
+}
+
+export function museMcpResource(resource: string): string {
+  return childResource(resource, "muse");
 }
 
 export function mcpResourceAllowed(resource: string, configuredResource: string): boolean {
-  return resource === configuredResource || resource === openAiMcpResource(configuredResource);
+  return resource === configuredResource ||
+    resource === openAiMcpResource(configuredResource) ||
+    resource === museMcpResource(configuredResource);
 }
 
 export const MCP_RESOURCE_HEADER = "x-dreamwork-mcp-resource";
