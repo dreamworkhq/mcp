@@ -83,6 +83,10 @@ import {
   billingTrialStatusSchema,
   billingDreamerUpgradeRequestSchema,
   billingDreamerUpgradeResponseSchema,
+  billingStartProNowErrorSchema,
+  billingStartProNowPreviewSchema,
+  billingStartProNowRequestSchema,
+  billingStartProNowResponseSchema,
   billingPromoPreviewQuery,
   billingPromoPreviewSchema,
   publicProPriceCurrencySchema,
@@ -684,6 +688,103 @@ export const operations: readonly OperationDescriptor[] = [
       "404": {
         description: "Account was not found.",
         schema: errorResponseSchema,
+      },
+    },
+  },
+  {
+    operationId: "previewBillingStartProNow",
+    method: "get",
+    path: "/billing/start-pro-now",
+    fastifyPath: "/billing/start-pro-now",
+    summary: "Preview ending a Pro trial today",
+    description:
+      "Read-only. For the caller's own trialing Pro subscription, returns what Stripe would charge the card on file if the trial ended now, and the terms a confirmation must echo.",
+    tags: ["billing"],
+    auth: "user-session",
+    contractMaturity: "consumer-adopted",
+    responses: {
+      "200": {
+        description: "Terms of the charge.",
+        schema: billingStartProNowPreviewSchema,
+      },
+      "401": unauthorized,
+      "403": {
+        description:
+          "Account cannot perform billing side effects.",
+        schema: billingStartProNowErrorSchema,
+      },
+      "409": {
+        description:
+          "The plan is already paid (billing_start_pro_already_active), or the account has no Pro trial to offer this for (billing_start_pro_unavailable): none is running, ending it would charge nothing, or the customer has been charged before and would get no fresh month.",
+        schema: billingStartProNowErrorSchema,
+      },
+      "502": {
+        description:
+          "Stripe could not be read.",
+        schema: billingStartProNowErrorSchema,
+      },
+      "503": {
+        description:
+          "Billing is not configured.",
+        schema: billingStartProNowErrorSchema,
+      },
+    },
+  },
+  {
+    operationId: "startBillingProNow",
+    method: "post",
+    path: "/billing/start-pro-now",
+    fastifyPath: "/billing/start-pro-now",
+    summary: "End a Pro trial today and charge the card on file",
+    description:
+      "Ends the trial on the caller's own Pro subscription and charges the confirmed amount immediately. A scheduled cancellation is removed in the same update. A declined payment leaves the trial unchanged. Repeated and concurrent confirmations reach Stripe as one charge.",
+    tags: ["billing"],
+    auth: "user-session",
+    contractMaturity: "consumer-adopted",
+    requestBody: {
+      description: "The terms the person confirmed.",
+      contentType: "application/json",
+      required: true,
+      schema: billingStartProNowRequestSchema,
+    },
+    responses: {
+      "200": {
+        description: "Stripe charged the card and the paid plan started.",
+        schema: billingStartProNowResponseSchema,
+      },
+      "400": {
+        description: "The confirmed terms are missing or malformed.",
+        schema: validationErrorResponseSchema,
+      },
+      "401": unauthorized,
+      "402": {
+        description:
+          "The charge failed (billing_payment_failed) or needs 3-D Secure (billing_payment_requires_action); the trial is unchanged.",
+        schema: billingStartProNowErrorSchema,
+      },
+      "403": {
+        description:
+          "Account cannot perform billing side effects.",
+        schema: billingStartProNowErrorSchema,
+      },
+      "409": {
+        description:
+          "Not available (the same codes as the preview), Stripe no longer gives the confirmed terms (billing_start_pro_terms_changed; preview again), or the same charge is still in flight (billing_start_pro_in_progress).",
+        schema: billingStartProNowErrorSchema,
+      },
+      "429": {
+        description: "Too many attempts this hour.",
+        schema: billingStartProNowErrorSchema,
+      },
+      "502": {
+        description:
+          "Stripe did not confirm the charge (billing_start_pro_unconfirmed).",
+        schema: billingStartProNowErrorSchema,
+      },
+      "503": {
+        description:
+          "Billing is not configured.",
+        schema: billingStartProNowErrorSchema,
       },
     },
   },

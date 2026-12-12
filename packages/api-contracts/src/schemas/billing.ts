@@ -341,6 +341,82 @@ export const billingDreamerUpgradeErrorSchema = responseComponent(
   },
 );
 
+export const billingStartProNowTermsSchema = sharedComponent(
+  z.strictObject({
+    subscriptionId: z.string().min(1).max(255),
+    trialEnd: z.number().int().describe("Unix seconds the trial would otherwise end."),
+    amountDueToday: z
+      .number()
+      .int()
+      .min(1)
+      .describe("What Stripe charges when the trial ends now, in the currency's minor unit."),
+    currency: z.string().min(1).max(10).describe("Lowercase ISO currency code."),
+    keepsCanceledPlan: z
+      .boolean()
+      .describe("The subscription was set to end; paying now also removes that cancellation."),
+  }),
+  {
+    id: "BillingStartProNowTerms",
+    description:
+      "The exact terms a preview priced. The confirmation echoes them back and is refused with billing_start_pro_terms_changed when a fresh read from Stripe gives a different answer.",
+  },
+);
+
+export type BillingStartProNowTerms = z.infer<typeof billingStartProNowTermsSchema>;
+
+export const billingStartProNowPreviewSchema = responseComponent(
+  z.strictObject({
+    terms: billingStartProNowTermsSchema,
+    interval: billingIntervalSchema.describe("The cadence the subscription renews at."),
+    renewalAmount: z
+      .number()
+      .int()
+      .nullable()
+      .describe(
+        "Each later charge, in the currency's minor unit. Null when a discount makes it uncertain; show no renewal price then.",
+      ),
+  }),
+  {
+    id: "BillingStartProNowPreview",
+    description:
+      "What ending this Pro trial today costs, read from Stripe without changing anything.",
+  },
+);
+
+export type BillingStartProNowPreview = z.infer<typeof billingStartProNowPreviewSchema>;
+
+export const billingStartProNowRequestSchema = requestComponent(
+  z.strictObject({ terms: billingStartProNowTermsSchema }),
+  {
+    id: "BillingStartProNowRequest",
+    description: "Confirms the charge the preview described.",
+  },
+);
+
+export const billingStartProNowResponseSchema = responseComponent(
+  z.strictObject({
+    started: z.literal(true),
+    entitlementApplied: z
+      .boolean()
+      .describe(
+        "The account already reflects the paid plan. False means Stripe charged the card and its webhooks apply the rest.",
+      ),
+  }),
+  {
+    id: "BillingStartProNowResponse",
+    description: "Stripe ended the trial and charged the card on file.",
+  },
+);
+
+export const billingStartProNowErrorSchema = responseComponent(
+  z.object({ error: z.string(), message: z.string().optional() }),
+  {
+    id: "BillingStartProNowError",
+    description:
+      "Refusal to end a trial early. `billing_payment_failed` and `billing_payment_requires_action` (the card needs 3-D Secure, which this charge cannot run) mean nothing was charged and the trial is unchanged; `billing_start_pro_already_active` means the trial has already ended and Pro is paid; `billing_start_pro_unconfirmed` means Stripe gave no clear answer.",
+  },
+);
+
 export const billingCancellationReasonSchema = sharedComponent(
   z.enum(["got_job", "applications_not_sent", "matches_wrong", "too_expensive", "other"]),
   {
