@@ -48,6 +48,8 @@ export type RecruitCandidate = {
   rank: number;
   overallScore: number;
   reason: string;
+  /** Up to three short points on why the person fits, strongest first. Absent on cards scored before 2026-12-13. */
+  fit?: string[];
   title: string;
   yearsExperience: number | null;
   industry: string | null;
@@ -56,6 +58,8 @@ export type RecruitCandidate = {
   home: RecruitHome | null;
   experience: Array<{ title: string; employer: string | null; years: string | null }>;
   skills: Array<{ name: string; matched: boolean }>;
+  /** Skills the role asks for that the card shows no sign of. Absent on cards scored before 2026-12-13. */
+  missingSkills?: string[];
   dimensions: RecruitDimension[];
   vote: RecruitVote | null;
   /** The signed-in recruiter's intro request for this candidate on this search. */
