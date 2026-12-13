@@ -564,6 +564,7 @@ export type {
   MatchIntroMoment,
   MatchIntroPoster,
   MatchIntroPlayback,
+  MatchResumeLink,
   MatchIntroSignalState,
   MatchIntroStarted,
   MatchIntroStartRequest,

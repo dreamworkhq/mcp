@@ -197,6 +197,12 @@ export type MatchIntroPlayback = {
   clip: { startMs: number; endMs: number } | null;
 };
 
+/**
+ * `GET /match/hire/jobs/:id/candidates/:candidateId/resume`: a ten-minute
+ * signed link to the resume file of a person who said yes to this job.
+ */
+export type MatchResumeLink = { url: string };
+
 /** A short-lived signed image URL. */
 export type MatchIntroPoster = { url: string; expiresAt: string };
 
