@@ -1,6 +1,6 @@
 {
   "version": "1.12.0",
-  "sourceCommit": "e0c7ef71b304668dfbe9bd4c882e9fec706149f7",
+  "sourceCommit": "15e5f0e24030b1ffbe898cd55943b08438e0835f",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -134,6 +134,9 @@
     "plugins/dreamwork/LICENSE",
     "plugins/dreamwork/README.md",
     "plugins/dreamwork/icon-400.png",
+    "plugins/dreamwork/skills/apply/SKILL.md",
+    "plugins/dreamwork/skills/job-search/SKILL.md",
+    "plugins/dreamwork/skills/pipeline/SKILL.md",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "scripts/ci-test-shards.mjs",

@@ -1,37 +1,41 @@
 # Dreamwork
 
-Dreamwork is a job-search product. This plugin connects Claude to it, so you
-can search job listings, get roles ranked against your resume, prepare a
-tailored resume and cover letter, apply, and track replies from a
-conversation.
+Find jobs that fit your resume, prepare an application for a role you pick,
+and see which employers need a reply. The Dreamwork plugin gives Claude
+three skills and connects them to [Dreamwork](https://www.dreamworkhq.com).
 
-## What the plugin contains
+## Get started
 
-One MCP connector named `dreamwork`, which points at Dreamwork's hosted server,
-`https://mcp.dreamworkhq.com/mcp`. The plugin has no skills, commands, hooks or
-scripts. It installs nothing and runs nothing on your machine.
+Add the plugin in Claude and connect Dreamwork. If you already use the
+Dreamwork connector, the plugin uses the same hosted server at
+`https://mcp.dreamworkhq.com/mcp`. It runs no local scripts.
 
-## What works without an account
+You can search public listings as a guest. Sign in to Dreamwork for
+personalized matches, application materials and recruiter mail. Choose
+which permissions to grant. Your plan determines how many applications
+you can prepare and send.
 
-Before you sign in, Claude can search and read every listing Dreamwork holds
-(`browse_listings`, `get_listing`) and read current hiring-market figures
-(`get_market_pulse`, `get_top_hiring_companies`).
+## Try the skills
 
-Everything about your own job search needs a Dreamwork account, and a free one
-is enough to start: matches ranked against your resume, saved jobs, tailored
-materials, your application pipeline, recruiter mail and applying. Your plan
-sets how much of each you can use in a day.
+| Claude Code command | Example request |
+| --- | --- |
+| `/dreamwork:job-search` | “Find remote senior backend roles posted this week that pay over $180k. Rank them against my resume and flag any gaps.” |
+| `/dreamwork:apply` | “Prepare a resume and cover letter for the second role. Show me what would go to the employer. Stop before sending.” |
+| `/dreamwork:pipeline` | “Which applications changed this week? Check recruiter replies and tell me which ones need an answer.” |
 
-## Use it
+Search and pipeline reviews are read-only. Preparing materials saves the
+job and can use your daily allowance. To send an application, ask Claude
+to apply to a specific role. Review the materials and confirm that role
+before Claude submits it.
 
-Connect the `dreamwork` connector and sign in with your Dreamwork account. The
-consent screen lists what the connection may do: read, write, apply and send
-mail. Then ask in your own words, for example:
+## Troubleshooting
 
-- "Find remote senior backend roles posted this week that pay over $180k."
-- "Show my best new matches and prepare a tailored resume and cover letter for
-  the two I pick."
-- "What changed in my job search since yesterday?"
+If Claude can only search public listings, check that Dreamwork is connected
+and that you signed in to the right account. If a permission is missing,
+reconnect and review the requested permissions. If an application shows
+as queued, check its status before trying again.
+
+For help, email [Dreamwork support](mailto:support@dreamworkhq.com).
 
 ## What it sends, and what needs your say
 

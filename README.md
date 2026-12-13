@@ -19,12 +19,12 @@ The MCP client is in `apps/mcp`. `packages/api-contracts` and
 into the published CLI. `source-export.json` records the release's source commit.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how changes reach a release.
 
-The repository is also a plugin for Claude, Grok and Cursor. `plugins/dreamwork`
-is the Claude plugin, and the xAI and Cursor manifests are at the root. Each
-one adds a single MCP server entry for `https://mcp.dreamworkhq.com/mcp`, the
-only endpoint a plugin calls. A plugin has no skills, hooks or scripts, runs
-no code on your machine, and needs no credential to browse listings; account
-tools sign in to Dreamwork with OAuth.
+The [Claude plugin](plugins/dreamwork) includes skills for job search,
+application preparation and submission, and pipeline reviews. The Grok and
+Cursor plugins at the repository root provide the connector alone. All three
+use the same hosted server at `https://mcp.dreamworkhq.com/mcp` and run no
+local scripts. Browse listings as a guest or sign in to Dreamwork with OAuth
+to use account tools.
 
 ---
 
