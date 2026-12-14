@@ -11,7 +11,7 @@
   "repository": "https://github.com/dreamworkhq/mcp",
   "license": "MIT",
   "keywords": ["dreamwork", "dreamworkhq", "jobs", "job-search"],
-  "icon": "./.claude-plugin/icon.png",
+  "icon": "./icon-400.png",
   "documentationUrl": "https://www.dreamworkhq.com/agents/docs",
   "supportUrl": "https://www.dreamworkhq.com/help",
   "privacyPolicyUrl": "https://www.dreamworkhq.com/privacy",
