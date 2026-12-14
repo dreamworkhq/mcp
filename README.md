@@ -1,8 +1,27 @@
-Dreamwork's public MCP source lives here. The client calls the hosted Dreamwork
-API; it does not include the API, database, workers, or hosted OAuth service.
+# Dreamwork MCP
+
+## Get started in Claude
+
+[Add Dreamwork Job Search to Claude](https://claude.ai/customize/plugins/id/e19f76f1-ad92-493d-b036-6827f261c21a)
+to find jobs, prepare applications and track replies. The plugin includes
+the Dreamwork connector and [three skills](plugins/dreamwork).
+
+If you just want the tools, add the [Dreamwork connector](https://claude.ai/directory/dreamwork)
+on its own. Both options use the same hosted server.
+
+## Other MCP clients
 
 Connect over HTTP at `https://mcp.dreamworkhq.com/mcp`, or run the stdio client
 with `npx -y @dreamworkhq/mcp`. Public job browsing works without a key.
+
+The Grok and Cursor plugins at the repository root provide the connector
+alone. All three plugins run without local scripts. Sign in to Dreamwork
+with OAuth to use account tools.
+
+## Source development
+
+This repository contains the MCP client. It calls the hosted Dreamwork API.
+The API, database, workers and OAuth service run separately.
 
 For source development, use Node 22 and pnpm 10.23.0:
 
@@ -18,13 +37,6 @@ The MCP client is in `apps/mcp`. `packages/api-contracts` and
 `packages/assistant-contracts` contain its source dependencies; they are bundled
 into the published CLI. `source-export.json` records the release's source commit.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how changes reach a release.
-
-The [Claude plugin](plugins/dreamwork) includes skills for job search,
-application preparation and submission, and pipeline reviews. The Grok and
-Cursor plugins at the repository root provide the connector alone. All three
-use the same hosted server at `https://mcp.dreamworkhq.com/mcp` and run no
-local scripts. Browse listings as a guest or sign in to Dreamwork with OAuth
-to use account tools.
 
 ---
 
