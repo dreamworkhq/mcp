@@ -321,7 +321,14 @@ export type MatchVideoRequestResponse = { videoRequested: true };
  * `yes` counts the people waiting on the company's Meet or Pass; `meeting`
  * those it chose to meet, at any outcome stage since.
  */
-export type MatchJobCounts = { asked: number; yes: number; meeting: number; newFits: number };
+export type MatchJobCounts = {
+  asked: number;
+  yes: number;
+  meeting: number;
+  newFits: number;
+  /** Everyone the job page lists from its current run. Absent while that run is still searching, and until the API rollout completes. */
+  matches?: number;
+};
 
 /**
  * A job's autopilot rules: ask anyone new on the daily run scoring at least
@@ -473,6 +480,10 @@ export type MatchPerson = {
   moves: MatchOutcomeStage[];
   /** One entry per signal the job chose. Absent while Intro is off or the job chose none. */
   introFits?: MatchIntroFit[];
+  /** The id `POST /match/hire/jobs/:id/video-requests/:candidateId` takes. */
+  candidateId?: string;
+  /** The company already asked this person for video on this job. */
+  videoRequested?: boolean;
 };
 
 export type MatchPeopleResponse = { people: MatchPerson[] };

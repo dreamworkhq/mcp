@@ -11,6 +11,8 @@ export type MeetingSummary = {
    * they wrote. A proposal from the other side is `time.state` "respond" instead.
    */
   replyAt: string | null;
+  /** What the other side wrote last, present while `replyAt` is set. */
+  replyKind?: "message" | "cancel";
 };
 export type MeetingAction =
   | { kind: "message"; message: string }
