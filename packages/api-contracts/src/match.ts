@@ -5,6 +5,7 @@
  * company only. Before a yes a candidate is as anonymous as on /recruit.
  */
 
+import type { MeetingSummary } from "./meeting.js";
 import type { RecruitCandidate, RecruitJobCard, RecruitSearchStage, RecruitSearchStatus } from "./recruit.js";
 
 /** One kind in V1. The column exists so other kinds of work arrive as values, not tables. */
@@ -105,8 +106,19 @@ export type MatchIntroMoment = {
   endMs: number;
 };
 
+/** A single conversation can support several independent rubrics. */
+export type MatchIntroDimension = {
+  signal: MatchSignal;
+  result: "scored" | "insufficient_evidence";
+  band: MatchIntroBand | null;
+  moments: MatchIntroMoment[];
+  score: number | null;
+  note: string | null;
+};
+
 /** The person's latest attempt at one signal, exactly as a company would read it plus their own controls. */
 export type MatchIntroAttempt = {
+  dimensions?: MatchIntroDimension[];
   situationId: string;
   attempt: number;
   status: Exclude<MatchIntroStatus, "deleted">;
@@ -119,8 +131,8 @@ export type MatchIntroAttempt = {
   /** The supporting moments the person may pick the pulled quote from. */
   moments: MatchIntroMoment[];
   /**
-   * Companies matched to the person may watch this recording and read its
-   * quote. Off until the person turns it on; nothing else exposes a recording.
+   * Companies the person has said yes to may watch this whole recording and read
+   * the associated evidence. Off until the person turns it on; nothing else exposes a recording.
    */
   shared: boolean;
   recordedAt: string;
@@ -132,7 +144,7 @@ export type MatchIntroAttempt = {
 };
 
 export type MatchIntroSignalState = MatchSignalRubric & {
-  /** One of the three offered to a new person. */
+  /** Offered to a new person as their first conversation. */
   isDefault: boolean;
   /** The latest take that did not fail, else the latest failed one. Null when never recorded, or every attempt was deleted. */
   latest: MatchIntroAttempt | null;
@@ -145,6 +157,7 @@ export type MatchIntroSignalState = MatchSignalRubric & {
 
 /** `GET /match/me/intro`: the ten signals, the defaults, and the hard cap on one situation. */
 export type MatchIntro = {
+  conversationSignals?: MatchSignal[];
   signals: MatchIntroSignalState[];
   defaults: MatchSignal[];
   capSeconds: number;
@@ -214,6 +227,8 @@ export type MatchIntroPoster = { url: string; expiresAt: string };
  * quote is scrubbed of them. Playback itself is a separate, logged call.
  */
 type MatchIntroRecorded = {
+  /** Multiple rubric results can refer to the same shared conversation. */
+  sourceSignal?: MatchSignal;
   signal: MatchSignal;
   attempt: number;
   /** Supporting moments, each a quote with its range in the full recording. */
@@ -369,6 +384,17 @@ export type MatchJob = {
   search: MatchSearchProgress | null;
   candidates: MatchCandidate[];
   counts: MatchJobCounts;
+  /** Current stage for each still reachable recipient, independent of the current search page. */
+  outcomes?: {
+    asOf: string;
+    byStage: Record<MatchAskStatus, number>;
+    expiredAfterYes?: number;
+    /** Subsets of "no" who first accepted, and of those, who reached Meet. */
+    withdrawn?: number;
+    withdrawnAfterMeet?: number;
+    medianReplyHours: number | null;
+    medianDecisionHours: number | null;
+  };
   /**
    * Questions asked of each candidate's agent on this job, by candidate id.
    * Null while the candidate agent is switched off.
@@ -385,6 +411,11 @@ export type MatchJobSummary = {
   job: RecruitJobCard | null;
   createdAt: string;
   counts: MatchJobCounts;
+  /** Same disclosure gate as the pipeline. Absent until the API rollout completes. */
+  relationships?: Array<Pick<MatchPerson, "askId" | "status" | "name" | "answeredAt"> & {
+    replyBy: string | null;
+    meeting?: MeetingSummary;
+  }>;
 };
 
 export type MatchJobsResponse = { jobs: MatchJobSummary[] };
@@ -496,6 +527,8 @@ export type MatchMoveStageRequest =
 
 /** The terms a person sets once. The pay floor is never shown to a company. */
 export type MatchTerms = {
+  /** Private role preferences for Match retrieval. Empty keeps all relevant roles in scope. */
+  targetRoles?: string[];
   workSettings: MatchWorkSetting[];
   usWorkAuthorized: boolean | null;
   /** Yearly base pay in USD. */
@@ -509,6 +542,8 @@ export type MatchTerms = {
 
 /** What we read from the resume, shown back once for the person to confirm. */
 export type MatchReadOut = {
+  /** Suggestions from the person's search preferences and resume, not confirmed intent. */
+  suggestedRoles?: string[];
   title: string | null;
   yearsExperience: number | null;
   lastEmployer: string | null;
@@ -594,6 +629,9 @@ export type MatchSaveNoteRequest = {
 };
 
 export type MatchMe = {
+  /** Eligibility before applying this person's Match preferences. */
+  retrievalStatus?: "eligible" | "staff" | "disabled" | "unavailable";
+  matchingActivity?: { count: number; checkedAt: string } | null;
   email: string;
   /** The resume is read and the person can be matched. */
   resumeReady: boolean;
@@ -614,10 +652,19 @@ export type MatchMe = {
   introEnabled: boolean;
 };
 
-export type MatchUpdateTermsRequest = Partial<MatchTerms>;
+export type MatchUpdateTermsRequest = Partial<MatchTerms> & {
+  /** Finish setup in the same write as consent and exclusions. */
+  completeSetup?: true;
+  expectedProfileIdentityVersion?: number;
+};
 
 export type MatchAsk = {
+  meeting?: MeetingSummary;
   id: string;
+  /** A role closure ended this invitation. A timeout carries no closure date. */
+  closedAt?: string | null;
+  /** A candidate reversed prior interest, distinct from an initial pass. */
+  withdrawnAt?: string | null;
   status: MatchAskStatus;
   company: MatchCompany;
   job: RecruitJobCard | null;
@@ -664,6 +711,9 @@ export type MatchAsk = {
 export type MatchAsksResponse = { asks: MatchAsk[] };
 
 export type MatchAnswerRequest = {
+  answer: "withdraw";
+  from: "yes" | "meeting" | "interviewing" | "offer";
+} | {
   answer: "yes" | "no";
   /** Keyed by `MatchQuestion.key`. */
   questionAnswers?: Record<string, string>;

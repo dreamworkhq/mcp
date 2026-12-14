@@ -68,6 +68,10 @@ export type RecruitCandidate = {
 
 /** The job as one compact header: what the role is, where, and for how much. */
 export type RecruitJobCard = {
+  /** Parsed from the posting on Match runs. Missing on older searches. */
+  requiredSkills?: string[];
+  /** Present only after a company calibrated this Match job. An empty list is an explicit choice. */
+  preferredSkills?: string[];
   title: string;
   company: string | null;
   companyDomain: string | null;

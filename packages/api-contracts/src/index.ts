@@ -559,6 +559,7 @@ export type {
   MatchIntroBand,
   MatchIntroClientCloseReason,
   MatchIntroCloseReason,
+  MatchIntroDimension,
   MatchIntroCloseRequest,
   MatchIntroFit,
   MatchIntroMoment,
@@ -657,3 +658,4 @@ export type {
   SmsLinkCardVideoParts,
   SmsLinkCardVideoPlan,
 } from "./sms-link-card.js";
+export type { MeetingSide, MeetingSummary, MeetingAction, MeetingFeedback, MeetingEvent, MeetingHistory } from "./meeting.js";

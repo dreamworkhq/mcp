@@ -1,6 +1,6 @@
 {
   "version": "1.12.0",
-  "sourceCommit": "74bc1cc5d828d617a7571eacb1018ff361bb4fff",
+  "sourceCommit": "dacbe3d8f458908b86f5086fcb5ce7e407a59d20",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -62,6 +62,7 @@
     "packages/api-contracts/src/generator/validate.ts",
     "packages/api-contracts/src/index.ts",
     "packages/api-contracts/src/match.ts",
+    "packages/api-contracts/src/meeting.ts",
     "packages/api-contracts/src/operation.ts",
     "packages/api-contracts/src/operations.ts",
     "packages/api-contracts/src/recruit.ts",
