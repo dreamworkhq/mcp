@@ -1,6 +1,6 @@
 {
   "version": "1.12.1",
-  "sourceCommit": "88f9ec4cab3b9527145c821b1df9378590c7b728",
+  "sourceCommit": "75dd9dd3deb5eea094cf0391a4e9f817ea962c2b",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -130,11 +130,11 @@
     "packages/assistant-contracts/src/receipt.ts",
     "packages/assistant-contracts/src/registry.ts",
     "packages/assistant-contracts/src/turn.ts",
+    "plugins/dreamwork/.claude-plugin/icon.png",
     "plugins/dreamwork/.claude-plugin/plugin.json",
     "plugins/dreamwork/.mcp.json",
     "plugins/dreamwork/LICENSE",
     "plugins/dreamwork/README.md",
-    "plugins/dreamwork/icon-400.png",
     "plugins/dreamwork/skills/apply/SKILL.md",
     "plugins/dreamwork/skills/job-search/SKILL.md",
     "plugins/dreamwork/skills/pipeline/SKILL.md",

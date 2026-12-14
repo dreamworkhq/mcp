@@ -2,7 +2,7 @@
 
 ## Get started in Claude
 
-[Add Dreamwork Job Search to Claude](https://claude.ai/customize/plugins/id/e19f76f1-ad92-493d-b036-6827f261c21a)
+Add the [Dreamwork plugin](https://claude.ai/customize/plugins/id/e19f76f1-ad92-493d-b036-6827f261c21a%40anthropic-plugin-directory) to Claude
 to find jobs, prepare applications and track replies. The plugin includes
 the Dreamwork connector and [three skills](plugins/dreamwork).
 

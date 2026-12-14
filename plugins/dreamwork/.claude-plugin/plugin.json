@@ -1,6 +1,6 @@
 {
   "name": "dreamwork",
-  "displayName": "Dreamwork Job Search",
+  "displayName": "Dreamwork",
   "version": "1.12.1",
   "description": "Job search, application materials, and application tracking for AI assistants.",
   "author": {
@@ -11,7 +11,7 @@
   "repository": "https://github.com/dreamworkhq/mcp",
   "license": "MIT",
   "keywords": ["dreamwork", "dreamworkhq", "jobs", "job-search"],
-  "icon": "./icon-400.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://www.dreamworkhq.com/agents/docs",
   "supportUrl": "https://www.dreamworkhq.com/help",
   "privacyPolicyUrl": "https://www.dreamworkhq.com/privacy",

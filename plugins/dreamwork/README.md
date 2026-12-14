@@ -1,4 +1,4 @@
-# Dreamwork Job Search
+# Dreamwork plugin for Claude
 
 Find jobs that fit your resume, prepare an application for a role you pick,
 and see which employers need a reply. The Dreamwork plugin gives Claude
@@ -6,10 +6,10 @@ three skills and connects them to [Dreamwork](https://www.dreamworkhq.com).
 
 ## Get started
 
-Open [Dreamwork Job Search in Claude](https://claude.ai/customize/plugins/id/e19f76f1-ad92-493d-b036-6827f261c21a)
+Open the [Dreamwork plugin](https://claude.ai/customize/plugins/id/e19f76f1-ad92-493d-b036-6827f261c21a%40anthropic-plugin-directory) in Claude
 and select **Add**. Connect Dreamwork if prompted. The plugin runs no local
-scripts. It includes the same connector you can add separately in Claude,
-hosted at `https://mcp.dreamworkhq.com/mcp`.
+scripts. It includes the [Dreamwork connector](https://claude.ai/directory/dreamwork),
+hosted at `https://mcp.dreamworkhq.com/mcp`. You only need to add one.
 
 You can search public listings as a guest. Sign in to Dreamwork for
 personalized matches, application materials and recruiter mail. Choose
