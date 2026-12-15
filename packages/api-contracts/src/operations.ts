@@ -127,6 +127,7 @@ import {
   profileRevisionConflictResponseSchema,
   profileGetResponseSchema,
   profileQuery,
+  sessionViewSchema,
   usSelfIdentificationDeleteRequestSchema,
   usSelfIdentificationPutRequestSchema,
   usSelfIdentificationResponseSchema,
@@ -1909,7 +1910,7 @@ export const operations: readonly OperationDescriptor[] = [
     fastifyPath: "/profile",
     summary: "Get the user profile",
     description:
-      "Full profile by default; `view=analysis_status` selects the narrow resume-analysis status view.",
+      "Full profile by default. Use analysis_status for the resume analysis or without_file for profile details with resumeUrl set to null.",
     tags: ["profile"],
     auth: "user-session",
     contractMaturity: "runtime-validated",
@@ -1919,7 +1920,7 @@ export const operations: readonly OperationDescriptor[] = [
         in: "query",
         required: false,
         description:
-          "Set to `analysis_status` for the narrow analysis-status view.",
+          "Use analysis_status for the analysis only or without_file to skip downloading the resume file.",
         schema: profileQuery.view,
       },
     ],
@@ -3074,6 +3075,15 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["users"],
     auth: "user-session",
     contractMaturity: "consumer-adopted",
+    parameters: [
+      {
+        name: "view",
+        in: "query",
+        required: false,
+        description: "Use without_file to receive the same session and profile with resumeUrl set to null.",
+        schema: sessionViewSchema,
+      },
+    ],
     responses: {
       "200": {
         description: "The authenticated user and profile context.",

@@ -927,10 +927,13 @@ export const profileGetResponseSchema = responseComponent(
   },
 );
 
+/** Browser session checks need the resume text for presence, but never render the file. */
+export const sessionViewSchema = z.literal("without_file");
+
 /** `GET /profile` query parameters. */
 export const profileQuery = {
   view: z
-    .enum(["analysis_status"])
+    .enum(["analysis_status", sessionViewSchema.value])
     .describe(
       "Optional narrow view selector; omit for the legacy full profile response.",
     ),
