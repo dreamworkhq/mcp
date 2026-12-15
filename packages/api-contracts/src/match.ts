@@ -150,6 +150,7 @@ export type MatchIntroSignalState = MatchSignalRubric & {
   latest: MatchIntroAttempt | null;
   /** Attempts counted against the limit in the current window. */
   attemptsUsed: number;
+  /** A new take can start now: attempts remain and the video host is set up. */
   canRecord: boolean;
   /** When the next attempt opens, while `canRecord` is false for the limit. */
   nextAttemptAt: string | null;
