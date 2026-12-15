@@ -2,7 +2,7 @@ import { z } from "zod";
 import { handoffSchema } from "./handoff.js";
 
 /** Every surface that may run an assistant action and record a ledger row. */
-export const ASSISTANT_SOURCES = ["site", "mcp", "sms"] as const;
+export const ASSISTANT_SOURCES = ["site", "mcp", "sms", "telegram"] as const;
 export const assistantSourceSchema = z.enum(ASSISTANT_SOURCES);
 export type AssistantSource = z.infer<typeof assistantSourceSchema>;
 
