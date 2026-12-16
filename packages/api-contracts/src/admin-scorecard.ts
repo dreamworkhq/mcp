@@ -70,7 +70,7 @@ export type ScorecardApplicationBreakdown = {
   unknownOutcome: number;
   userCanceled: number;
   skippedUnavailable: number;
-  /** Whole-number percent excluding `needsUserAction` from the denominator, or null when empty. */
+  /** Percent excluding `needsUserAction` from the denominator, or null when empty. */
   automatableSuccessRatePct: number | null;
 };
 
@@ -127,7 +127,7 @@ export type ScorecardMrrProjection = {
   activeTrials: number;
   /** Gross discounted monthly value of those active uncanceled trials at `trial_end`, in US cents. */
   activeTrialMrrCents: number;
-  /** Trailing 4-complete-week trial-to-paid conversion rate in percent (one decimal), or null when no trials ended. */
+  /** Trailing 4-complete-week trial-to-paid conversion rate in percent, or null when no trials ended. */
   conversionRatePct: number | null;
   /** Resolved trials in the trailing 4-complete-week conversion baseline. */
   conversionSampleEnded: number;
@@ -223,6 +223,15 @@ export type AdminScorecardCorpus = {
 
 export type AdminScorecard = {
   generatedAt: string;
+  /** UTC calculation times of the inputs, independent of the HTTP read and reporting period. */
+  computedAt?: {
+    revenue: string | null;
+    signups: string | null;
+    applicationSuccess: string | null;
+    corpus: string | null;
+    traffic: string | null;
+    aiLandings: string | null;
+  };
   /** Latest write to the Postgres copy of Stripe, by webhook or full read. */
   stripeSyncedAt: string | null;
   /** Last day of the "last 7" window. */
