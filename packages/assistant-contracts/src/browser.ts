@@ -138,6 +138,105 @@ export const UNSETTLED_TASK_STATUSES = [
   "verifying",
 ] as const satisfies readonly AssistantTaskStatus[];
 
+// Chip labels travel as a comma-separated URL parameter.
+export const JOB_FUNCTIONS = [
+  "Engineering",
+  "Product",
+  "Design",
+  "Marketing",
+  "Data Science",
+  "Sales",
+  "Operations",
+  "Finance",
+  "Legal",
+  "HR",
+  "Customer Success",
+  "DevRel",
+  "Security",
+  "Research",
+  "Executive",
+] as const;
+
+export const MATCH_SENIORITIES = [
+  "Junior",
+  "Mid-Level",
+  "Senior",
+  "Staff+",
+  "Director+",
+] as const;
+
+export type MatchSeniority = (typeof MATCH_SENIORITIES)[number];
+
+// Internships have their own filter, separate from Junior.
+const SENIORITY_LEVELS = {
+  Junior: [
+    "JUNIOR",
+    "ASSOCIATE",
+    "ENTRY",
+    "ENTRY_LEVEL",
+    "EARLY_CAREER",
+    "TRAINEE",
+  ],
+  "Mid-Level": ["MID"],
+  Senior: ["SENIOR"],
+  "Staff+": ["STAFF", "PRINCIPAL", "DISTINGUISHED"],
+  "Director+": ["DIRECTOR", "VP", "C_SUITE", "HEAD", "EXECUTIVE", "AVP"],
+} as const satisfies Record<MatchSeniority, readonly string[]>;
+
+export function isSeniorityChip(chip: string): chip is MatchSeniority {
+  return Object.hasOwn(SENIORITY_LEVELS, chip);
+}
+
+export function levelsForSeniority(chip: string): readonly string[] | undefined {
+  return isSeniorityChip(chip) ? SENIORITY_LEVELS[chip] : undefined;
+}
+
+export const LISTING_INDUSTRIES = [
+  "Software & Technology",
+  "Financial Services",
+  "Insurance",
+  "Healthcare & Hospitals",
+  "Pharma & Biotech",
+  "Consulting & Professional Services",
+  "Retail & Consumer Goods",
+  "Manufacturing & Industrial",
+  "Media & Entertainment",
+  "Education",
+  "Government & Public Sector",
+  "Nonprofit & NGO",
+  "Energy & Utilities",
+  "Telecommunications",
+  "Transportation & Logistics",
+  "Real Estate & Construction",
+  "Aerospace & Defense",
+  "Hospitality & Travel",
+  "Agriculture & Food",
+  "Legal",
+  "Marketing & Advertising",
+  "Other",
+] as const;
+
+export type ListingIndustry = (typeof LISTING_INDUSTRIES)[number];
+
+export function industryKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[&/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const industryByKey = new Map(
+  LISTING_INDUSTRIES.map((industry) => [industryKey(industry), industry]),
+);
+
+export function canonicalListingIndustry(
+  value: string | null | undefined,
+): ListingIndustry | null {
+  return value ? industryByKey.get(industryKey(value)) ?? null : null;
+}
+
 export const CONTINUATION_NOTE_LIMIT = 200;
 
 /**
