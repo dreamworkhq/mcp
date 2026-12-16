@@ -1,72 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { ApiClient } from "../src/client.js";
-import { createMcpServer } from "../src/mcp.js";
-
-// End-to-end structured-output behavior for the hand-written API-backed tools that are
-// covered by a canonical wire contract. Driven over a real MCP handshake with
-// a stubbed API so the assertions describe what an agent actually receives.
-//
-// The serialized text result is preserved for older clients and must always
-// carry exactly the same payload as `structuredContent`.
-
-type StubResponse = { status: number; body: unknown };
-
-function stubFetch(response: StubResponse): () => void {
-  const original = globalThis.fetch;
-  globalThis.fetch = (async () =>
-    ({
-      status: response.status,
-      ok: response.status >= 200 && response.status < 300,
-      json: async () => response.body,
-    }) as Response) as typeof fetch;
-  return () => {
-    globalThis.fetch = original;
-  };
-}
-
-async function connectPair(api: ApiClient) {
-  const server = createMcpServer(api);
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: "structured-test", version: "0.0.0" });
-  await Promise.all([
-    server.connect(serverTransport),
-    client.connect(clientTransport),
-  ]);
-  return {
-    client,
-    close: async () => {
-      await client.close();
-      await server.close();
-    },
-  };
-}
-
-function firstText(result: { content?: unknown }): string {
-  const content = result.content as Array<{ type: string; text?: string }>;
-  return content?.[0]?.text ?? "";
-}
+import { firstText, withMcpClient } from "./session.js";
 
 async function callWithStub(
   name: string,
   args: Record<string, unknown>,
-  response: StubResponse,
+  { status, body }: { status: number; body: unknown },
 ) {
-  const restore = stubFetch(response);
-  try {
-    const api = new ApiClient("https://api.example.test", "sk_test");
-    const { client, close } = await connectPair(api);
-    const result = await client.callTool({ name, arguments: args });
-    await close();
-    return result;
-  } finally {
-    restore();
-  }
+  return withMcpClient(
+    { token: "sk_test", request: async () => Response.json(body, { status }) },
+    (client) => client.callTool({ name, arguments: args }),
+  );
 }
-
 
 const UUID_A = "123e4567-e89b-42d3-a456-426614174000";
 const UUID_B = "123e4567-e89b-42d3-a456-426614174001";
@@ -175,8 +120,6 @@ for (const { tool, args, body } of STRUCTURED_CASES) {
   });
 }
 
-// A production profile carried its 3.4 MB resume PDF as a data: URI, so
-// get_profile answered 4.6 MB. resumeText already holds the contents.
 test("get_profile withholds an inline resume file and keeps a linked one", async () => {
   const inline = {
     ...PROFILE_RESPONSE,
@@ -218,7 +161,6 @@ test("untyped resume and profile proxies withhold PDFs and data: URIs at any dep
   });
 });
 
-
 test("unknown additive success fields are accepted and stripped everywhere", async () => {
   const result = await callWithStub(
     "get_stats",
@@ -242,11 +184,6 @@ test("unknown additive success fields are accepted and stripped everywhere", asy
   );
 });
 
-
-/**
- * Several calls on one connection against a scripted API, recording the path
- * of every request that reached it. A refused call must add no path.
- */
 async function browseSequence(
   calls: Array<{ args: Record<string, unknown>; body?: unknown }>,
 ) {
@@ -254,27 +191,19 @@ async function browseSequence(
   const bodies = calls.flatMap((call) =>
     call.body === undefined ? [] : [call.body],
   );
-  const original = globalThis.fetch;
-  globalThis.fetch = (async (url: string | URL) => {
+  const request: typeof fetch = async (url) => {
     paths.push(new URL(String(url)).search);
-    const body = bodies.shift();
-    return { status: 200, ok: true, json: async () => body } as Response;
-  }) as typeof fetch;
-  try {
-    const { client, close } = await connectPair(
-      new ApiClient("https://api.example.test", ""),
-    );
+    return Response.json(bodies.shift());
+  };
+  return withMcpClient({ token: "", request }, async (client) => {
     const results = [];
     for (const call of calls) {
       results.push(
         await client.callTool({ name: "browse_listings", arguments: call.args }),
       );
     }
-    await close();
     return { results, paths };
-  } finally {
-    globalThis.fetch = original;
-  }
+  });
 }
 
 test("browse_listings pages with its own cursor and refuses it for another search", async () => {
@@ -349,23 +278,14 @@ test("a sorted browse pages by the clamped page size, not what came back", async
     appliedLocation: null,
     locationFilter: null,
   });
-  const { results, paths } = await browseSequence([
-    { args: { sort: "newest", limit: 100 }, body: offsetPage(25, 30, 25) },
-  ]);
-  const cursor = (results[0]!.structuredContent as { nextCursor: string })
-    .nextCursor;
-  // A key-less caller asked for 100, the API clamped to its 25 and selected
-  // 25 rows, and one of them retired during hydration: the page came back
-  // with 24. The cursor advances by the 25 the API SELECTED: by the rows
-  // received the retired row's neighbor would repeat, by the 100 asked it
-  // would skip.
+  // Hydration dropped a selected row. Advance by the server's page size, not the returned count.
   const short = await browseSequence([
     { args: { sort: "newest", limit: 100 }, body: offsetPage(24, 30, 25) },
   ]);
   const shortCursor = (
     short.results[0]!.structuredContent as { nextCursor: string }
   ).nextCursor;
-  assert.equal(new URLSearchParams(paths[0]).get("sort"), "newest");
+  assert.equal(new URLSearchParams(short.paths[0]).get("sort"), "newest");
   const second = await browseSequence([
     {
       args: { sort: "newest", limit: 100, cursor: shortCursor },
@@ -462,7 +382,6 @@ test("browse_listings refuses a filter the route could not apply", async () => {
   assert.match(firstText(results[2]!), /Pharma & Biotech/);
   assert.equal(paths.length, 1);
 });
-
 
 test("a malformed 200 fails closed as a sanitized isError result", async () => {
   const result = await callWithStub(

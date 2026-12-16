@@ -1,29 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { fetchMarketPulse } from "../src/market-pulse.js";
+import { withMcpClient } from "./session.js";
 
-import { ApiClient } from "../src/client.js";
-import { fetchMarketPulse } from "../src/market-pulse.js";
-import { createMcpServer } from "../src/mcp.js";
-
-/**
- * The CALLERS of the shared market builders, fed the research routes' FULL
- * responses.
- *
- * WHY THIS FILE EXISTS. The builders in `@jobless/assistant-contracts` were
- * tested the day they were written, and every builder test passed while the
- * published package was broken: the bug lived in the callers, which
- * pre-unwrapped `body.layoffs` before a builder whose schema expects the
- * whole route response. `get_market_pulse` failed on every call, live, with
- * the builder suite green (review finding). This test runs the MCP fetcher
- * itself against a route-shaped fixture, so restoring the unwrap here fails
- * this file instead of a person's conversation.
- */
-
-// Fixture shaped from the live production response of /research/layoffs and
-// /research/index (verified 2026-10-20): every key at the level the builder
-// reads.
+// Market builders expect the full route response, including the layoffs envelope.
 const indexRouteBody = {
   coverage: {
     jobsIndexed: 3_626_813,
@@ -95,40 +75,21 @@ const layoffsRouteBody = {
   },
 };
 
-/** An ApiClient stand-in whose get answers the routes with real shapes. */
-function apiServing(responses: Record<string, unknown>) {
-  return {
-    get: async (path: string) => {
-      const body = responses[path];
-      assert.ok(body !== undefined, `unexpected path: ${path}`);
-      return body;
-    },
+function marketRoutes(responses: Record<string, unknown>): typeof fetch {
+  return async (url) => {
+    const { pathname, search } = new URL(String(url));
+    const body = responses[`${pathname}${search}`];
+    assert.ok(body !== undefined, `unexpected request: ${url}`);
+    return Response.json(body);
   };
 }
 
-/**
- * Calls the tool through a real MCP client, which checks `structuredContent`
- * against the advertised `outputSchema` the way a host connector does. The
- * advertised object schemas forbid keys they do not list, so a route field
- * the builder passes through (`inIndex`, `latestSource`) fails the call.
- */
-test("get_market_pulse answers the routes' FULL responses within its advertised schema", async () => {
-  const bodies: Record<string, unknown> = {
+test("get_market_pulse validates complete route responses against its advertised schema", async () => {
+  const request = marketRoutes({
     "/research/index?sort=active&limit=1": indexRouteBody,
     "/research/layoffs": layoffsRouteBody,
-  };
-  const original = globalThis.fetch;
-  const server = createMcpServer(new ApiClient("https://api.example.test", ""));
-  const client = new Client({ name: "market-pulse-test", version: "0.0.0" });
-  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  try {
-    globalThis.fetch = (async (url: string) => {
-      const { pathname, search } = new URL(url);
-      const body = bodies[`${pathname}${search}`];
-      assert.ok(body !== undefined, `unexpected request: ${url}`);
-      return { status: 200, ok: true, json: async () => body } as Response;
-    }) as typeof fetch;
-    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  });
+  await withMcpClient({ token: "", request }, async (client) => {
     // The client validates a call only against a schema it has listed.
     const { tools } = await client.listTools();
     assert.ok(tools.find((tool) => tool.name === "get_market_pulse")?.outputSchema);
@@ -136,47 +97,33 @@ test("get_market_pulse answers the routes' FULL responses within its advertised 
     assert.equal(result.isError, undefined);
     const output = result.structuredContent as Awaited<ReturnType<typeof fetchMarketPulse>>;
     assert.equal(output.hiring.companiesTracked, 41_874);
-    // The builder takes the route's whole body; a caller that unwraps
-    // `body.layoffs` first fails every call.
     assert.equal(output.layoffs?.peopleImpacted, 87_707);
     assert.equal(output.layoffs?.topCompanies[0]?.company, "Example Corp");
-  } finally {
-    await client.close();
-    await server.close();
-    globalThis.fetch = original;
-  }
+  });
 });
 
-test("fetchMarketPulse succeeds when the route stored a legitimate null", async () => {
-  const output = await fetchMarketPulse(
-    apiServing({
-      "/research/index?sort=active&limit=1": indexRouteBody,
-      "/research/layoffs": { layoffs: null },
-    }),
-  );
+test("get_market_pulse preserves a legitimate null layoffs response", async () => {
+  const request = marketRoutes({
+    "/research/index?sort=active&limit=1": indexRouteBody,
+    "/research/layoffs": { layoffs: null },
+  });
+  const result = await withMcpClient({ token: "", request }, async (client) => {
+    await client.listTools();
+    return client.callTool({ name: "get_market_pulse", arguments: {} });
+  });
+  assert.equal(result.isError, undefined);
+  const output = result.structuredContent as Awaited<ReturnType<typeof fetchMarketPulse>>;
   assert.equal(output.layoffs, null);
   assert.equal(output.hiring.activeRoles, 774_415);
 });
 
 test("get_top_hiring_companies reads a function by its label or its slug", async () => {
   const requests: string[] = [];
-  const original = globalThis.fetch;
-  const server = createMcpServer(new ApiClient("https://api.example.test", ""));
-  const client = new Client({ name: "market-pulse-test", version: "0.0.0" });
-  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  try {
-    globalThis.fetch = (async (url: string) => {
-      requests.push(new URL(url).search);
-      return {
-        status: 200,
-        ok: true,
-        json: async () => ({
-          ...indexRouteBody,
-          query: { function: "data-science" },
-        }),
-      } as Response;
-    }) as typeof fetch;
-    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+  const request: typeof fetch = async (url) => {
+    requests.push(new URL(String(url)).search);
+    return Response.json({ ...indexRouteBody, query: { function: "data-science" } });
+  };
+  await withMcpClient({ token: "", request }, async (client) => {
     for (const spelling of ["Data Science", "data-science", "DATA_SCIENCE"]) {
       const result = await client.callTool({
         name: "get_top_hiring_companies",
@@ -199,9 +146,5 @@ test("get_top_hiring_companies reads a function by its label or its slug", async
     });
     assert.equal(refused.isError, true);
     assert.equal(requests.length, 3);
-  } finally {
-    await client.close();
-    await server.close();
-    globalThis.fetch = original;
-  }
+  });
 });

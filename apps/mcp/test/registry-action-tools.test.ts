@@ -1,43 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { ApiClient } from "../src/client.js";
-import { createMcpServer } from "../src/mcp.js";
-
-/**
- * The cross-surface contract between a generated tool and
- * `POST /assistant/actions/:id`.
- *
- * The tools themselves are derived from the registry, so there is nothing
- * per-tool to test. What is worth proving is the shape of the conversation
- * they all share: what goes on the wire, and what an agent is told to do with
- * each of the four answers the route can give. The elicitation half is the
- * reason — a `held` answer that reads as a failure, or one that does not say
- * to echo the token back, strands a real application.
- */
+import { firstText, withMcpClient } from "./session.js";
 
 interface Recorded {
   url: string;
   body: unknown;
-}
-
-function stubFetch(status: number, payload: unknown, recorded: Recorded[]) {
-  const original = globalThis.fetch;
-  globalThis.fetch = (async (url: string, init?: RequestInit) => {
-    recorded.push({
-      url,
-      body: init?.body ? JSON.parse(String(init.body)) : null,
-    });
-    return {
-      status,
-      ok: status >= 200 && status < 300,
-      json: async () => payload,
-    } as Response;
-  }) as unknown as typeof fetch;
-  return () => {
-    globalThis.fetch = original;
-  };
 }
 
 async function callAction(
@@ -47,29 +14,17 @@ async function callAction(
   payload: unknown,
 ) {
   const recorded: Recorded[] = [];
-  const restore = stubFetch(status, payload, recorded);
-  try {
-    const api = new ApiClient("https://api.example.test", "sk_test");
-    const server = createMcpServer(api);
-    const [clientTransport, serverTransport] =
-      InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "registry-test", version: "0.0.0" });
-    await Promise.all([
-      server.connect(serverTransport),
-      client.connect(clientTransport),
-    ]);
-    const result = await client.callTool({ name, arguments: args });
-    await client.close();
-    await server.close();
-    return { result, recorded };
-  } finally {
-    restore();
-  }
-}
-
-function firstText(result: { content?: unknown }): string {
-  const content = result.content as Array<{ type: string; text?: string }>;
-  return content?.[0]?.text ?? "";
+  const request: typeof fetch = async (url, init) => {
+    recorded.push({
+      url: String(url),
+      body: init?.body ? JSON.parse(String(init.body)) : null,
+    });
+    return Response.json(payload, { status });
+  };
+  const result = await withMcpClient({ token: "sk_test", request }, (client) =>
+    client.callTool({ name, arguments: args }),
+  );
+  return { result, recorded };
 }
 
 const APPLICATION_ID = "123e4567-e89b-42d3-a456-426614174000";

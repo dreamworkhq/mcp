@@ -1,6 +1,6 @@
 {
   "version": "1.12.1",
-  "sourceCommit": "28ec05ec92c2f01823aa4f8c7d295505aee1ae08",
+  "sourceCommit": "5993f31e06ccbd7aefd98257acb49d4e50b1f7f6",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -38,6 +38,7 @@
     "apps/mcp/test/mcp-client-capture.test.ts",
     "apps/mcp/test/mcp-profile-identity.test.ts",
     "apps/mcp/test/registry-action-tools.test.ts",
+    "apps/mcp/test/session.ts",
     "apps/mcp/test/stdio-stdout-clean.test.ts",
     "apps/mcp/test/tool-catalog.test.ts",
     "apps/mcp/test/tool-errors.test.ts",

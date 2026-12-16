@@ -1,17 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { ApiClient } from "../src/client.js";
-import { createMcpServer } from "../src/mcp.js";
-
-/**
- * The unread-mail notice rides on other tools' results, so the contract worth
- * proving is how it behaves across one session: it names new mail once, it
- * does not repeat itself inside the interval or for mail it already named, a
- * later arrival gets its own notice, and nothing about it can break the
- * result the agent actually asked for.
- */
+import { withMcpClient } from "./session.js";
 
 const REMINDERS = "/assistant/actions/get_unread_reminders";
 const MINUTE = 60_000;
@@ -77,52 +66,43 @@ const OTHER_ROUTES: Record<string, Reply> = {
   },
 };
 
-async function openSession(reminders: () => Reply) {
-  const calls: string[] = [];
-  const original = globalThis.fetch;
-  globalThis.fetch = (async (url: string) => {
-    const path = new URL(url).pathname;
-    calls.push(path);
+interface NoticeSession {
+  remindersFetched(): number;
+  advance(ms: number): void;
+  call(name: string, args?: Record<string, unknown>): Promise<{
+    content: Array<{ text: string }>;
+    isError?: boolean;
+    structuredContent?: unknown;
+  }>;
+}
+
+async function withNotices(
+  reminders: () => Reply,
+  run: (session: NoticeSession) => Promise<void>,
+) {
+  let fetched = 0;
+  let clock = 0;
+  const request: typeof fetch = async (url) => {
+    const path = new URL(String(url)).pathname;
+    if (path === REMINDERS) fetched++;
     const reply = path === REMINDERS ? reminders() : OTHER_ROUTES[path]!;
     if (reply === "network") throw new TypeError("fetch failed");
-    return {
-      status: reply.status,
-      ok: reply.status >= 200 && reply.status < 300,
-      json: async () => reply.body,
-    } as Response;
-  }) as unknown as typeof fetch;
-
-  let clock = 0;
-  const api = new ApiClient("https://api.example.test", "sk_test");
-  const server = createMcpServer(api, {
-    unreadNotices: { intervalMs: 5 * MINUTE, now: () => clock },
-  });
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: "notice-test", version: "0.0.0" });
-  await Promise.all([
-    server.connect(serverTransport),
-    client.connect(clientTransport),
-  ]);
-
-  return {
-    remindersFetched: () => calls.filter((path) => path === REMINDERS).length,
-    advance(ms: number) {
-      clock += ms;
-    },
-    async call(name: string, args: Record<string, unknown> = {}) {
-      return (await client.callTool({ name, arguments: args })) as {
-        content: Array<{ text: string }>;
-        isError?: boolean;
-        structuredContent?: unknown;
-      };
-    },
-    async close() {
-      await client.close();
-      await server.close();
-      globalThis.fetch = original;
-    },
+    return Response.json(reply.body, { status: reply.status });
   };
+  const unreadNotices = { intervalMs: 5 * MINUTE, now: () => clock };
+  await withMcpClient({ token: "sk_test", request, unreadNotices }, (client) =>
+    run({
+      remindersFetched: () => fetched,
+      advance(ms) {
+        clock += ms;
+      },
+      async call(name, args = {}) {
+        const result = await client.callTool({ name, arguments: args });
+        assert.ok(Array.isArray(result.content));
+        return { ...result, content: result.content };
+      },
+    }),
+  );
 }
 
 function notice(result: { content: Array<{ text: string }> }) {
@@ -131,10 +111,7 @@ function notice(result: { content: Array<{ text: string }> }) {
 }
 
 test("public tools never fetch or disclose account mail on an authenticated connection", async () => {
-  const session = await openSession(() =>
-    reminder([unreadMessage("m-1", "Acme")]),
-  );
-  try {
+  await withNotices(() => reminder([unreadMessage("m-1", "Acme")]), async (session) => {
     const calls = [
       { name: "get_platform_context", args: {} },
       { name: "browse_listings", args: { limit: 1 } },
@@ -162,15 +139,12 @@ test("public tools never fetch or disclose account mail on an authenticated conn
     assert.equal(notice(accountResult).unreadRecruiterMessages, 1);
     assert.deepEqual(accountResult.structuredContent, { tasks: [] });
     assert.equal(session.remindersFetched(), 1);
-  } finally {
-    await session.close();
-  }
+  });
 });
 
 test("a notice names new mail once, then only mail that arrived since", async () => {
   let messages = [unreadMessage("m-1", "Acme")];
-  const session = await openSession(() => reminder(messages));
-  try {
+  await withNotices(() => reminder(messages), async (session) => {
     const first = await session.call("list_tasks", { limit: 5 });
     assert.equal(first.isError, undefined);
     assert.deepEqual(first.structuredContent, { tasks: [] });
@@ -205,16 +179,11 @@ test("a notice names new mail once, then only mail that arrived since", async ()
       later.threads.map((thread: { company: string }) => thread.company),
       ["Beta", "Acme"],
     );
-  } finally {
-    await session.close();
-  }
+  });
 });
 
 test("inbox reads and held acts carry no notice, and mail the agent read is not announced", async () => {
-  const session = await openSession(() =>
-    reminder([unreadMessage("m-1", "Acme")]),
-  );
-  try {
+  await withNotices(() => reminder([unreadMessage("m-1", "Acme")]), async (session) => {
     const held = await session.call("apply", {
       applicationId: APPLICATION_ID,
       expectedRevision: 3,
@@ -231,15 +200,12 @@ test("inbox reads and held acts carry no notice, and mail the agent read is not 
     const next = await session.call("list_tasks", { limit: 5 });
     assert.equal(next.content.length, 1);
     assert.equal(session.remindersFetched(), 2);
-  } finally {
-    await session.close();
-  }
+  });
 });
 
 test("a failing reminder check leaves the primary result exactly as it was", async () => {
   let reply: Reply = "network";
-  const session = await openSession(() => reply);
-  try {
+  await withNotices(() => reply, async (session) => {
     const unreachable = await session.call("list_tasks", { limit: 5 });
     assert.equal(unreachable.isError, undefined);
     assert.equal(unreachable.content.length, 1);
@@ -256,7 +222,5 @@ test("a failing reminder check leaves the primary result exactly as it was", asy
     session.advance(5 * MINUTE);
     await session.call("list_tasks", { limit: 5 });
     assert.equal(session.remindersFetched(), 2);
-  } finally {
-    await session.close();
-  }
+  });
 });
