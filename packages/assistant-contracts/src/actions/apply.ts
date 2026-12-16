@@ -117,11 +117,7 @@ export const applyActions = [
     anchor: { route: "/billing", target: "billing.panel" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: {
-      mode: "deny",
-      reason: "starts a purchase, which happens on the plans page",
-      webPath: "/settings/billing",
-    },
+    sms: { mode: "confirm" },
     mcp: {
       expose: true,
       description:
