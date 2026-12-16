@@ -1225,9 +1225,9 @@ export function createMcpServer(
         .describe("How generated writing should sound, in the person's words"),
       coverLettersEnabled: z
         .boolean()
-        .optional()
+        .nullish()
         .describe(
-          "Whether generated application packs include a cover letter. false turns cover letters off; Autopilot then skips jobs that require one.",
+          "true sends a cover letter wherever the form takes one. null, the default and what \"turn cover letters off\" means, sends one only when the job requires it. false never sends one, so jobs that require one are not applied to: use it only when the person says never.",
         ),
       tailoredResumesEnabled: z
         .boolean()

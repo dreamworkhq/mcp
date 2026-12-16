@@ -778,10 +778,10 @@ export const profilePreferencesSchema = responseComponent(
       .nullable()
       .optional(),
     applicationProfile: applicationProfileSchema.optional(),
-    // Absent means enabled. Only an explicit false turns cover-letter
-    // generation and every automated cover-letter use off — see
-    // coverLettersEnabledFromPreferences in apps/api.
-    coverLettersEnabled: z.boolean().optional(),
+    // True always sends a letter, false never does. Absent or null writes one
+    // and sends it only when a job requires it — see
+    // coverLetterPolicyFromPreferences in packages/shared.
+    coverLettersEnabled: z.boolean().nullish(),
     // Absent means enabled. An explicit false sends the default resume on
     // every application that has no resume choice of its own — see
     // tailoredResumesEnabledFromPreferences in apps/api.

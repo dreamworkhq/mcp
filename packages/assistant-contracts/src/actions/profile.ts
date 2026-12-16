@@ -132,7 +132,12 @@ const preferencesPatchSchema = z
       .describe(
         "Places never to show in matches, job alerts or Autopilot: each a city, a state or region, or a country, as the person names it (`Kirkland`, `Bellevue, WA`, `California`). A city hides that city only, not its metro, so list each suburb. Remote roles are never hidden by a place. A name that cannot be placed refuses the whole write and names it, so ask which city they mean (`Eastside` is not a place; `Bellevue`, `Redmond` and `Kirkland` are). This REPLACES the list: to add one, include the current ones from get_preferences.",
       ),
-    coverLettersEnabled: z.boolean().optional(),
+    coverLettersEnabled: z
+      .boolean()
+      .nullish()
+      .describe(
+        "True sends a cover letter wherever the form takes one. Null, the default and what \"turn cover letters off\" means, sends one only when the job requires it. False never sends one, so jobs that require one are not applied to: use it only when the person says never.",
+      ),
     tailoredResumesEnabled: z
       .boolean()
       .optional()
@@ -182,7 +187,7 @@ const storedPreferencesSchema = z
     excludedCompanies: z.array(z.string()).optional(),
     excludedPlaces: z.array(z.string()).optional(),
     excludedSeniorities: z.array(z.string()).optional(),
-    coverLettersEnabled: z.boolean().optional(),
+    coverLettersEnabled: z.boolean().nullish(),
     tailoredResumesEnabled: z.boolean().optional(),
     seniorities: z.array(z.string()).optional(),
     aiRoleInterest: aiRoleInterestSchema.optional(),

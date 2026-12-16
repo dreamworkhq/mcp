@@ -3522,7 +3522,11 @@
                 }
               },
               "coverLettersEnabled": {
-                "type": "boolean"
+                "description": "True sends a cover letter wherever the form takes one. Null, the default and what \"turn cover letters off\" means, sends one only when the job requires it. False never sends one, so jobs that require one are not applied to: use it only when the person says never.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "tailoredResumesEnabled": {
                 "description": "Whether each application gets a resume rewritten for the role, on the person's own Apply and on Autopilot. False sends their default resume instead, unless they picked a version on that application.",
@@ -3618,8 +3622,11 @@
             "type": "string"
           },
           "coverLettersEnabled": {
-            "description": "Whether generated application packs include a cover letter. false turns cover letters off; Autopilot then skips jobs that require one.",
-            "type": "boolean"
+            "description": "true sends a cover letter wherever the form takes one. null, the default and what \"turn cover letters off\" means, sends one only when the job requires it. false never sends one, so jobs that require one are not applied to: use it only when the person says never.",
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "tailoredResumesEnabled": {
             "description": "Whether each application gets a resume rewritten for the role, on manual applies and Autopilot. false sends the default resume unless an application picked a version itself.",
