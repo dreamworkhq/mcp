@@ -21,7 +21,7 @@ const reminderSchema = z.object({
   condition: z.enum(["always", "unless_employer_replied"]),
   applicationId: z.string().nullable(),
   listingId: z.string().nullable(),
-  createdFrom: z.enum(["sms", "site", "mcp"]),
+  createdFrom: z.enum(["sms", "site", "mcp", "telegram"]),
   canceledReason: z
     .enum(["person", "employer_replied", "text_channel_off", "missed"])
     .nullable()
@@ -40,7 +40,7 @@ export const reminderActions = [
     risk: "cheap",
     title: "Set a reminder",
     description:
-      "Set a reminder Dream texts the person at a time they choose: \"remind me Friday morning to follow up with G2i\", \"nudge me in 5 days if they haven't replied\", \"remind me an hour before my interview Tuesday at 2\". Work out the time yourself and pass it as `localDueAt`, a wall-clock time in THEIR time zone, `YYYY-MM-DDTHH:mm`. Resolve relative words from their local time now: on a text turn it is in your instructions; otherwise call `list_reminders` first, which returns `localNow`. \"Morning\" with no hour is 9:00, \"afternoon\" 2:00 PM, \"evening\" 6:00 PM, and \"an hour before\" a time is that time minus an hour. Confirm the time from the receipt's summary (\"Set for Friday, Dec 11, 9:00 AM\"), never from your own arithmetic. Reminders arrive only by text, between 7 AM and 10 PM their time (one due overnight arrives at 7 AM), so it needs a connected text channel and a saved time zone; if it fails for the zone, ask which city they are in and save it with `update_sms_preferences`. For \"if they haven't replied\", pass the application's `applicationId` from `get_pipeline` and `condition: \"unless_employer_replied\"`: the reminder is skipped if the employer writes on that application first. Do NOT use it for unread recruiter mail, which is `get_unread_reminders`, and do NOT set one the person did not ask for.",
+      "Set a reminder Dream texts the person at a time they choose: \"remind me Friday morning to follow up with G2i\", \"nudge me in 5 days if they haven't replied\", \"remind me an hour before my interview Tuesday at 2\". Work out the time yourself and pass it as `localDueAt`, a wall-clock time in THEIR time zone, `YYYY-MM-DDTHH:mm`. Resolve relative words from their local time now: on a text turn it is in your instructions; otherwise call `list_reminders` first, which returns `localNow`. \"Morning\" with no hour is 9:00, \"afternoon\" 2:00 PM, \"evening\" 6:00 PM, and \"an hour before\" a time is that time minus an hour. Confirm the time from the receipt's summary (\"Set for Friday, Dec 11, 9:00 AM\"), never from your own arithmetic. Reminders arrive in Telegram when requested there, otherwise by text, between 7 AM and 10 PM their time (one due overnight arrives at 7 AM), so it needs a connected text channel and a saved time zone; if it fails for the zone, ask which city they are in and save it with `update_sms_preferences`. For \"if they haven't replied\", pass the application's `applicationId` from `get_pipeline` and `condition: \"unless_employer_replied\"`: the reminder is skipped if the employer writes on that application first. Do NOT use it for unread recruiter mail, which is `get_unread_reminders`, and do NOT set one the person did not ask for.",
     input: z.object({
       text: z
         .string()
