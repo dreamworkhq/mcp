@@ -211,6 +211,10 @@ export const applicationTimelineResponseSchema = responseComponent(
     submission: applicationSubmissionSummarySchema.nullable(),
     /** Set when this attempt was stopped because an earlier application to the role already went in. */
     priorSubmission: applicationPriorSubmissionSchema.nullable(),
+    /** Background import state of the underlying job row (`pending` | `ready` | `failed` | null). */
+    importStatus: z.enum(["pending", "ready", "failed"]).nullable(),
+    /** Machine-readable reason when `importStatus` is `failed`, or null otherwise. */
+    importFailureReason: z.string().nullable(),
   }),
   {
     id: "ApplicationTimelineResponse",

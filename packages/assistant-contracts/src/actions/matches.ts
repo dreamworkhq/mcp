@@ -327,6 +327,17 @@ export const matchesActions = [
          * it, so say it closed and offer an open match instead.
          */
         roleClosed: z.boolean(),
+        /**
+         * Background import state for a URL- or text-imported role (`pending`,
+         * `ready`, `failed`, or null for catalog listings). Optional for older
+         * API compatibility.
+         */
+        importStatus: z.enum(["pending", "ready", "failed"]).nullable().optional(),
+        /**
+         * Machine-readable reason when `importStatus` is `failed`, or null
+         * otherwise. Optional for older API compatibility.
+         */
+        importFailureReason: z.string().nullable().optional(),
       }),
     }),
     authorization: { mode: "none" },

@@ -220,6 +220,20 @@ export const statusActions = [
         .describe(
           "Set when this attempt was stopped because an earlier application to the same role already went in.",
         ),
+      importStatus: z
+        .enum(["pending", "ready", "failed"])
+        .nullable()
+        .default(null)
+        .describe(
+          "Background import state for a URL- or text-imported role (`pending`, `ready`, `failed`, or null for catalog listings).",
+        ),
+      importFailureReason: z
+        .string()
+        .nullable()
+        .default(null)
+        .describe(
+          "Machine-readable reason when `importStatus` is `failed` (for example `not_a_job_posting` or `scrape_failed`), or null otherwise.",
+        ),
     }),
     authorization: { mode: "none" },
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
@@ -229,7 +243,7 @@ export const statusActions = [
     mcp: {
       expose: true,
       description:
-        "Returns an application's event timeline and separate submitted, employerConfirmed and replied facts. An application id or pipeline matchId resolves the application. Coverage names the mail this read inspected, normally only mail sent to the account's Dreamwork application address; employer mail sent anywhere else is not visible here and stays unknown. personalInboxConnected false is the normal state, not a setup step. The board column alone is not submission evidence. submittedAnswers contains captured employer-form values and cover-letter delivery for the proven submitted attempt, or null when submission, the attempt or a capture is unproven or unavailable. status awaiting_confirmation or unconfirmed means the submission may already have reached the employer; already_applied means an earlier application to the role went in and nothing new was sent. safeToRetry false means another application could duplicate one the employer may hold. statusUrl is the application's Dreamwork page; priorApplication names the earlier application and its send time when recorded.",
+        "Returns an application's event timeline and separate submitted, employerConfirmed and replied facts. An application id or pipeline matchId resolves the application. Coverage names the mail this read inspected, normally only mail sent to the account's Dreamwork application address; employer mail sent anywhere else is not visible here and stays unknown. personalInboxConnected false is the normal state, not a setup step. The board column alone is not submission evidence. submittedAnswers contains captured employer-form values and cover-letter delivery for the proven submitted attempt, or null when submission, the attempt or a capture is unproven or unavailable. status awaiting_confirmation or unconfirmed means the submission may already have reached the employer; already_applied means an earlier application to the role went in and nothing new was sent; import_failed or importing reflects an incomplete background job import (with importStatus and importFailureReason). safeToRetry false means another application could duplicate one the employer may hold. statusUrl is the application's Dreamwork page; priorApplication names the earlier application and its send time when recorded.",
       readOnlyHint: true,
       openWorldHint: false,
     },
