@@ -245,6 +245,42 @@ export const billingDreamerUpgradePreviewSchema = responseComponent(
 
 export type BillingDreamerUpgradePreview = z.infer<typeof billingDreamerUpgradePreviewSchema>;
 
+export const billingTrialChoiceSchema = responseComponent(
+  z.strictObject({
+    reviewId: z.string().length(64).describe("Binds consent to this account, trial, revision and pair of Prices."),
+    currentInterval: billingIntervalSchema,
+    targetInterval: billingIntervalSchema,
+    currentAmountCents: z.int().positive(),
+    targetAmountCents: z.int().positive(),
+    dueTodayCents: z.literal(0),
+    currency: z.literal("usd"),
+    endsAt: isoDateTime,
+  }),
+  {
+    id: "BillingTrialChoice",
+    description: "An available interval change on the current Pro trial, priced by Stripe for today and the original renewal date.",
+  },
+);
+export type BillingTrialChoice = z.infer<typeof billingTrialChoiceSchema>;
+
+export const billingTrialIntervalRequestSchema = requestComponent(
+  z.strictObject({
+    targetInterval: billingIntervalSchema,
+    reviewId: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+  { id: "BillingTrialIntervalRequest", description: "The interval and review the subscriber explicitly confirmed." },
+);
+
+export const billingTrialIntervalResponseSchema = responseComponent(
+  z.strictObject({
+    interval: billingIntervalSchema,
+    amountCents: z.int().positive(),
+    currency: z.literal("usd"),
+    endsAt: isoDateTime,
+  }),
+  { id: "BillingTrialIntervalResponse", description: "The existing subscription, read back from Stripe after the change." },
+);
+
 export const billingTrialStatusSchema = responseComponent(
   z.strictObject({
     userId: z
@@ -256,7 +292,9 @@ export const billingTrialStatusSchema = responseComponent(
     trial: z
       .strictObject({
         startedAt: isoDateTime,
-        endsAt: isoDateTime.describe("When the trial ends and Stripe first charges."),
+        endsAt: isoDateTime.describe("When the trial ends. A scheduled cancellation will not renew."),
+        cancelScheduled: z.boolean().optional(),
+        invitation: billingTrialChoiceSchema.optional().describe("Present only when the trial meter may invite this subscriber to review quarterly billing."),
         amountCents: z
           .number()
           .int()
