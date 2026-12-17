@@ -244,6 +244,19 @@ export type AdminScorecard = {
   mrr: ScorecardStockMetric | null;
   /** One per `mrr.days` point after the first, for the same day. */
   mrrMoves: ScorecardMrrMove[] | null;
+  /**
+   * Customers lost from the paid base 30 days ago, valued at their starting
+   * MRR. At each snapshot a subscription must have a positive payment by
+   * that time. Each percentage is null when its starting base was zero.
+   */
+  churn30d?: {
+    startingCustomers: number;
+    lostCustomers: number;
+    startingMrrCents: number;
+    lostMrrCents: number;
+    customerPct: number | null;
+    revenuePct: number | null;
+  } | null;
   /** Projected MRR including expected conversions from active uncanceled trials. */
   mrrProjection?: ScorecardMrrProjection | null;
   payingUsers: ScorecardStockMetric | null;
