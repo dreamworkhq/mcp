@@ -540,6 +540,7 @@ export type {
   MatchAgentQuestionStatus,
   MatchAgentQuestionsResponse,
   MatchAnswerRequest,
+  MatchOfferAnswer,
   MatchAsk,
   MatchAskSender,
   MatchAsksResponse,

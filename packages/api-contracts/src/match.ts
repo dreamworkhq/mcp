@@ -22,6 +22,13 @@ export type MatchJobStatus = "draft" | "live" | "closed";
 export type MatchOutcomeStage = "meeting" | "interviewing" | "offer" | "hired" | "declined";
 
 /**
+ * The person's own answer to an offer. `accepted` holds while the offer stands
+ * and through `hired`; `declined` closes the ask as `declined`. A new amount,
+ * or any move the company makes other than to `hired`, clears it.
+ */
+export type MatchOfferAnswer = "accepted" | "declined";
+
+/**
  * Where one ask stands. `asked` waits on the person; `yes` and `no` are their
  * answer; `expired` is no answer by the deadline. After a yes the company
  * moves it to `meeting` or `passed`, and from `meeting` through the outcome
@@ -477,6 +484,8 @@ export type MatchPerson = {
   answeredAt: string;
   /** Yearly base pay in USD the company offered; set at `offer` and kept through `hired` or `declined`. */
   offerBase: number | null;
+  /** The person's answer to that offer, or null while they have not answered it. */
+  offerAnswer: MatchOfferAnswer | null;
   /** The outcome stages the company may move this person to now; empty before Meet. */
   moves: MatchOutcomeStage[];
   /** One entry per signal the job chose. Absent while Intro is off or the job chose none. */
@@ -711,6 +720,8 @@ export type MatchAsk = {
   bookingUrl: string | null;
   /** Yearly base pay in USD the company offered, once it recorded an offer. */
   offerBase: number | null;
+  /** The person's answer to that offer, or null while they have not answered it. */
+  offerAnswer: MatchOfferAnswer | null;
   /**
    * The job's Intro signals the person has no shared, current situation for,
    * which the ask invites them to record. Null while Intro is off.
@@ -725,6 +736,10 @@ export type MatchAsksResponse = { asks: MatchAsk[] };
 export type MatchAnswerRequest = {
   answer: "withdraw";
   from: "yes" | "meeting" | "interviewing" | "offer";
+} | {
+  answer: "accept_offer" | "decline_offer";
+  /** The amount the person was shown. An offer changed since then is refused with 409 `ask_changed`. */
+  offerBase: number | null;
 } | {
   answer: "yes" | "no";
   /** Keyed by `MatchQuestion.key`. */
