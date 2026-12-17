@@ -146,6 +146,8 @@ export {
   assistantWritingPreferencesSchema,
 } from "./schemas/assistant-memory.js";
 export {
+  profileResumeStructuredDocumentSchema,
+  profileResumeStructuredJsonSchema,
   profileResumeStructuredResponseSchema,
   resumeAdviceCodeSchema,
   resumeChangeCategorySchema,
