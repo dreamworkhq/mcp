@@ -36,17 +36,24 @@ export const turnRequestSchema = z.object({
     )
     .max(40),
   /**
-   * Carries a held consequential action back after the user answered its
-   * confirmation. The token is bound to the user, action, object, and
-   * revision it was issued for and expires in two minutes.
+   * A button supplies a decision. A typed or spoken reply supplies the
+   * card's arguments with no decision. The server verifies the token and
+   * the digest of the arguments before executing either one.
    */
-  pendingConfirmation: z
-    .object({
+  pendingConfirmation: z.union([
+    z.object({
       actionId: z.string(),
       token: z.string(),
       accepted: z.boolean(),
-    })
-    .nullable(),
+      args: z.record(z.string(), z.unknown()).optional(),
+    }),
+    z.object({
+      actionId: z.string(),
+      token: z.string(),
+      accepted: z.null(),
+      args: z.record(z.string(), z.unknown()),
+    }),
+  ]).nullable(),
   /**
    * The second half of a turn that yielded to the browser.
    *
@@ -212,7 +219,7 @@ export type TurnEvent =
       kind: "disambiguate" | "confirm" | "missing_fact";
       prompt: string;
       options?: Option[];
-      confirmation?: { actionId: string; token: string; summary: string };
+      confirmation?: { actionId: string; token: string; summary: string; args?: Record<string, unknown> };
     }
   /**
    * The turn itself failed, as opposed to one action inside it: the brain was
