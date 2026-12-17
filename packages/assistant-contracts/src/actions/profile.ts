@@ -488,6 +488,30 @@ const jobAlertEligibilitySchema = z.object({
     .describe("Whether using the product again would start them up."),
 });
 
+const communicationPreferencesSchema = z.object({
+  jobAlerts: jobAlertsSchema,
+  autopilotResults: autopilotResultsSchema,
+  productUpdates: z.boolean(),
+  allOptionalEmailsOff: z.boolean(),
+  autopilotResultsOffAt: z
+    .string()
+    .nullable()
+    .describe("When Autopilot results were last turned off."),
+  jobAlertEligibility: jobAlertEligibilitySchema,
+  sms: z.object({
+    connected: z.boolean(),
+    paused: z.boolean(),
+    pausedUntil: z.string().nullable(),
+    cadence: z.enum(["normal", "daily_1", "high_only_90"]),
+    eligible: z.boolean(),
+    channelEnabled: z.boolean(),
+  }),
+});
+
+const timeZoneInput = z.string().max(64);
+const timeZoneDescription =
+  "The IANA time zone of the place they said they are in, such as America/Chicago. Only from what they told you, never a guess.";
+
 export const profileActions = [
   defineAction({
     id: "get_preferences",
@@ -495,7 +519,7 @@ export const profileActions = [
     risk: "read",
     title: "Read job preferences",
     description:
-      "Read the person's stated job preferences: target functions, preferred locations, accepted work modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, the level they match at, appetite for AI-centred roles, and whether cover letters are on. It also names the keys they have never answered, which is what makes a weak feed explicable. Read it before changing any of it and before explaining why their matches look the way they do. Their name, email, the phone on applications (not the number they text from), address, links, work eligibility and education are `get_profile_details`; resume content and work history are `get_career_record`.",
+      "Read the person's stated job preferences: target functions, preferred locations, accepted work modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, the level they match at, appetite for AI-centred roles, and whether cover letters are on. It also names the keys they have never answered, which is what makes a weak feed explicable. Read it before changing any of it and before explaining why their matches look the way they do. Their name, email, the phone on applications, address, links, work eligibility and education are `get_profile_details`; resume content and work history are `get_career_record`.",
     input: z.object({}),
     output: z.object({
       preferences: storedPreferencesSchema,
@@ -507,7 +531,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -523,7 +547,7 @@ export const profileActions = [
     risk: "read",
     title: "Read profile details",
     description:
-      "Read the person's profile: name, the email they sign in with, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages). Screening answers (criminal history, medical and disability questions, clearance, background-check consent) come back only with `includeScreeningAnswers: true`: set it when the person asks about one of those, then tell them the one they asked about rather than reciting the rest. `unanswered` names what they have never given. Use it for \"what email/number/address do you have for me\" and read it before changing any of these. Changes go through `save_application_answers` (name, phone, address, location, links, answers) and `update_sms_preferences` (time zone). The email is the address they sign in with and cannot be changed in a conversation. `phone` is the number employers see, not the number they text Dream from; changing it never changes that.",
+      "Read the person's profile: name, the email they sign in with, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages). Screening answers (criminal history, medical and disability questions, clearance, background-check consent) come back only with `includeScreeningAnswers: true`: set it when the person asks about one of those, then tell them the one they asked about rather than reciting the rest. `unanswered` names what they have never given. Use it for \"what email/number/address do you have for me\" and read it before changing any of these. Changes go through `save_application_answers` (name, phone, address, location, links, answers) and `set_timezone` (time zone). The email is the address they sign in with and cannot be changed in a conversation. Changing `phone` only changes the number employers see.",
     input: z.object({
       includeScreeningAnswers: z
         .boolean()
@@ -582,7 +606,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: false,
       reason: "duplicate_of_mcp_tool",
@@ -605,7 +629,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.field:<id>" },
     invalidates: ["me", "matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -629,7 +653,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -645,7 +669,7 @@ export const profileActions = [
     risk: "cheap",
     title: "Save the person's application answers",
     description:
-      "Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. Send only what they said. `answers` holds the application-answer groups (`eligibility.countries` replaces the stored list, so resend every country); `contact` holds name, the phone on applications (never the number they text from), mailing address, where they live now, and links. Read `get_profile_details` first so you know what is stored. When they give a new phone number, save it here and say it is the number on their applications: the number you text them on moves only when they change it in their Profile, under Dream, iMessage & SMS. The account email cannot be changed here. `statedByPerson: true` attests that every value came from the person in this conversation: never fill one from a resume, a listing, or a guess, and never default work eligibility, sponsorship or pay. With only `onboarding` missing, call it with no answers to finish setup. The result says `ready` and what is `stillMissing`. It sends no application; `apply` is still its own request.",
+      "Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. Send only what they said. `answers` holds the application-answer groups (`eligibility.countries` replaces the stored list, so resend every country); `contact` holds name, the phone on applications, mailing address, where they live now, and links. Read `get_profile_details` first so you know what is stored. When they give a new phone number, save it here and say it is only the number employers see on applications. The account email cannot be changed here. `statedByPerson: true` attests that every value came from the person in this conversation: never fill one from a resume, a listing, or a guess, and never default work eligibility, sponsorship or pay. With only `onboarding` missing, call it with no answers to finish setup. The result says `ready` and what is `stillMissing`. It sends no application; `apply` is still its own request.",
     input: z.object({
       answers: applicationAnswersSchema.optional(),
       contact: contactAnswersSchema.optional(),
@@ -664,7 +688,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: ["me", "matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -699,7 +723,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.preferences" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -766,7 +790,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -795,7 +819,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -821,7 +845,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -847,7 +871,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.ai" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -880,7 +904,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.resume" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: {
+    messaging: {
       mode: "deny",
       reason: "returns a download link that opens without signing in",
       webPath: "/profile",
@@ -940,7 +964,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.resume" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -1016,7 +1040,7 @@ export const profileActions = [
     anchor: { route: "/resume-editor", target: "resume.sheet" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: {
+    messaging: {
       mode: "deny",
       reason: "reads the rewrite open in the resume editor",
       webPath: "/resume-editor",
@@ -1033,38 +1057,51 @@ export const profileActions = [
     risk: "read",
     title: "Read communication preferences",
     description:
-      "Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). `jobAlertEligibility` is separately whether email alerts would actually arrive — a bounced address or an unsubscribe stops mail a setting says is on. Account, security, billing and essential employer mail are not in this list. Job preferences are `get_preferences`; their email address and the phone on applications are `get_profile_details`; neither read returns the number they text from.",
+      "Read notification settings. In a chat, answer about delivery here unless they ask about email. Email job alerts, Autopilot results and product updates are separate from chat notifications. `jobAlertEligibility` is separately whether email alerts would actually arrive — a bounced address or an unsubscribe stops mail a setting says is on. Account, security, billing and essential employer mail are not in this list. Job preferences are `get_preferences`; their email address and the phone on applications are `get_profile_details`; neither changes notification settings.",
     input: z.object({}),
-    output: z.object({
-      jobAlerts: jobAlertsSchema,
-      autopilotResults: autopilotResultsSchema,
-      productUpdates: z.boolean(),
-      allOptionalEmailsOff: z.boolean(),
-      autopilotResultsOffAt: z
-        .string()
-        .nullable()
-        .describe("When Autopilot results were last turned off."),
-      jobAlertEligibility: jobAlertEligibilitySchema,
-      sms: z.object({
-        connected: z.boolean(),
-        paused: z.boolean(),
-        pausedUntil: z.string().nullable(),
-        cadence: z.enum(["normal", "daily_1", "high_only_90"]),
-        eligible: z.boolean(),
-        channelEnabled: z.boolean(),
-      }),
-    }),
+    output: communicationPreferencesSchema
+      .partial({ sms: true })
+      .extend({
+        telegram: z.object({
+          matchAlerts: z.boolean(),
+          activity: z.boolean(),
+          timeZoneKnown: z.boolean(),
+        }).optional(),
+      })
+      .refine((value) => Boolean(value.telegram) !== Boolean(value.sms)),
     authorization: { mode: "none" },
     anchor: { route: "/profile", target: "profile.communications" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
+      outputSchema: communicationPreferencesSchema,
       description:
         "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. jobAlertEligibility separately reports email delivery restrictions.",
       readOnlyHint: true,
       openWorldHint: false,
+    },
+  }),
+
+  defineAction({
+    id: "set_timezone",
+    kind: "data",
+    risk: "cheap",
+    title: "Set the account time zone",
+    description:
+      "Save the person's time zone for reminders and scheduled notifications using a city or zone they gave you. This changes no delivery preferences. Read the saved zone with get_profile_details or list_reminders.",
+    input: z.strictObject({ timezone: timeZoneInput.min(1).describe(timeZoneDescription) }),
+    output: receiptSchema,
+    authorization: { mode: "receipt" },
+    anchor: { route: "/profile", target: "profile.communications" },
+    invalidates: ["me"],
+    event: ASSISTANT_EVENTS.ACTION_COMPLETED,
+    messaging: { mode: "allow" },
+    mcp: {
+      expose: false,
+      reason: "duplicate_of_mcp_tool",
+      note: "The published update_sms_preferences tool already accepts timezone independently of phone settings.",
     },
   }),
 
@@ -1093,20 +1130,14 @@ export const profileActions = [
         .describe(
           "Proactive match frequency, shown in Settings as Message frequency: normal is High (up to five match texts a day: 90%+ roles as they land, at most three below 90%), daily_1 is Medium (at most one match text a day), and high_only_90 is Low (at most one 90%+ match text a day). These limit match texts only: news from an employer and questions an application is waiting on always come through.",
         ),
-      timezone: z
-        .string()
-        .max(64)
-        .optional()
-        .describe(
-          "The IANA time zone of the place they said they are in, such as America/Chicago. Only from what they told you, never a guess.",
-        ),
+      timezone: timeZoneInput.optional().describe(timeZoneDescription),
     }),
     output: receiptSchema,
     authorization: { mode: "receipt", undoWindowMs: 8_000 },
     anchor: { route: "/profile", target: "profile.communications" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow", only: "sms" },
     mcp: {
       expose: true,
       description:
@@ -1142,7 +1173,7 @@ export const profileActions = [
     authorization: { mode: "receipt" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -1174,7 +1205,7 @@ export const profileActions = [
     anchor: { route: "/profile", target: "profile.communications" },
     invalidates: ["me"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineAction } from "../action.js";
 import { ASSISTANT_EVENTS } from "../events.js";
-import { receiptSchema } from "../receipt.js";
+import { assistantSourceSchema, receiptSchema } from "../receipt.js";
 
 /** How long the receipt of a new reminder offers to take it back. */
 export const REMINDER_UNDO_WINDOW_MS = 60_000;
@@ -16,17 +16,17 @@ const reminderSchema = z.object({
   status: z
     .enum(["pending", "sending", "sent", "undelivered", "canceled"])
     .describe(
-      "`pending` until it is due; `sending` once handed to the text channel; `sent` only after the carrier accepted the text; `undelivered` if it could not be texted after it came due; `canceled` when it will not go out.",
+      "`pending` until it is due; `sending` once handed to the provider; `sent` only after the provider accepted it; `undelivered` if delivery failed; `canceled` when it will not go out.",
     ),
   condition: z.enum(["always", "unless_employer_replied"]),
   applicationId: z.string().nullable(),
   listingId: z.string().nullable(),
-  createdFrom: z.enum(["sms", "site", "mcp", "telegram"]),
+  createdFrom: assistantSourceSchema,
   canceledReason: z
     .enum(["person", "employer_replied", "text_channel_off", "missed"])
     .nullable()
     .describe(
-      "Why a canceled reminder did not go out: the person canceled it, the employer replied first, texts were off when it came due, or it could not be texted within a day of its time.",
+      "Why a canceled reminder did not go out: the person canceled it, the employer replied first, the destination was disconnected, or it could not be sent within a day of its time.",
     ),
   firedAt: z.string().nullable(),
   createdAt: z.string(),
@@ -36,11 +36,11 @@ export const reminderActions = [
   defineAction({
     id: "set_reminder",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "cheap",
     title: "Set a reminder",
     description:
-      "Set a reminder Dream texts the person at a time they choose: \"remind me Friday morning to follow up with G2i\", \"nudge me in 5 days if they haven't replied\", \"remind me an hour before my interview Tuesday at 2\". Work out the time yourself and pass it as `localDueAt`, a wall-clock time in THEIR time zone, `YYYY-MM-DDTHH:mm`. Resolve relative words from their local time now: on a text turn it is in your instructions; otherwise call `list_reminders` first, which returns `localNow`. \"Morning\" with no hour is 9:00, \"afternoon\" 2:00 PM, \"evening\" 6:00 PM, and \"an hour before\" a time is that time minus an hour. Confirm the time from the receipt's summary (\"Set for Friday, Dec 11, 9:00 AM\"), never from your own arithmetic. Reminders arrive in Telegram when requested there, otherwise by text, between 7 AM and 10 PM their time (one due overnight arrives at 7 AM), so it needs a connected text channel and a saved time zone; if it fails for the zone, ask which city they are in and save it with `update_sms_preferences`. For \"if they haven't replied\", pass the application's `applicationId` from `get_pipeline` and `condition: \"unless_employer_replied\"`: the reminder is skipped if the employer writes on that application first. Do NOT use it for unread recruiter mail, which is `get_unread_reminders`, and do NOT set one the person did not ask for.",
+      "Set a reminder at a time the person chooses: \"remind me Friday morning to follow up with G2i\", \"nudge me in 5 days if they haven't replied\", \"remind me an hour before my interview Tuesday at 2\". Work out the time yourself and pass it as `localDueAt`, a wall-clock time in THEIR time zone, `YYYY-MM-DDTHH:mm`. Resolve relative words from their local time now: use THEIR LOCAL TIME if provided, otherwise call `list_reminders` first, which returns `localNow`. \"Morning\" with no hour is 9:00, \"afternoon\" 2:00 PM, \"evening\" 6:00 PM, and \"an hour before\" a time is that time minus an hour. Confirm the time from the receipt's summary (\"Set for Friday, Dec 11, 9:00 AM\"), never from your own arithmetic. Delivery is between 7 AM and 10 PM in their saved zone. A reminder due overnight arrives at 7 AM. If the zone is missing, ask which city they are in, save its IANA zone with `set_timezone`, then schedule. For \"if they haven't replied\", pass the application's `applicationId` from `get_pipeline` and `condition: \"unless_employer_replied\"`: the reminder is skipped if the employer writes on that application first. Do NOT use it for unread recruiter mail, which is `get_unread_reminders`, and do NOT set one the person did not ask for.",
     input: z.object({
       text: z
         .string()
@@ -81,11 +81,11 @@ export const reminderActions = [
   defineAction({
     id: "list_reminders",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "read",
     title: "List reminders",
     description:
-      "List the reminders the person has set with Dream, soonest first, each with its id, text, `localDueAt` in their time zone and status. `include: \"all\"` adds reminders already sent or canceled, newest first. It also returns their time zone and `localNow`, their wall-clock time now in the form `set_reminder` takes, so call it before setting a reminder when you do not know their local time. Use it for \"what reminders do I have\" and to find the id `cancel_reminder` takes. It is not recruiter mail: unread mail is `get_unread_reminders`.",
+      "List the reminders the person has set with Dream, soonest first, each with its id, text, `localDueAt` in their time zone and status. Linked chats list only reminders for their current destination. `include: \"all\"` adds reminders already sent or canceled, newest first. It also returns their time zone and `localNow`, their wall-clock time now in the form `set_reminder` takes, so call it before setting a reminder when you do not know their local time. Use it for \"what reminders do I have\" and to find the id `cancel_reminder` takes. It is not recruiter mail: unread mail is `get_unread_reminders`.",
     input: z.object({
       include: z
         .enum(["pending", "all"])
@@ -112,7 +112,7 @@ export const reminderActions = [
   defineAction({
     id: "cancel_reminder",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "cheap",
     title: "Cancel a reminder",
     description:

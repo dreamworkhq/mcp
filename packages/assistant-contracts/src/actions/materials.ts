@@ -215,7 +215,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.header" },
     invalidates: ["pipeline", "pack-usage"],
     event: ASSISTANT_EVENTS.ASSET_GENERATED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -274,7 +274,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: ["pipeline", "pack-usage"],
     event: ASSISTANT_EVENTS.ASSET_GENERATED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -329,7 +329,7 @@ export const materialsActions = [
     authorization: { mode: "none" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -360,7 +360,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.coverLetter" },
     invalidates: ["application-materials"],
     event: ASSISTANT_EVENTS.ASSET_REFINED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -388,7 +388,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.resume" },
     invalidates: ["application-materials"],
     event: ASSISTANT_EVENTS.ASSET_REFINED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -454,7 +454,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.resume" },
     invalidates: ["application-materials"],
     event: ASSISTANT_EVENTS.ASSET_REFINED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -482,7 +482,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.answer:<id>" },
     invalidates: ["application-materials"],
     event: ASSISTANT_EVENTS.ASSET_REFINED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -528,7 +528,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.header" },
     invalidates: ["application-materials"],
     event: ASSISTANT_EVENTS.ASSET_REFINED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -576,7 +576,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pack.header" },
     invalidates: ["application-materials"],
     event: ASSISTANT_EVENTS.ASSET_REFINED,
-    sms: { mode: "allow" },
+    messaging: { mode: "undo_only" },
     mcp: {
       expose: true,
       description:
@@ -611,7 +611,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: false,
       reason: "duplicate_of_mcp_tool",
@@ -642,7 +642,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: ["application-materials", "pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: false,
       reason: "duplicate_of_mcp_tool",
@@ -665,7 +665,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: ["application-materials", "pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: false,
       reason: "duplicate_of_mcp_tool",
@@ -718,7 +718,7 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: {
+    messaging: {
       mode: "deny",
       reason: "returns download links that open without signing in",
       webPath: "/dashboard",
@@ -775,9 +775,9 @@ export const materialsActions = [
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: ["application-materials", "pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: {
+    messaging: {
       mode: "deny",
-      reason: "replaces a whole document with one the person hands over, which a text cannot carry",
+      reason: "requires a complete replacement document in the application editor",
       webPath: "/dashboard",
     },
     mcp: {

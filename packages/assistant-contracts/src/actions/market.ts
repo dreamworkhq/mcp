@@ -451,7 +451,7 @@ export const marketActions = [
     authorization: { mode: "none" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: false,
       reason: "duplicate_of_mcp_tool",
@@ -470,7 +470,7 @@ export const marketActions = [
     authorization: { mode: "none" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: false,
       reason: "duplicate_of_mcp_tool",

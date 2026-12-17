@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { AssistantEventName } from "./events.js";
+import type { AssistantSource, MessagingSource } from "./receipt.js";
 
 /**
  * `data` actions change records and execute on the server through the same
@@ -84,9 +85,7 @@ export type InvalidationKey = (typeof INVALIDATION_KEYS)[number];
  * - `needs_attached_browser` — it only means something with a live page and a
  *   person looking at it. Nothing durable changes, so a caller with no screen
  *   would hold a tool that silently does nothing.
- * - `duplicate_of_mcp_tool` — a hand-written tool in `apps/mcp/src/mcp.ts`
- *   carries the capability under the same name. Two tools cannot share a name,
- *   and if they could they would drift.
+ * - `duplicate_of_mcp_tool` — a published tool already covers the capability.
  * - `internal_step` — it composes other actions and is not a capability a
  *   caller asks for by name.
  * - `unsafe_unattended` — it must not run without a person present to see it.
@@ -130,6 +129,8 @@ export type OpenAiHiddenReason = (typeof OPENAI_HIDDEN_REASONS)[number];
  */
 interface ActionMcpExposedCommon {
   expose: true;
+  /** The public result shape when the in-product assistant sees additional account context. */
+  outputSchema?: z.ZodObject;
   /** Factual operation description for external MCP clients, without model instructions. */
   description: string;
   openWorldHint: boolean;
@@ -167,44 +168,59 @@ export interface ActionMcpHidden {
  */
 export type ActionMcpExposure = ActionMcpExposed | ActionMcpHidden;
 
+export const MESSAGING_CREDENTIALS = {
+  sms: "session",
+  telegram: "key",
+} as const satisfies Record<MessagingSource, "session" | "key">;
+
 /**
- * What the text channel (iMessage/SMS, `source: "sms"`) does with a data
- * action. Every data action declares one, so a capability reaches text only
- * by a decision written next to it. The executor's channel gate, the tools a
- * text turn is offered, the capability lines of the text prompt, and the
- * capability map are all read from it.
+ * Private chats share one policy per action. A transport-specific control
+ * declares `only` so a new channel cannot inherit another channel's writes.
  *
- * - `allow`        — runs over text exactly as it runs anywhere else.
- * - `confirm`      — a command action held over text: Dream texts what will
- *                    happen, and it runs only when the person's next text says
+ * - `allow`        — runs in the chat.
+ * - `session`      — a key cannot call the underlying routes, even with every scope.
+ * - `confirm`      — Dream shows what will happen. It runs when the next reply says
  *                    yes and the arguments are the ones they were shown.
  *                    `commandRunsWhen` names the argument values that stop
  *                    something (pausing Autopilot) and so may run on a plain
  *                    command with `ASSISTANT_COMMAND_MODE` on; every other
  *                    call waits for the yes.
- * - `bound_target` — runs only on a role a delivered text already offered
- *                    (`applicationShownBySmsBefore`); their reply to that
- *                    offer is the go-ahead.
- * - `deny`         — never offered over text. `reason` is the clause the
+ * - `bound_target` — needs a role offered in this conversation or named
+ *                    by the person and resolved in this turn.
+ * - `undo_only`    — only the server can replay the inverse from a receipt.
+ * - `deny`         — never offered in a chat. `reason` is the clause the
  *                    prompt and the capability map print, and `webPath` is the
  *                    dreamworkhq.com page that does it instead.
  */
-export type ActionSmsPolicy =
-  | { mode: "allow" }
+export type ActionMessagingPolicy =
+  | { mode: "allow"; only?: MessagingSource }
+  | { mode: "session"; webPath: `/${string}` }
   | {
       mode: "confirm";
       commandRunsWhen?: { arg: string; values: readonly string[] };
     }
   | { mode: "bound_target" }
+  | { mode: "undo_only" }
   | { mode: "deny"; reason: string; webPath: `/${string}` };
 
-export type ActionSmsMode = ActionSmsPolicy["mode"];
+/** A different channel's controls must stay out of both tools and instructions. */
+export function messagingPolicyFor(
+  policy: ActionMessagingPolicy,
+  source: MessagingSource,
+): Exclude<ActionMessagingPolicy, { mode: "session" }> | null {
+  if (policy.mode === "session") {
+    return MESSAGING_CREDENTIALS[source] === "session"
+      ? { mode: "allow" }
+      : { mode: "deny", reason: "requires a signed-in session", webPath: policy.webPath };
+  }
+  return policy.mode === "allow" && policy.only && policy.only !== source ? null : policy;
+}
 
 /** A write that is not a command has no hold to spend, so it is never held. */
-type UncommandedSmsPolicy = Extract<ActionSmsPolicy, { mode: "allow" | "deny" }>;
+type UncommandedMessagingPolicy = Extract<ActionMessagingPolicy, { mode: "allow" | "session" | "deny" | "undo_only" }>;
 
 /** Nothing over text satisfies a command's hold except these, so never a bare `allow`. */
-type CommandSmsPolicy = Exclude<ActionSmsPolicy, { mode: "allow" }>;
+type CommandMessagingPolicy = Extract<ActionMessagingPolicy, { mode: "confirm" | "bound_target" | "deny" }>;
 
 interface ActionDefinitionFields<
   I extends z.ZodObject,
@@ -244,33 +260,40 @@ interface ActionDefinitionFields<
  * tool schemas, OpenAI function parameters, and Anthropic `input_schema` are
  * all JSON Schema objects.
  *
- * A `view` action carries no `sms` policy: it never runs over text, because
+ * A `view` action carries no `messaging` policy: it never runs over text, because
  * there is no screen to move.
  */
 export type ActionDefinition<
   I extends z.ZodObject = z.ZodObject,
   O extends z.ZodObject = z.ZodObject,
 > =
-  | (ActionDefinitionFields<I, O> & { kind: "data"; sms: ActionSmsPolicy })
-  | (ActionDefinitionFields<I, O> & { kind: "view"; sms?: never });
+  | (ActionDefinitionFields<I, O> & { kind: "data"; messaging: ActionMessagingPolicy })
+  | (ActionDefinitionFields<I, O> & { kind: "view"; messaging?: never });
 
-type SmsPolicyMatchesAuthorization<Definition> = Definition extends {
+type MessagingPolicyMatchesAuthorization<Definition> = Definition extends {
   kind: "data";
   authorization: { mode: "command" };
 }
-  ? { sms: CommandSmsPolicy }
+  ? { messaging: CommandMessagingPolicy }
   : Definition extends { kind: "data" }
-    ? { sms: UncommandedSmsPolicy }
+    ? { messaging: UncommandedMessagingPolicy }
     : unknown;
 
 /**
  * Identity that preserves each definition's literal types, so `ACTIONS` is a
  * tuple whose member `id`s form a union and the API and web handler maps are
  * exhaustive `Record`s the compiler can check. It also refuses a text policy
- * the authorization cannot honour (`SmsPolicyMatchesAuthorization`).
+ * the authorization cannot honour (`MessagingPolicyMatchesAuthorization`).
  */
 export function defineAction<const Definition extends ActionDefinition>(
-  definition: Definition & SmsPolicyMatchesAuthorization<Definition>,
+  definition: Definition & MessagingPolicyMatchesAuthorization<Definition>,
 ): Definition {
   return definition;
+}
+
+/** The server validates the same response schema that an MCP client sees. */
+export function actionOutputSchema(action: ActionDefinition, source: AssistantSource) {
+  return source === "mcp" && action.mcp.expose && action.mcp.outputSchema
+    ? action.mcp.outputSchema
+    : action.output;
 }

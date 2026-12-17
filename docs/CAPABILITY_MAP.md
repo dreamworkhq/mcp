@@ -2,24 +2,22 @@
 
 Everything the Dreamwork assistant can do, split by who can ask for it.
 
-## The two channels
+## Data and view actions
 
 A **data action** acts on records. It runs on the server, through the same
-engine functions and guards the HTTP routes use, and it leaves something
-behind: a saved role, an edited cover letter, a queued application, a receipt
-row. Nothing about it depends on where the person is standing, so any agent
-holding their Dreamwork key can drive it — their own Claude, their own script,
-the `@dreamworkhq/mcp` package, a hand-rolled HTTP client.
+engine functions and guards the HTTP routes use. A write can save a role,
+edit a cover letter or queue an application.
+Web chat, delegated voice turns and linked chats share these actions. An
+external agent can call the published subset with a scoped Dreamwork key.
 
 A **view action** moves and reveals things on a screen the person is looking
 at. It opens a page, sets the filter tray, scrolls a card into view, highlights
 a block. Nothing durable changes, and there is no result to send back to a
-caller who cannot see the page. So view actions exist only where a browser is
-attached, which today means our web client, and they are absent from MCP rather
-than present and inert.
+caller who cannot see the page. Only the web client and voice turns with
+an attached browser can use these actions.
 
-A handful of data actions are withheld too, for reasons the registry records
-one by one. Those are in the second table with the reason beside them.
+The last table shows which actions require a confirmed reply, a role the
+person identified, or a browser. Each chat keeps its own delivery settings.
 
 ## Where this comes from
 
@@ -74,7 +72,7 @@ check only keep the map honest about the actions that do exist.
 | `get_autopilot_settings` | Read the saved minimum Matches score, whether Autopilot sends the default or tailored resume, and whether it skips roles whose posted pay tops out below the person's minimum salary (`requireSalaryMinimum`, with that minimum as `salaryMinimum`, null when none is saved). | Reads | The key alone |
 | `get_autopilot_status` | Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Dashboard), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. | Reads | The key alone |
 | `get_career_record` | Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed, plus their `name` as their profile has it. | Reads | The key alone |
-| `get_communication_preferences` | Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). | Reads | The key alone |
+| `get_communication_preferences` | Read notification settings. | Reads | The key alone |
 | `get_company_profile` | Read what Dreamwork's own job data says about one employer: what it does, size, industry, whether its hiring is growing or contracting (open roles, roles opened and closed in the last 30 days), the functions and places it hires for most, its remote mix, posted pay range, common tech, and a few of its open roles. | Reads | The key alone |
 | `get_inbox` | List the person's recruiter conversations, newest activity first: who wrote, about which role, when, what kind of mail it was, whether the employer spoke last, whether anything is unread. | Reads | The key alone |
 | `get_job` | Read one role in full: title, company, location and remote terms, salary band, posted date, the description text, this person's match score, and whether the role is saved, in which board column, with an application and materials. | Reads | The key alone |
@@ -85,13 +83,13 @@ check only keep the map honest about the actions that do exist.
 | `get_resume_work_history` | How Dreamwork reads the person's main resume, role by role: each employer with the bullets placed under it, read from the file's page layout, plus `unattributed`, the achievements it places under no role. | Reads | The key alone |
 | `get_task` | Read one entry in the assistant's own ledger by task id: which action ran, its current status, the receipt it produced, any error code, and its creation and update times. | Reads | The key alone |
 | `get_unread_reminders` | Check cheaply whether recruiter mail has arrived that the person has not been shown: how many messages and threads, when the oldest arrived, and the newest few with thread, company, role, kind and a short preview. | Reads | The key alone |
-| `get_updates_since` | One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, roles Dreamwork sent them by First Look email or text (`sentToYou`), and Autopilot's state, all since `since`. | Reads | The key alone |
+| `get_updates_since` | One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, roles Dreamwork sent them (`sentToYou`), and Autopilot's state, all since `since`. | Reads | The key alone |
 | `get_usage` | Read what the person's plan still allows: their `tier` (`pro` and `dreamer` are paid plans; `free` is the free plan), application packs used today against their daily limit (`packsLimit: null` means unlimited; otherwise resets at `resetsAt`), and the applications they may send. | Reads | The key alone |
 | `import_job` | Fetch a job posting the person found anywhere on the web and add it to their pipeline as a private role. | Writes | Receipt |
 | `list_dismissed_matches` | List the roles the person has dismissed, newest first: per role its listing id, title, company, `url` (its page on Dreamwork), when it was dismissed, and `active`, which is false once the listing is no longer served (closed, expired or gone stale). | Reads | The key alone |
 | `list_matches` | Rank the person's live matches and return them as data: per job its id, `url` (its page on Dreamwork — the link you give the person), title, company, location, remote flag, pay, posted and first-seen dates, match percent, and whether it is saved or applied to. | Reads | The key alone |
 | `list_reminders` | List the reminders the person has set with Dream, soonest first, each with its id, text, `localDueAt` in their time zone and status. | Reads | The key alone |
-| `list_tasks` | List what the assistant has recently done for this person, newest first, across both the site and MCP; `status` narrows it to work still running or work that failed. | Reads | The key alone |
+| `list_tasks` | List what the assistant has recently done for this person, newest first; `status` narrows it to work still running or work that failed. | Reads | The key alone |
 | `mark_applied_offsite` | Record that the person applied to a role themselves, outside Dreamwork, so the role stops coming back in their matches and Autopilot never applies to it again. | Writes | Receipt |
 | `mark_messages_read` | Mark exact recruiter messages read, the way opening them in Messages does. | Writes | Receipt |
 | `message_team` | Send the person's problem report, feature request, or question for a human to the Dreamwork support inbox, where the team reads it and answers by email. | Writes | Receipt |
@@ -107,8 +105,8 @@ check only keep the map honest about the actions that do exist.
 | `save_application_answers` | Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. | Writes | Receipt |
 | `save_job` | Put a role into the person's pipeline at SAVED. | Writes | Receipt, undo for 8s |
 | `set_autopilot` | Turn Autopilot on or off. | Writes | Confirmation (explicit_verb) |
-| `set_reminder` | Set a reminder Dream texts the person at a time they choose: "remind me Friday morning to follow up with G2i", "nudge me in 5 days if they haven't replied", "remind me an hour before my interview Tuesday at 2". | Writes | Receipt, undo for 60s |
-| `start_checkout` | Begin a plan change by returning a checkout URL for the browser to open. | Writes | Confirmation (explicit_verb) |
+| `set_reminder` | Set a reminder at a time the person chooses: "remind me Friday morning to follow up with G2i", "nudge me in 5 days if they haven't replied", "remind me an hour before my interview Tuesday at 2". | Writes | Receipt, undo for 60s |
+| `start_checkout` | Return a checkout URL only when they explicitly request an upgrade or a plan change. | Writes | Confirmation (explicit_verb) |
 | `strengthen_application` | Improve every asset of one application together: it reads the role, the existing materials and the person's recorded evidence, then composes one edit per asset itself. | Writes | Receipt |
 | `undo_last` | Reverse the most recent action that offered an undo, or the one `taskId` names. | Writes | The key alone |
 | `update_autopilot_settings` | Change the hard minimum score shown in Matches (50–97, null restores 70), use the person's default resume instead of tailoring, or turn on or off `requireSalaryMinimum`, which skips roles whose posted pay tops out below the minimum salary in profile preferences (roles with no posted pay still go). | Writes | Confirmation (explicit_verb) |
@@ -116,9 +114,9 @@ check only keep the map honest about the actions that do exist.
 | `update_preferences` | Change the person's stated preferences as a merge patch: send only the keys that change. | Writes | Receipt |
 | `update_sms_preferences` | Pause, snooze until a future ISO timestamp, resume, change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`), or save the person's time zone for Dream over iMessage/SMS. | Writes | Receipt, undo for 8s |
 
-## In our app only
+## Outside the MCP catalog
 
-22 capabilities the MCP catalog does not offer. Each declares why in the registry, and the compiler refuses a withheld capability that does not.
+23 capabilities the MCP catalog does not offer. Each declares why in the registry, and the compiler refuses a withheld capability that does not.
 
 | Capability | What it does | Why it is not on MCP |
 |------------|--------------|----------------------|
@@ -142,6 +140,7 @@ check only keep the map honest about the actions that do exist.
 | `scroll_to` | Bring an anchor into view without marking it. | `needs_attached_browser` |
 | `search_jobs` | Search every open listing Dreamwork holds, not only the person's matches: by words in the title or company, company, function, seniority, remote, location, posting age and pay floor. | `duplicate_of_mcp_tool`: browse_listings serves the same index search on MCP, to guests too, with every filter and a cursor; this is its short form for a chat turn. |
 | `set_filters` | Change the Matches feed's filter tray, and show or hide the tray itself with `tray`: match quality, posted-within, work setting, location, function, seniority, internships, AI roles, pay, benefits, industry, plus the search box, the sort order, and the Matches/All jobs switch. | `needs_attached_browser` |
+| `set_timezone` | Save the person's time zone for reminders and scheduled notifications using a city or zone they gave you. | `duplicate_of_mcp_tool`: The published update_sms_preferences tool already accepts timezone independently of phone settings. |
 | `start_friend_shortlist` | Builds a shareable page of up to ten roles that fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. | `unsafe_unattended`: Its routes are session-only, so an API key or OAuth token is refused. |
 | `update_application_materials` | Change what this one application will send: `resumeVariant` picks the person's own uploaded resume or the tailored one, `coverLetterIncluded` decides whether the letter goes with it. | `duplicate_of_mcp_tool`: the hand-written tool of this name also writes `resumeHtml` and `coverLetter` as free text, which nothing in this registry does. |
 
@@ -151,87 +150,88 @@ check only keep the map honest about the actions that do exist.
 
 | Capability | What it does | Why it is not on the OpenAI endpoint |
 |------------|--------------|--------------------------------------|
-| `start_checkout` | Begin a plan change by returning a checkout URL for the browser to open. | `digital_commerce` |
+| `start_checkout` | Return a checkout URL only when they explicitly request an upgrade or a plan change. | `digital_commerce` |
 
-## Over text
+## Web, voice and linked chats
 
-What Dream does with each of the 74 data capabilities when the person is texting (iMessage or SMS). Each declares it in the registry as `sms`, and the executor's gate, the tools a text turn is offered, and the text prompt are all read from it. Screen capabilities never run over text.
+The web assistant and voice share 75 data actions. Each action's `messaging` policy controls the tools, instructions and execution checks in linked chats. Account limits, ownership and consent checks apply everywhere. Screen actions require a browser. Guest chats have a separate public catalog.
 
-| Capability | What it does | Over text |
-|------------|--------------|-----------|
-| `analyze_fit` | Compare the person's resume with what one role asks for, on six axes scored 1-10 (experience depth, impact, skillset, domain, leadership, trajectory), with the axes where they are strong and where the role asks for more. | Runs |
-| `answer_application_questions` | Send the person's own answers to the questions an application is waiting on, read first with get_application_questions. | Held until their next text says yes |
-| `apply` | Submit the person's application to a real employer, under their name, with the materials currently saved for it. | Only for the role Dream offered in the thread |
-| `cancel_apply` | Stop an application that is queued or mid-submission. | Runs |
-| `cancel_reminder` | Cancel one reminder that has not gone out yet, by the id `list_reminders` or the `set_reminder` receipt gives. | Runs |
-| `confirm_hypothesis` | Promote a stored hypothesis into the career record after the person has agreed with it, and delete the hypothesis. | Runs |
-| `dismiss_application_questions` | Stop an application that is waiting on the person's answers, when they say they don't want to apply after all. | Runs |
-| `dismiss_match` | Hide one role from the person's feed, job alerts and Autopilot. | Runs |
-| `edit_answer` | Revise a single answer to one of the employer's application questions. | Runs |
-| `edit_cover_letter` | Revise an existing cover letter against an instruction in the person's own words. | Runs |
-| `edit_resume` | Revise the tailored resume for one application against an instruction. | Runs |
-| `find_hiring_manager` | Find the likely hiring manager and recruiter for one listing, the "Who to contact" research on its job page: up to three people with title, confidence, LinkedIn and a likely work email. | Runs |
-| `forget_hypothesis` | Delete a stored belief about the person, because it was wrong or they asked you to drop it. | Runs |
-| `format_resume` | Change how part of the tailored resume looks without changing its words: center or left-align it, or bold/italic/underline it or a phrase in it. | Runs |
-| `generate_pack` | Write the person's materials for one saved role: a tailored resume, a cover letter, and answers to the employer's questions. | Runs |
-| `get_application_documents` | Links to download what one application will send: its resume as PDF and as DOCX, its cover letter as PDF (there is no letter DOCX), and the whole pack as one PDF. | Not over text: returns download links that open without signing in (`/dashboard`) |
-| `get_application_materials` | Read what one application will actually send to this employer: which resume version is selected, whether the cover letter is included, whether a send in flight has locked it, and the `revision` every write against it quotes. | Runs |
-| `get_application_questions` | Read the questions an application is waiting on: the employer's form asked something the person's profile and resume don't cover, so the application is held instead of sent. | Runs |
-| `get_application_readiness` | Read whether Dreamwork can apply for the person right now and, if not, exactly what is missing. | Runs |
-| `get_application_status` | Read what actually happened to one application: a timeline of events plus the three facts the product may claim — submitted, confirmed by the employer, replied to. | Runs |
-| `get_attention_items` | Read the action items in the app’s header notifications, most urgent first. | Runs |
-| `get_autopilot_settings` | Read the saved minimum Matches score, whether Autopilot sends the default or tailored resume, and whether it skips roles whose posted pay tops out below the person's minimum salary (`requireSalaryMinimum`, with that minimum as `salaryMinimum`, null when none is saved). | Runs |
-| `get_autopilot_status` | Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Dashboard), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. | Runs |
-| `get_career_record` | Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed, plus their `name` as their profile has it. | Runs |
-| `get_communication_preferences` | Read which emails and text messages this person has asked for: email job alerts and how often, Autopilot results as individual mail or a daily digest or off, product updates, whether every optional email is off, plus SMS/iMessage status (connected, paused/snoozed until, and fresh-match cadence). | Runs |
-| `get_company_profile` | Read what Dreamwork's own job data says about one employer: what it does, size, industry, whether its hiring is growing or contracting (open roles, roles opened and closed in the last 30 days), the functions and places it hires for most, its remote mix, posted pay range, common tech, and a few of its open roles. | Runs |
-| `get_friend_referrals` | The person's own invite link (it works for any friend, with nothing to look up), the shortlists they have made for friends with each one's share link once ready, whether a friend joined through it, and how many friends joined and earned them free days. | Runs |
-| `get_inbox` | List the person's recruiter conversations, newest activity first: who wrote, about which role, when, what kind of mail it was, whether the employer spoke last, whether anything is unread. | Runs |
-| `get_job` | Read one role in full: title, company, location and remote terms, salary band, posted date, the description text, this person's match score, and whether the role is saved, in which board column, with an application and materials. | Runs |
-| `get_market_pulse` | Read CURRENT worldwide hiring-market context from Dreamwork's research corpus (a snapshot computed at most twice a day ago; generatedAt names it): companies tracked, open roles, roles added in the last 7 days, growing vs contracting companies, week-over-week movement, median salary, AI-role volume, plus global layoff pressure by industry and company. | Runs |
-| `get_pack_status` | Read where each application's materials stand: queued, generating, ready, partial, failed, stale (written from an earlier resume), not started, or not found; which assets were asked for and which landed; whether the person edited them; and the page where they review them. | Runs |
-| `get_pipeline` | Read saved and applied roles as board cards along with precomputed `counts` and `summary` stats (`total` and `summary.uniqueCompanies` honor `status`; `counts`, `summary.appliedTotal`, `summary.appliedUniqueCompanies`, `summary.appliedLast7Days`, `summary.appliedUniqueCompaniesLast7Days`, `summary.appliedLast30Days`, `summary.appliedUniqueCompaniesLast30Days`, and `summary.awaitingYourAnswers` cover the loaded board window across all columns including REJECTED and WITHDRAWN, bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling). | Runs |
-| `get_preferences` | Read the person's stated job preferences: target functions, preferred locations, accepted work modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, the level they match at, appetite for AI-centred roles, and whether cover letters are on. | Runs |
-| `get_profile_details` | Read the person's profile: name, the email they sign in with, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages). | Runs |
-| `get_resume_download_link` | A link to download the person's own main resume, the one on their profile, as the PDF Dreamwork holds for it. | Not over text: returns a download link that opens without signing in (`/profile`) |
-| `get_resume_rewrite` | The rewrite of the person's main resume, as numbered lines: what each line is (`heading`, `entry` for an employer or school, `title`, `bullet`, `paragraph`); `text`, the wording their resume had when the rewrite was made; `rewrite`, the proposed rewording currently in use on this line (null when this line does not use a proposed rewording); `unusedRewrite`, a proposed rewording that this line does not use (turned down, edited over, or line taken out — null when in use, when none was proposed, or when the review could not be read from the browser); `proposedRewrite`, the wording proposed for a line when `status` is `proposed` and `currentFrom` is `proposal_base` (unknown whether it is in use on screen); and `current`, what the line reads as now, which is the field to quote when they ask what a line or their resume says. | Not over text: reads the rewrite open in the resume editor (`/resume-editor`) |
-| `get_resume_work_history` | How Dreamwork reads the person's main resume, role by role: each employer with the bullets placed under it, read from the file's page layout, plus `unattributed`, the achievements it places under no role. | Runs |
-| `get_task` | Read one entry in the assistant's own ledger by task id: which action ran, its current status, the receipt it produced, any error code, and its creation and update times. | Not over text: returns raw receipts, whose undo can carry a whole document (`/dashboard`) |
-| `get_top_hiring_companies` | List the companies hiring the most right now, ranked by open roles among companies active in the last 7 days, each with hiring trend, week-over-week velocity, median pay and its page on Dreamwork. | Runs |
-| `get_unread_reminders` | Check cheaply whether recruiter mail has arrived that the person has not been shown: how many messages and threads, when the oldest arrived, and the newest few with thread, company, role, kind and a short preview. | Runs |
-| `get_updates_since` | One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, roles Dreamwork sent them by First Look email or text (`sentToYou`), and Autopilot's state, all since `since`. | Runs |
-| `get_usage` | Read what the person's plan still allows: their `tier` (`pro` and `dreamer` are paid plans; `free` is the free plan), application packs used today against their daily limit (`packsLimit: null` means unlimited; otherwise resets at `resetsAt`), and the applications they may send. | Runs |
-| `import_job` | Fetch a job posting the person found anywhere on the web and add it to their pipeline as a private role. | Runs |
-| `list_dismissed_matches` | List the roles the person has dismissed, newest first: per role its listing id, title, company, `url` (its page on Dreamwork), when it was dismissed, and `active`, which is false once the listing is no longer served (closed, expired or gone stale). | Runs |
-| `list_matches` | Rank the person's live matches and return them as data: per job its id, `url` (its page on Dreamwork — the link you give the person), title, company, location, remote flag, pay, posted and first-seen dates, match percent, and whether it is saved or applied to. | Runs |
-| `list_reminders` | List the reminders the person has set with Dream, soonest first, each with its id, text, `localDueAt` in their time zone and status. | Runs |
-| `list_tasks` | List what the assistant has recently done for this person, newest first, across both the site and MCP; `status` narrows it to work still running or work that failed. | Not over text: returns raw receipts, whose undo can carry a whole document (`/dashboard`) |
-| `mark_applied_offsite` | Record that the person applied to a role themselves, outside Dreamwork, so the role stops coming back in their matches and Autopilot never applies to it again. | Runs |
-| `mark_messages_read` | Mark exact recruiter messages read, the way opening them in Messages does. | Runs |
-| `message_team` | Send the person's problem report, feature request, or question for a human to the Dreamwork support inbox, where the team reads it and answers by email. | Runs |
-| `move_pipeline` | Record where a role actually stands by moving its card to another column. | Runs |
-| `parse_preferences_text` | Turn one sentence describing several preferences at once — "remote only, no crypto, AI-native companies" — into keys and apply them. | Runs |
-| `prepare_applications` | Save and prepare materials for up to 10 roles in one call, one role after another: a role not yet saved is saved, then its tailored resume, cover letter and answers are written. | Runs |
-| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. | Runs |
-| `remember_hypothesis` | Write down something you believe about the person but were not told outright — "seems to be moving from IC to management". | Runs |
-| `reopen_application_materials` | Start a new editable revision of an application whose send FAILED, so its materials can be changed before a retry. | Runs |
-| `replace_application_document` | Replace one application's resume or cover letter with a document the person edited themselves: their pasted text, or their file (PDF, DOCX, TXT or MD) as raw base64. | Not over text: replaces a whole document with one the person hands over, which a text cannot carry (`/dashboard`) |
-| `reply_to_recruiter` | Send a reply into an existing recruiter conversation, as the person. | Held until their next text says yes |
-| `restore_match` | Take back a dismissal, at any time: the role, with every listing of it, can appear in the person's feed, job alerts and Autopilot again. | Runs |
-| `restore_material` | Put a cover letter, the tailored resume, or one answer back the way it stood before an edit. | Runs |
-| `save_application_answers` | Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. | Runs |
-| `save_job` | Put a role into the person's pipeline at SAVED. | Runs |
-| `search_jobs` | Search every open listing Dreamwork holds, not only the person's matches: by words in the title or company, company, function, seniority, remote, location, posting age and pay floor. | Runs |
-| `set_autopilot` | Turn Autopilot on or off. | Held until their next text says yes, except a plain command with `state` `off` or `paused`, which runs |
-| `set_reminder` | Set a reminder Dream texts the person at a time they choose: "remind me Friday morning to follow up with G2i", "nudge me in 5 days if they haven't replied", "remind me an hour before my interview Tuesday at 2". | Runs |
-| `start_checkout` | Begin a plan change by returning a checkout URL for the browser to open. | Held until their next text says yes |
-| `start_friend_shortlist` | Builds a shareable page of up to ten roles that fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. | Runs |
-| `strengthen_application` | Improve every asset of one application together: it reads the role, the existing materials and the person's recorded evidence, then composes one edit per asset itself. | Runs |
-| `undo_last` | Reverse the most recent action that offered an undo, or the one `taskId` names. | Runs |
-| `update_application_materials` | Change what this one application will send: `resumeVariant` picks the person's own uploaded resume or the tailored one, `coverLetterIncluded` decides whether the letter goes with it. | Runs |
-| `update_autopilot_settings` | Change the hard minimum score shown in Matches (50–97, null restores 70), use the person's default resume instead of tailoring, or turn on or off `requireSalaryMinimum`, which skips roles whose posted pay tops out below the minimum salary in profile preferences (roles with no posted pay still go). | Held until their next text says yes |
-| `update_communication_preferences` | Change which emails this person receives; send only the categories that change. | Runs |
-| `update_preferences` | Change the person's stated preferences as a merge patch: send only the keys that change. | Runs |
-| `update_sms_preferences` | Pause, snooze until a future ISO timestamp, resume, change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`), or save the person's time zone for Dream over iMessage/SMS. | Runs |
+| Capability | What it does | Web / voice | SMS / iMessage | Telegram |
+|------------|--------------|-------------|------------|------------|
+| `analyze_fit` | Compare the person's resume with what one role asks for, on six axes scored 1-10 (experience depth, impact, skillset, domain, leadership, trajectory), with the axes where they are strong and where the role asks for more. | Runs | Runs | Runs |
+| `answer_application_questions` | Send the person's own answers to the questions an application is waiting on, read first with get_application_questions. | Command or confirmation | Confirm with the next reply | Confirm with the next reply |
+| `apply` | Submit the person's application to a real employer, under their name, with the materials currently saved for it. | Command or confirmation | A role offered here or named and resolved this turn | A role offered here or named and resolved this turn |
+| `cancel_apply` | Stop an application that is queued or mid-submission. | Runs | Runs | Runs |
+| `cancel_reminder` | Cancel one reminder that has not gone out yet, by the id `list_reminders` or the `set_reminder` receipt gives. | Runs | Runs | Runs |
+| `confirm_hypothesis` | Promote a stored hypothesis into the career record after the person has agreed with it, and delete the hypothesis. | Runs | Runs | Runs |
+| `dismiss_application_questions` | Stop an application that is waiting on the person's answers, when they say they don't want to apply after all. | Runs | Runs | Runs |
+| `dismiss_match` | Hide one role from the person's feed, job alerts and Autopilot. | Runs | Runs | Runs |
+| `edit_answer` | Revise a single answer to one of the employer's application questions. | Runs | Runs | Runs |
+| `edit_cover_letter` | Revise an existing cover letter against an instruction in the person's own words. | Runs | Runs | Runs |
+| `edit_resume` | Revise the tailored resume for one application against an instruction. | Runs | Runs | Runs |
+| `find_hiring_manager` | Find the likely hiring manager and recruiter for one listing, the "Who to contact" research on its job page: up to three people with title, confidence, LinkedIn and a likely work email. | Runs | Runs | Runs |
+| `forget_hypothesis` | Delete a stored belief about the person, because it was wrong or they asked you to drop it. | Runs | Runs | Runs |
+| `format_resume` | Change how part of the tailored resume looks without changing its words: center or left-align it, or bold/italic/underline it or a phrase in it. | Runs | Runs | Runs |
+| `generate_pack` | Write the person's materials for one saved role: a tailored resume, a cover letter, and answers to the employer's questions. | Runs | Runs | Runs |
+| `get_application_documents` | Links to download what one application will send: its resume as PDF and as DOCX, its cover letter as PDF (there is no letter DOCX), and the whole pack as one PDF. | Runs | Use `/dashboard` because this action returns download links that open without signing in | Use `/dashboard` because this action returns download links that open without signing in |
+| `get_application_materials` | Read what one application will actually send to this employer: which resume version is selected, whether the cover letter is included, whether a send in flight has locked it, and the `revision` every write against it quotes. | Runs | Runs | Runs |
+| `get_application_questions` | Read the questions an application is waiting on: the employer's form asked something the person's profile and resume don't cover, so the application is held instead of sent. | Runs | Runs | Runs |
+| `get_application_readiness` | Read whether Dreamwork can apply for the person right now and, if not, exactly what is missing. | Runs | Runs | Runs |
+| `get_application_status` | Read what actually happened to one application: a timeline of events plus the three facts the product may claim — submitted, confirmed by the employer, replied to. | Runs | Runs | Runs |
+| `get_attention_items` | Read the action items in the app’s header notifications, most urgent first. | Runs | Runs | Runs |
+| `get_autopilot_settings` | Read the saved minimum Matches score, whether Autopilot sends the default or tailored resume, and whether it skips roles whose posted pay tops out below the person's minimum salary (`requireSalaryMinimum`, with that minimum as `salaryMinimum`, null when none is saved). | Runs | Runs | Runs |
+| `get_autopilot_status` | Read whether Dreamwork is applying on the person's behalf: the state (`on` is sending; `off` is not sending, with every setting kept; these are the two positions of the switch on the Dashboard), applications sent today and this month against those limits, the match-score floor it applies at, how many roles clear it, how many submissions are still sending, and when the next batch goes out. | Runs | Runs | Runs |
+| `get_career_record` | Read what Dreamwork knows about the person as a professional, in four separate lists: `facts` from the resume analysis (function, seniority, years, skills), `vault` naming the documents they have filed, `stated` for preferences they answered themselves, and `hypotheses` for what you have guessed and they have not confirmed, plus their `name` as their profile has it. | Runs | Runs | Runs |
+| `get_communication_preferences` | Read notification settings. | Runs | Runs | Runs |
+| `get_company_profile` | Read what Dreamwork's own job data says about one employer: what it does, size, industry, whether its hiring is growing or contracting (open roles, roles opened and closed in the last 30 days), the functions and places it hires for most, its remote mix, posted pay range, common tech, and a few of its open roles. | Runs | Runs | Runs |
+| `get_friend_referrals` | The person's own invite link (it works for any friend, with nothing to look up), the shortlists they have made for friends with each one's share link once ready, whether a friend joined through it, and how many friends joined and earned them free days. | Runs | Runs | Use `/profile?section=friend` because this action requires a signed-in session |
+| `get_inbox` | List the person's recruiter conversations, newest activity first: who wrote, about which role, when, what kind of mail it was, whether the employer spoke last, whether anything is unread. | Runs | Runs | Runs |
+| `get_job` | Read one role in full: title, company, location and remote terms, salary band, posted date, the description text, this person's match score, and whether the role is saved, in which board column, with an application and materials. | Runs | Runs | Runs |
+| `get_market_pulse` | Read CURRENT worldwide hiring-market context from Dreamwork's research corpus (a snapshot computed at most twice a day ago; generatedAt names it): companies tracked, open roles, roles added in the last 7 days, growing vs contracting companies, week-over-week movement, median salary, AI-role volume, plus global layoff pressure by industry and company. | Runs | Runs | Runs |
+| `get_pack_status` | Read where each application's materials stand: queued, generating, ready, partial, failed, stale (written from an earlier resume), not started, or not found; which assets were asked for and which landed; whether the person edited them; and the page where they review them. | Runs | Runs | Runs |
+| `get_pipeline` | Read saved and applied roles as board cards along with precomputed `counts` and `summary` stats (`total` and `summary.uniqueCompanies` honor `status`; `counts`, `summary.appliedTotal`, `summary.appliedUniqueCompanies`, `summary.appliedLast7Days`, `summary.appliedUniqueCompaniesLast7Days`, `summary.appliedLast30Days`, `summary.appliedUniqueCompaniesLast30Days`, and `summary.awaitingYourAnswers` cover the loaded board window across all columns including REJECTED and WITHDRAWN, bounded upstream by a 1,000-row pre-deduplication job fetch cap and a 500-card window ceiling). | Runs | Runs | Runs |
+| `get_preferences` | Read the person's stated job preferences: target functions, preferred locations, accepted work modes, relocation, pay floor, availability, deal-breakers, excluded companies, places and levels, the level they match at, appetite for AI-centred roles, and whether cover letters are on. | Runs | Runs | Runs |
+| `get_profile_details` | Read the person's profile: name, the email they sign in with, the phone on applications, mailing address, where they live now, profile links, time zone, and the application answers (travel, work eligibility, education and languages). | Runs | Runs | Runs |
+| `get_resume_download_link` | A link to download the person's own main resume, the one on their profile, as the PDF Dreamwork holds for it. | Runs | Use `/profile` because this action returns a download link that opens without signing in | Use `/profile` because this action returns a download link that opens without signing in |
+| `get_resume_rewrite` | The rewrite of the person's main resume, as numbered lines: what each line is (`heading`, `entry` for an employer or school, `title`, `bullet`, `paragraph`); `text`, the wording their resume had when the rewrite was made; `rewrite`, the proposed rewording currently in use on this line (null when this line does not use a proposed rewording); `unusedRewrite`, a proposed rewording that this line does not use (turned down, edited over, or line taken out — null when in use, when none was proposed, or when the review could not be read from the browser); `proposedRewrite`, the wording proposed for a line when `status` is `proposed` and `currentFrom` is `proposal_base` (unknown whether it is in use on screen); and `current`, what the line reads as now, which is the field to quote when they ask what a line or their resume says. | Runs | Use `/resume-editor` because this action reads the rewrite open in the resume editor | Use `/resume-editor` because this action reads the rewrite open in the resume editor |
+| `get_resume_work_history` | How Dreamwork reads the person's main resume, role by role: each employer with the bullets placed under it, read from the file's page layout, plus `unattributed`, the achievements it places under no role. | Runs | Runs | Runs |
+| `get_task` | Read one entry in the assistant's own ledger by task id: which action ran, its current status, the receipt it produced, any error code, and its creation and update times. | Runs | Runs | Runs |
+| `get_top_hiring_companies` | List the companies hiring the most right now, ranked by open roles among companies active in the last 7 days, each with hiring trend, week-over-week velocity, median pay and its page on Dreamwork. | Runs | Runs | Runs |
+| `get_unread_reminders` | Check cheaply whether recruiter mail has arrived that the person has not been shown: how many messages and threads, when the oldest arrived, and the newest few with thread, company, role, kind and a short preview. | Runs | Runs | Runs |
+| `get_updates_since` | One read for a scheduled check-in ("every morning, tell me what is new"): matches Dreamwork found, applications whose board status moved, recruiter threads with new employer mail, roles Dreamwork sent them (`sentToYou`), and Autopilot's state, all since `since`. | Runs | Runs | Runs |
+| `get_usage` | Read what the person's plan still allows: their `tier` (`pro` and `dreamer` are paid plans; `free` is the free plan), application packs used today against their daily limit (`packsLimit: null` means unlimited; otherwise resets at `resetsAt`), and the applications they may send. | Runs | Runs | Runs |
+| `import_job` | Fetch a job posting the person found anywhere on the web and add it to their pipeline as a private role. | Runs | Runs | Runs |
+| `list_dismissed_matches` | List the roles the person has dismissed, newest first: per role its listing id, title, company, `url` (its page on Dreamwork), when it was dismissed, and `active`, which is false once the listing is no longer served (closed, expired or gone stale). | Runs | Runs | Runs |
+| `list_matches` | Rank the person's live matches and return them as data: per job its id, `url` (its page on Dreamwork — the link you give the person), title, company, location, remote flag, pay, posted and first-seen dates, match percent, and whether it is saved or applied to. | Runs | Runs | Runs |
+| `list_reminders` | List the reminders the person has set with Dream, soonest first, each with its id, text, `localDueAt` in their time zone and status. | Runs | Runs | Runs |
+| `list_tasks` | List what the assistant has recently done for this person, newest first; `status` narrows it to work still running or work that failed. | Runs | Runs | Runs |
+| `mark_applied_offsite` | Record that the person applied to a role themselves, outside Dreamwork, so the role stops coming back in their matches and Autopilot never applies to it again. | Runs | Runs | Runs |
+| `mark_messages_read` | Mark exact recruiter messages read, the way opening them in Messages does. | Runs | Runs | Runs |
+| `message_team` | Send the person's problem report, feature request, or question for a human to the Dreamwork support inbox, where the team reads it and answers by email. | Runs | Runs | Runs |
+| `move_pipeline` | Record where a role actually stands by moving its card to another column. | Runs | Runs | Runs |
+| `parse_preferences_text` | Turn one sentence describing several preferences at once — "remote only, no crypto, AI-native companies" — into keys and apply them. | Runs | Runs | Runs |
+| `prepare_applications` | Save and prepare materials for up to 10 roles in one call, one role after another: a role not yet saved is saved, then its tailored resume, cover letter and answers are written. | Runs | Runs | Runs |
+| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. | Runs | Runs | Runs |
+| `remember_hypothesis` | Write down something you believe about the person but were not told outright — "seems to be moving from IC to management". | Runs | Runs | Runs |
+| `reopen_application_materials` | Start a new editable revision of an application whose send FAILED, so its materials can be changed before a retry. | Runs | Runs | Runs |
+| `replace_application_document` | Replace one application's resume or cover letter with a document the person edited themselves: their pasted text, or their file (PDF, DOCX, TXT or MD) as raw base64. | Runs | Use `/dashboard` because this action requires a complete replacement document in the application editor | Use `/dashboard` because this action requires a complete replacement document in the application editor |
+| `reply_to_recruiter` | Send a reply into an existing recruiter conversation, as the person. | Command or confirmation | Confirm with the next reply | Confirm with the next reply |
+| `restore_match` | Take back a dismissal, at any time: the role, with every listing of it, can appear in the person's feed, job alerts and Autopilot again. | Runs | Runs | Runs |
+| `restore_material` | Put a cover letter, the tailored resume, or one answer back the way it stood before an edit. | Runs | Through `undo_last` on this chat’s receipt | Through `undo_last` on this chat’s receipt |
+| `save_application_answers` | Save answers the person just gave you, through the same checks the onboarding wizard runs, then re-check readiness and finish setup once nothing is left. | Runs | Runs | Runs |
+| `save_job` | Put a role into the person's pipeline at SAVED. | Runs | Runs | Runs |
+| `search_jobs` | Search every open listing Dreamwork holds, not only the person's matches: by words in the title or company, company, function, seniority, remote, location, posting age and pay floor. | Runs | Runs | Runs |
+| `set_autopilot` | Turn Autopilot on or off. | Command or confirmation | Confirm, except a direct command with `state` set to `off` or `paused` | Confirm, except a direct command with `state` set to `off` or `paused` |
+| `set_reminder` | Set a reminder at a time the person chooses: "remind me Friday morning to follow up with G2i", "nudge me in 5 days if they haven't replied", "remind me an hour before my interview Tuesday at 2". | Runs | Runs | Runs |
+| `set_timezone` | Save the person's time zone for reminders and scheduled notifications using a city or zone they gave you. | Runs | Runs | Runs |
+| `start_checkout` | Return a checkout URL only when they explicitly request an upgrade or a plan change. | Command or confirmation | Confirm with the next reply | Confirm with the next reply |
+| `start_friend_shortlist` | Builds a shareable page of up to ten roles that fit a friend, from the friend's LinkedIn profile link, which is the only input: ask the person for it when they have not given one, and never guess it. | Runs | Runs | Use `/profile?section=friend` because this action requires a signed-in session |
+| `strengthen_application` | Improve every asset of one application together: it reads the role, the existing materials and the person's recorded evidence, then composes one edit per asset itself. | Runs | Runs | Runs |
+| `undo_last` | Reverse the most recent action that offered an undo, or the one `taskId` names. | Runs | Runs | Runs |
+| `update_application_materials` | Change what this one application will send: `resumeVariant` picks the person's own uploaded resume or the tailored one, `coverLetterIncluded` decides whether the letter goes with it. | Runs | Runs | Runs |
+| `update_autopilot_settings` | Change the hard minimum score shown in Matches (50–97, null restores 70), use the person's default resume instead of tailoring, or turn on or off `requireSalaryMinimum`, which skips roles whose posted pay tops out below the minimum salary in profile preferences (roles with no posted pay still go). | Command or confirmation | Confirm with the next reply | Confirm with the next reply |
+| `update_communication_preferences` | Change which emails this person receives; send only the categories that change. | Runs | Runs | Runs |
+| `update_preferences` | Change the person's stated preferences as a merge patch: send only the keys that change. | Runs | Runs | Runs |
+| `update_sms_preferences` | Pause, snooze until a future ISO timestamp, resume, change the proactive fresh-match cadence (`normal`, `daily_1`, or `high_only_90`), or save the person's time zone for Dream over iMessage/SMS. | Runs | Runs | Unavailable |
 
 <!-- generated:capability-map:end -->

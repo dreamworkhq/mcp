@@ -269,7 +269,7 @@ export const matchesActions = [
     anchor: { route: "/", target: "matches.list" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -333,7 +333,7 @@ export const matchesActions = [
     anchor: { route: "/job/:listingId", target: "matches.card:<id>" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -358,7 +358,7 @@ export const matchesActions = [
     anchor: { route: "/", target: "matches.card:<id>" },
     invalidates: ["shortlist", "pipeline"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -391,7 +391,7 @@ export const matchesActions = [
     anchor: { route: "/", target: "matches.card:<id>" },
     invalidates: ["matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -419,7 +419,7 @@ export const matchesActions = [
     anchor: { route: "/", target: "matches.card:<id>" },
     invalidates: ["matches"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:
@@ -468,7 +468,7 @@ export const matchesActions = [
     authorization: { mode: "none" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     mcp: {
       expose: true,
       description:

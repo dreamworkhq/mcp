@@ -23,17 +23,19 @@ export type {
   ActionMcpExposure,
   ActionMcpHidden,
   ActionRisk,
-  ActionSmsMode,
-  ActionSmsPolicy,
+  ActionMessagingPolicy,
   InvalidationKey,
   McpHiddenReason,
   OpenAiHiddenReason,
 } from "./action.js";
 export {
   INVALIDATION_KEYS,
+  MESSAGING_CREDENTIALS,
   MCP_HIDDEN_REASONS,
   OPENAI_HIDDEN_REASONS,
+  actionOutputSchema,
   defineAction,
+  messagingPolicyFor,
 } from "./action.js";
 
 export {
@@ -120,9 +122,12 @@ export {
 export { mcpFeedbackInputSchema, type McpFeedbackInput } from "./mcpFeedback.js";
 export {
   ASSISTANT_SOURCES,
+  MESSAGING_SOURCES,
   assistantSourceSchema,
+  isMessagingSource,
   receiptSchema,
   type AssistantSource,
+  type MessagingSource,
   type Receipt,
 } from "./receipt.js";
 export {
@@ -138,6 +143,7 @@ export {
   ACTIONS,
   CONSEQUENTIAL_ACTION_IDS,
   actionById,
+  canOfferAction,
   dataActions,
   isActionId,
   viewActions,
@@ -198,6 +204,6 @@ export {
   type CapabilityMap,
   type CapabilityMapRow,
   type OpenAiWithheldCapabilityRow,
-  type OverTextCapabilityRow,
+  type MessagingCapabilityRow,
   type WithheldCapabilityRow,
 } from "./generate/capabilityMap.js";

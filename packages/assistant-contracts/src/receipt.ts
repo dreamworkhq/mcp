@@ -1,10 +1,17 @@
 import { z } from "zod";
 import { handoffSchema } from "./handoff.js";
 
+export const MESSAGING_SOURCES = ["sms", "telegram"] as const;
+export type MessagingSource = (typeof MESSAGING_SOURCES)[number];
+
 /** Every surface that may run an assistant action and record a ledger row. */
-export const ASSISTANT_SOURCES = ["site", "mcp", "sms", "telegram"] as const;
+export const ASSISTANT_SOURCES = ["site", "mcp", ...MESSAGING_SOURCES] as const;
 export const assistantSourceSchema = z.enum(ASSISTANT_SOURCES);
 export type AssistantSource = z.infer<typeof assistantSourceSchema>;
+
+export function isMessagingSource(source: AssistantSource): source is MessagingSource {
+  return MESSAGING_SOURCES.some((channel) => channel === source);
+}
 
 /**
  * What the assistant did, in the user's terms. Every mutation writes one to

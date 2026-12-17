@@ -1,4 +1,5 @@
-import type { ActionDefinition } from "./action.js";
+import { messagingPolicyFor, type ActionDefinition } from "./action.js";
+import type { AssistantSource } from "./receipt.js";
 import { applyActions } from "./actions/apply.js";
 import { autopilotActions } from "./actions/autopilot.js";
 import { digestActions } from "./actions/digest.js";
@@ -97,4 +98,15 @@ export function actionById(id: string): ActionDefinition | undefined {
 
 export function isActionId(id: string): id is ActionId {
   return BY_ID.has(id);
+}
+
+/** The in-process assistant catalog. Standalone MCP projects its own HTTP tools. */
+export function canOfferAction(source: AssistantSource, id: string): boolean {
+  const action = actionById(id);
+  if (!action) return false;
+  if (source === "site") return true;
+  if (action.kind === "view") return false;
+  if (source === "mcp") return action.messaging.mode !== "session";
+  const policy = messagingPolicyFor(action.messaging, source);
+  return policy !== null && policy.mode !== "deny" && policy.mode !== "undo_only";
 }

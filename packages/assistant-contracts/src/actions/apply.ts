@@ -16,7 +16,7 @@ export const applyActions = [
     risk: "consequential",
     title: "Apply to a job",
     description:
-      "Submit the person's application to a real employer, under their name, with the materials currently saved for it. This cannot be undone once sent. It runs only on an imperative naming one role — \"apply to this one\", \"send it\" — or a yes to your offer to apply. Pass `expectedRevision` equal to the open revision when that role's materials are on their screen, and 0 otherwise (over SMS, or from any other page), which sends the current materials or queues behind ones still being written; anything else comes back as a confirmation request rather than a submission. Requires an application left on their plan. Do NOT call it to 'get ready', and do NOT retry a refusal by restating the request.",
+      "Submit the person's application to a real employer, under their name, with the materials currently saved for it. This cannot be undone once sent. It runs only on an imperative naming one role — \"apply to this one\", \"send it\" — or a yes to your offer to apply. Pass `expectedRevision` equal to the open revision when that role's materials are on their screen, and 0 otherwise, which sends the current materials or queues behind ones still being written; anything else comes back as a confirmation request rather than a submission. Requires an application left on their plan. Do NOT call it to 'get ready', and do NOT retry a refusal by restating the request.",
     input: z.object({
       applicationId: z.string(),
       expectedRevision: z
@@ -34,7 +34,7 @@ export const applyActions = [
     anchor: { route: "/dashboard", target: "pack.apply" },
     invalidates: ["pipeline", "application-usage"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "bound_target" },
+    messaging: { mode: "bound_target" },
     mcp: {
       expose: true,
       description:
@@ -69,7 +69,7 @@ export const applyActions = [
     anchor: { route: "/messages", target: "messages.thread:<id>" },
     invalidates: ["relay-threads"],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "confirm" },
+    messaging: { mode: "confirm" },
     mcp: {
       expose: true,
       description:
@@ -86,7 +86,7 @@ export const applyActions = [
     risk: "consequential",
     title: "Start checkout",
     description:
-      "Begin a plan change by returning a checkout URL for the browser to open. It charges nothing by itself — payment details are entered and confirmed on the billing page — but it takes over their screen, so it runs only when they asked to upgrade or change plans. Do NOT call it to answer a question about pricing, to respond to a limit they merely noticed, or as a suggestion after a paywalled refusal: say what is blocked, and let them ask.",
+      "Return a checkout URL only when they explicitly request an upgrade or a plan change. They review payment details and confirm on the billing page. This action charges nothing. Do NOT call it to answer a question about pricing, to respond to a limit they merely noticed, or as a suggestion after a paywalled refusal: say what is blocked, and let them ask.",
     input: z.object({
       plan: z
         .enum(["pro", "dreamer"])
@@ -117,7 +117,7 @@ export const applyActions = [
     anchor: { route: "/billing", target: "billing.panel" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
-    sms: { mode: "confirm" },
+    messaging: { mode: "confirm" },
     mcp: {
       expose: true,
       description:

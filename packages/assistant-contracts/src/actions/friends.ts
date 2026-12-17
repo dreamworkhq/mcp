@@ -15,12 +15,13 @@ const friendOfferSchema = z.object({
 });
 
 const friendShortlistStatusSchema = z.enum(["building", "ready", "failed"]);
+const friendMessaging = { mode: "session", webPath: "/profile?section=friend" } as const;
 
 export const friendActions = [
   defineAction({
     id: "get_friend_referrals",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: friendMessaging,
     risk: "read",
     title: "Read the person's friend invite link and shortlists",
     description:
@@ -65,7 +66,7 @@ export const friendActions = [
   defineAction({
     id: "start_friend_shortlist",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: friendMessaging,
     risk: "async",
     title: "Start a job shortlist for a friend",
     description:

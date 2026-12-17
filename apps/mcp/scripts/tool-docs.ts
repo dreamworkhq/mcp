@@ -18,6 +18,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import {
   ACTIONS,
+  MESSAGING_SOURCES,
+  messagingPolicyFor,
+  type MessagingSource,
   dataActions,
   toCapabilityMap,
   toDocsCatalog,
@@ -26,7 +29,7 @@ import {
   type ActionRisk,
   type CapabilityMapRow,
   type OpenAiWithheldCapabilityRow,
-  type OverTextCapabilityRow,
+  type MessagingCapabilityRow,
   type WithheldCapabilityRow,
 } from "@jobless/assistant-contracts";
 
@@ -295,37 +298,48 @@ function withheldRow(row: WithheldCapabilityRow | OpenAiWithheldCapabilityRow): 
   return `| \`${row.id}\` | ${firstSentence(row.description)} | ${why} |`;
 }
 
-function overTextCell(row: OverTextCapabilityRow): string {
-  switch (row.sms.mode) {
+const chatNames: Record<MessagingSource, string> = {
+  sms: "SMS / iMessage",
+  telegram: "Telegram",
+};
+
+function messagingCell(row: MessagingCapabilityRow, source: MessagingSource): string {
+  const policy = messagingPolicyFor(row.messaging, source);
+  if (!policy) return "Unavailable";
+  switch (policy.mode) {
     case "allow":
       return "Runs";
     case "confirm":
-      return row.sms.commandRunsWhen
-        ? `Held until their next text says yes, except a plain command with \`${row.sms.commandRunsWhen.arg}\` ${row.sms.commandRunsWhen.values.map((value) => `\`${value}\``).join(" or ")}, which runs`
-        : "Held until their next text says yes";
+      return policy.commandRunsWhen
+        ? `Confirm, except a direct command with \`${policy.commandRunsWhen.arg}\` set to ${policy.commandRunsWhen.values.map((value) => `\`${value}\``).join(" or ")}`
+        : "Confirm with the next reply";
+    case "undo_only":
+      return "Through `undo_last` on this chat’s receipt";
     case "bound_target":
-      return "Only for the role Dream offered in the thread";
+      return "A role offered here or named and resolved this turn";
     case "deny":
-      return `Not over text: ${row.sms.reason.replace(/\|/g, "\\|")} (\`${row.sms.webPath}\`)`;
+      return `Use \`${policy.webPath}\` because this action ${policy.reason.replace(/\|/g, "\\|")}`;
     default: {
-      const exhaustive: never = row.sms;
+      const exhaustive: never = policy;
       return exhaustive;
     }
   }
 }
 
-function overTextRow(row: OverTextCapabilityRow): string {
-  return `| \`${row.id}\` | ${firstSentence(row.description)} | ${overTextCell(row)} |`;
+function messagingRow(row: MessagingCapabilityRow): string {
+  const web = row.authorization.mode === "command" ? "Command or confirmation" : "Runs";
+  const cells = MESSAGING_SOURCES.map((source) => messagingCell(row, source));
+  return `| \`${row.id}\` | ${firstSentence(row.description)} | ${web} | ${cells.join(" | ")} |`;
 }
 
 /**
  * The whole registry as two tables, split by whether a person's own agent can
  * reach the capability. Every action appears in exactly one of them. A third
  * table names the MCP capabilities the OpenAI distribution leaves out, and a
- * fourth what the text channel does with each data action.
+ * fourth compares the data actions in the web assistant and linked chats.
  */
 export function renderCapabilityMap(): string {
-  const { overMcp, inAppOnly, notOnOpenAi, overText } = toCapabilityMap(ACTIONS);
+  const { overMcp, inAppOnly, notOnOpenAi, messaging } = toCapabilityMap(ACTIONS);
 
   return [
     CAPABILITY_MAP_START,
@@ -339,7 +353,7 @@ export function renderCapabilityMap(): string {
     "|------------|--------------|-----------------|---------------|",
     ...overMcp.map(overMcpRow),
     "",
-    "## In our app only",
+    "## Outside the MCP catalog",
     "",
     `${inAppOnly.length} capabilities the MCP catalog does not offer. Each declares why in the registry, and the compiler refuses a withheld capability that does not.`,
     "",
@@ -355,13 +369,13 @@ export function renderCapabilityMap(): string {
     "|------------|--------------|--------------------------------------|",
     ...notOnOpenAi.map(withheldRow),
     "",
-    "## Over text",
+    "## Web, voice and linked chats",
     "",
-    `What Dream does with each of the ${overText.length} data capabilities when the person is texting (iMessage or SMS). Each declares it in the registry as \`sms\`, and the executor's gate, the tools a text turn is offered, and the text prompt are all read from it. Screen capabilities never run over text.`,
+    `The web assistant and voice share ${messaging.length} data actions. Each action's \`messaging\` policy controls the tools, instructions and execution checks in linked chats. Account limits, ownership and consent checks apply everywhere. Screen actions require a browser. Guest chats have a separate public catalog.`,
     "",
-    "| Capability | What it does | Over text |",
-    "|------------|--------------|-----------|",
-    ...overText.map(overTextRow),
+    `| Capability | What it does | Web / voice | ${MESSAGING_SOURCES.map((source) => chatNames[source]).join(" | ")} |`,
+    `|------------|--------------|-------------|${"------------|".repeat(MESSAGING_SOURCES.length)}`,
+    ...messaging.map(messagingRow),
     "",
     CAPABILITY_MAP_END,
   ].join("\n");

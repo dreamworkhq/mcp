@@ -36,7 +36,7 @@ const fitAnalysisSchema = z.object({
   status: z
     .enum(["ready", "pending", "unavailable"])
     .describe(
-      "`pending`: the analysis is being written, ask again in a few seconds. `unavailable`: there is no application with a resume behind this role to judge.",
+      "`pending` means the analysis is in progress. Ask again in a few seconds. `unavailable` means there is no analysis to show. Read-only connections can only use an existing result.",
     ),
   axes: z.array(fitAxisSchema),
   strengths: z
@@ -73,7 +73,7 @@ export const researchActions = [
   defineAction({
     id: "search_jobs",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "read",
     title: "Search every job",
     description:
@@ -148,7 +148,7 @@ export const researchActions = [
   defineAction({
     id: "get_company_profile",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "read",
     title: "Read a company profile",
     description:
@@ -197,7 +197,7 @@ export const researchActions = [
   defineAction({
     id: "analyze_fit",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "read",
     title: "Analyze fit for a role",
     description:
@@ -224,7 +224,7 @@ export const researchActions = [
   defineAction({
     id: "prepare_interview",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "read",
     title: "Prepare for an interview",
     description:
@@ -273,7 +273,7 @@ export const researchActions = [
   defineAction({
     id: "find_hiring_manager",
     kind: "data",
-    sms: { mode: "allow" },
+    messaging: { mode: "allow" },
     risk: "async",
     title: "Find who to contact for a role",
     description:

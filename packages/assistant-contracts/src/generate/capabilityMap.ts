@@ -2,7 +2,7 @@ import type {
   ActionAuthorization,
   ActionDefinition,
   ActionRisk,
-  ActionSmsPolicy,
+  ActionMessagingPolicy,
   McpHiddenReason,
   OpenAiHiddenReason,
 } from "../action.js";
@@ -23,7 +23,7 @@ export interface CapabilityMapRow {
   authorization: ActionAuthorization;
 }
 
-/** A capability only the web client can carry out, and why. */
+/** A capability omitted from the MCP catalog, and why. */
 export interface WithheldCapabilityRow extends CapabilityMapRow {
   reason: McpHiddenReason;
   note: string | null;
@@ -35,27 +35,27 @@ export interface OpenAiWithheldCapabilityRow extends CapabilityMapRow {
   note: string | null;
 }
 
-/** What the text channel does with one data action. */
-export interface OverTextCapabilityRow extends CapabilityMapRow {
-  sms: ActionSmsPolicy;
+/** How private chats handle one data action. */
+export interface MessagingCapabilityRow extends CapabilityMapRow {
+  messaging: ActionMessagingPolicy;
 }
 
 /**
- * The two channels, side by side.
+ * The capability sets exposed by each surface.
  *
  * `overMcp` is what a person's own agent can call while holding their key;
  * `inAppOnly` is everything else, each entry carrying the declared reason it
  * is not in the first list. Every action in the registry lands in exactly one
  * of them, so the map is a partition rather than a selection.
  * `notOnOpenAi` is the subset of `overMcp` the OpenAI distribution omits.
- * `overText` is every data action with its text-channel policy; a view action
- * never runs over text.
+ * `messaging` gives every data action its private chat policy. View actions
+ * require an attached browser.
  */
 export interface CapabilityMap {
   overMcp: CapabilityMapRow[];
   inAppOnly: WithheldCapabilityRow[];
   notOnOpenAi: OpenAiWithheldCapabilityRow[];
-  overText: OverTextCapabilityRow[];
+  messaging: MessagingCapabilityRow[];
 }
 
 function byId(a: { id: string }, b: { id: string }): number {
@@ -80,11 +80,11 @@ export function toCapabilityMap(
   const overMcp: CapabilityMapRow[] = [];
   const inAppOnly: WithheldCapabilityRow[] = [];
   const notOnOpenAi: OpenAiWithheldCapabilityRow[] = [];
-  const overText: OverTextCapabilityRow[] = [];
+  const messaging: MessagingCapabilityRow[] = [];
 
   for (const action of actions) {
     if (action.kind === "data") {
-      overText.push({ ...base(action), sms: action.sms });
+      messaging.push({ ...base(action), messaging: action.messaging });
     }
     if (action.mcp.expose) {
       overMcp.push(base(action));
@@ -108,6 +108,6 @@ export function toCapabilityMap(
     overMcp: overMcp.sort(byId),
     inAppOnly: inAppOnly.sort(byId),
     notOnOpenAi: notOnOpenAi.sort(byId),
-    overText: overText.sort(byId),
+    messaging: messaging.sort(byId),
   };
 }

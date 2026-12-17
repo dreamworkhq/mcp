@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { ActionDefinition } from "../action.js";
+import { actionOutputSchema, type ActionDefinition } from "../action.js";
 
 /**
  * A tool definition in the shape `apps/mcp` registers, minus the handler the
@@ -63,7 +63,7 @@ export function toMcpToolDefinitions(
             destructiveHint: action.mcp.destructiveHint,
           },
       inputSchema: action.input,
-      outputSchema: action.output,
+      outputSchema: actionOutputSchema(action, "mcp"),
       requiresAuth: true,
     });
   }
