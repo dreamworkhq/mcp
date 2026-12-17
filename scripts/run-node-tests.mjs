@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -23,6 +23,12 @@ const NODE_TIMING_REPORTER = fileURLToPath(
   new URL("./node-test-timing-reporter.mjs", import.meta.url),
 );
 
+// Split option values can look like test paths, especially a pattern such as [id].
+const FILE_OR_PATTERN_OPTIONS = new Set([
+  "--test-name-pattern", "--test-skip-pattern", "--test-reporter", "--test-reporter-destination",
+  "--import", "-r", "--require", "--env-file", "--env-file-if-exists",
+]);
+
 export function parseNodeTestArgs(argv) {
   const [runner, separator, ...rawTestArgs] = argv;
   const testArgs = rawTestArgs[0] === "--" ? rawTestArgs.slice(1) : rawTestArgs;
@@ -34,16 +40,10 @@ export function parseNodeTestArgs(argv) {
   return { runner, testArgs };
 }
 
-/**
- * CI splits one Node test lane across runners with `DREAMWORK_TEST_SHARD=N/M`,
- * the same shape the API lane uses for `VITEST_SHARD`. Node applies the shard
- * to its expanded file list, so every file runs in exactly one shard.
- */
-export function resolveNodeTestShard(env, testArgs) {
+export function resolveNodeTestShard(env, testArgs, planned = false) {
   const raw = env.DREAMWORK_TEST_SHARD;
-  if (raw === undefined || raw === "") return [];
-  const match = /^([1-9]\d*)\/([1-9]\d*)$/u.exec(raw.trim());
-  if (!match || Number(match[1]) > Number(match[2])) {
+  if (!planned && (raw === undefined || raw === "")) return [];
+  if (!planned && !parseShard(raw)) {
     throw new Error(
       `DREAMWORK_TEST_SHARD must be a positive shard in N/M format with N <= M; received ${JSON.stringify(raw)}.`,
     );
@@ -53,7 +53,7 @@ export function resolveNodeTestShard(env, testArgs) {
       "DREAMWORK_TEST_SHARD cannot be combined with an explicit --test-shard argument; remove one shard configuration.",
     );
   }
-  return [`--test-shard=${match[1]}/${match[2]}`];
+  return planned ? [] : [`--test-shard=${raw.trim()}`];
 }
 
 export function resolveNodeTestCommand(
@@ -64,37 +64,23 @@ export function resolveNodeTestCommand(
 ) {
   const profile = resolveValidationProfile(env);
   const testArgs = [];
+  const constrained = profile.testWorkers !== undefined;
   for (let index = 0; index < parsed.testArgs.length; index += 1) {
     const arg = parsed.testArgs[index];
-    if (
-      profile.testWorkers !== undefined &&
-      (arg === "--test-concurrency" ||
-        /^--max(?:-|_)old(?:-|_)space(?:-|_)size$/.test(arg))
-    ) {
-      index += 1;
+    if (constrained && /^--(?:test-concurrency|max[-_]old[-_]space[-_]size)(?:=|$)/u.test(arg)) {
+      if (!arg.includes("=")) index += 1;
       continue;
     }
-    if (
-      profile.testWorkers !== undefined &&
-      arg.startsWith("--test-concurrency=")
-    ) {
-      continue;
-    }
-    if (
-      profile.testWorkers !== undefined &&
-      /^--max(?:-|_)old(?:-|_)space(?:-|_)size=/.test(arg)
-    ) {
-      continue;
-    }
-    testArgs.push(arg);
+    const literal = arg.includes("[") && !arg.startsWith("-") &&
+      !FILE_OR_PATTERN_OPTIONS.has(parsed.testArgs[index - 1]) && existsSync(arg);
+    testArgs.push(literal ? literalNodeTestPath(arg) : arg);
   }
-  const concurrency =
-    profile.testWorkers !== undefined
-      ? [`--test-concurrency=${profile.testWorkers}`]
-      : env.GITHUB_ACTIONS === "true" &&
-          !testArgs.some((arg) => arg.startsWith("--test-concurrency"))
-        ? [`--test-concurrency=${options.cores ?? availableParallelism()}`]
-        : [];
+  const concurrency = constrained
+    ? [`--test-concurrency=${profile.testWorkers}`]
+    : env.GITHUB_ACTIONS === "true" &&
+        !testArgs.some((arg) => arg.startsWith("--test-concurrency"))
+      ? [`--test-concurrency=${options.cores ?? availableParallelism()}`]
+      : [];
   const runnerArgs = parsed.runner === "node"
     ? []
     : [
@@ -104,9 +90,7 @@ export function resolveNodeTestCommand(
   if (shardFiles && shardFiles.length === 0) {
     throw new Error("Duration shard plan resolved to zero test files.");
   }
-  const shardFlags = shardFiles
-    ? explicitShardConflict(testArgs)
-    : resolveNodeTestShard(env, testArgs);
+  const shardFlags = resolveNodeTestShard(env, testArgs, Boolean(shardFiles));
   const timingReporter = env.DREAMWORK_TEST_TIMING_REPORT
     ? [
         "--test-reporter=tap",
@@ -131,19 +115,9 @@ export function resolveNodeTestCommand(
   };
 }
 
-// Node treats a test path as a glob. A directory named `[id]` is a character
-// class, matches nothing, and the run still exits 0. `[[]` is a literal `[`.
+// Node interprets [id] as a character class and can exit successfully without running the file.
 function literalNodeTestPath(file) {
   return file.replaceAll("[", "[[]");
-}
-
-function explicitShardConflict(testArgs) {
-  if (testArgs.some((arg) => arg === "--test-shard" || arg.startsWith("--test-shard="))) {
-    throw new Error(
-      "DREAMWORK_TEST_SHARD cannot be combined with an explicit --test-shard argument; remove one shard configuration.",
-    );
-  }
-  return [];
 }
 
 export async function resolveWebShardFiles(env = process.env, {
