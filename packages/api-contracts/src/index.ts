@@ -566,6 +566,7 @@ export type {
   MatchIntroCloseRequest,
   MatchIntroFit,
   MatchIntroMoment,
+  MatchIntroPortrait,
   MatchIntroPoster,
   MatchIntroPlayback,
   MatchResumeLink,

@@ -228,6 +228,14 @@ export type MatchResumeLink = { url: string };
 export type MatchIntroPoster = { url: string; expiresAt: string };
 
 /**
+ * A few silent seconds of the person at rest, cut out from their recording,
+ * that the company's pages loop as a living portrait. `url` is one MP4 with
+ * the colour frame stacked above its matte. `foot` is how far down the frame
+ * the cutout reaches, from 0 to 1.
+ */
+export type MatchIntroPortrait = { url: string; foot: number };
+
+/**
  * What a recorded, shared, current situation gives a company, before or
  * after a yes. A person who shared a situation agreed that companies matched
  * to them can watch it, so the recording plays before a yes; the person's
@@ -245,6 +253,8 @@ type MatchIntroRecorded = {
   durationSeconds: number | null;
   /** Null when the video host's image delivery is not configured or no video arrived. */
   poster: MatchIntroPoster | null;
+  /** Null until a loop has been cut from the recording. It follows the poster: never sent where the poster is not. */
+  portrait: MatchIntroPortrait | null;
   /** A video object exists for this situation. */
   hasVideo: boolean;
 };
