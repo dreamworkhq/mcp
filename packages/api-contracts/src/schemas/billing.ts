@@ -247,6 +247,8 @@ export type BillingDreamerUpgradePreview = z.infer<typeof billingDreamerUpgradeP
 
 export const billingTrialChoiceSchema = responseComponent(
   z.strictObject({
+    reviewUntil: isoDateTime.optional().describe("The last instant for an invitation to open a review before collection."),
+    dismissalKey: z.string().length(64).optional().describe("Identifies the current trial for an invitation opt-out. Never authorizes a billing change."),
     reviewId: z.string().length(64).describe("Binds consent to this account, trial, revision and pair of Prices."),
     currentInterval: billingIntervalSchema,
     targetInterval: billingIntervalSchema,
@@ -279,6 +281,15 @@ export const billingTrialIntervalResponseSchema = responseComponent(
     endsAt: isoDateTime,
   }),
   { id: "BillingTrialIntervalResponse", description: "The existing subscription, read back from Stripe after the change." },
+);
+
+export const billingTrialDismissalRequestSchema = requestComponent(
+  z.strictObject({ dismissalKey: z.string().regex(/^[a-f0-9]{64}$/) }),
+  { id: "BillingTrialDismissalRequest", description: "Decline further quarterly invitations for this trial." },
+);
+export const billingTrialDismissalResponseSchema = responseComponent(
+  z.strictObject({ dismissed: z.literal(true) }),
+  { id: "BillingTrialDismissalResponse", description: "The invitation is suppressed. The subscription is unchanged." },
 );
 
 export const billingTrialStatusSchema = responseComponent(
