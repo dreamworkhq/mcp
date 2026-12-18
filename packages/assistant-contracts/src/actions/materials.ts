@@ -592,7 +592,7 @@ export const materialsActions = [
     risk: "read",
     title: "Read what one application will send",
     description:
-      "Read what one application will actually send to this employer: which resume version is selected, whether the cover letter is included, whether a send in flight has locked it, and the `revision` every write against it quotes. Read it before changing any of that and before proposing to apply. It says whether each document exists and how long it is, never its text. Do NOT confuse it with the standing cover-letter setting, `get_preferences`' `coverLettersEnabled`, which applies to packs not yet written.",
+      "Read what one application will actually send to this employer: which resume version is selected, whether the cover letter is included, whether a send in flight has locked it, and the `revision` every write against it quotes. Read it before changing those settings. It says whether each document exists and how long it is, never its text. Do NOT confuse it with the standing cover-letter setting, `get_preferences`' `coverLettersEnabled`, which applies to packs not yet written.",
     input: z.object({
       applicationId: z.string(),
     }),

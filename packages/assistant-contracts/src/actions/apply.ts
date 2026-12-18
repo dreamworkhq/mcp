@@ -16,7 +16,7 @@ export const applyActions = [
     risk: "consequential",
     title: "Apply to a job",
     description:
-      "Submit the person's application to a real employer, under their name, with the materials currently saved for it. This cannot be undone once sent. It runs only on an imperative naming one role — \"apply to this one\", \"send it\" — or a yes to your offer to apply. Pass `expectedRevision` equal to the open revision when that role's materials are on their screen, and 0 otherwise, which sends the current materials or queues behind ones still being written; anything else comes back as a confirmation request rather than a submission. Requires an application left on their plan. Do NOT call it to 'get ready', and do NOT retry a refusal by restating the request.",
+      "Submit the person's application to a real employer, under their name, with the materials currently saved for it. This cannot be undone once sent. It runs only on an imperative naming one role — \"apply to this one\", \"send it\" — or a yes to your offer to apply. For the application on screen, use its open document or materials revision as `expectedRevision`, even on the job description tab. With no application on screen, pass 0 to send the current materials or queue behind ones still being written. Requires an application left on their plan. Do NOT call it to 'get ready', and do NOT retry a refusal by restating the request.",
     input: z.object({
       applicationId: z.string(),
       expectedRevision: z

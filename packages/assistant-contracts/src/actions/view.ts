@@ -400,7 +400,7 @@ export const viewActions = [
     risk: "cheap",
     title: "Open a document",
     description:
-      "Open one of an application's materials in the review station so the person can read it. It takes an `applicationId`, which exists only once a real application does. Opening a document is what makes its revision reviewed, the precondition `apply` checks, so open the materials before proposing to send them. On the Dashboard prefer `open_application`: it takes a `matchId`, which every row has, and can select the employer's description as well.",
+      "Open one of an application's materials in the review station so the person can read it. It takes an `applicationId`, which exists only once a real application does. On the Dashboard prefer `open_application`: it takes a `matchId`, which every row has, and can select the employer's description as well.",
     input: z.object({
       applicationId: z.string(),
       asset: z.enum(["resume", "cover_letter", "answers"]),
