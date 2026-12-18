@@ -492,6 +492,9 @@ const communicationPreferencesSchema = z.object({
   jobAlerts: jobAlertsSchema,
   autopilotResults: autopilotResultsSchema,
   productUpdates: z.boolean(),
+  reviewReminders: z
+    .boolean()
+    .describe("A daily email, at most, while Review first holds Autopilot applications for this person to send."),
   allOptionalEmailsOff: z.boolean(),
   autopilotResultsOffAt: z
     .string()
@@ -1078,7 +1081,7 @@ export const profileActions = [
       expose: true,
       outputSchema: communicationPreferencesSchema,
       description:
-        "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. jobAlertEligibility separately reports email delivery restrictions.",
+        "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, review-reminder emails, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences. jobAlertEligibility separately reports email delivery restrictions.",
       readOnlyHint: true,
       openWorldHint: false,
     },
@@ -1195,6 +1198,10 @@ export const profileActions = [
       jobAlerts: jobAlertsSchema.optional(),
       autopilotResults: autopilotResultsSchema.optional(),
       productUpdates: z.boolean().optional(),
+      reviewReminders: z
+        .boolean()
+        .optional()
+        .describe("A daily email, at most, while Review first holds Autopilot applications for this person to send."),
       allOptionalEmailsOff: z
         .literal(true)
         .optional()

@@ -351,6 +351,7 @@ export const communicationPreferencesResponseSchema = responseComponent(z.object
   jobAlerts: z.enum(["daily", "twice_weekly", "off"]),
   autopilotResults: z.enum(["individual", "daily_digest", "off"]),
   productUpdates: z.boolean(),
+  reviewReminders: z.boolean().describe("Whether Dreamwork emails a reminder when Autopilot holds applications for this person to review. On unless they turned it off or turned off all optional emails."),
   allOptionalEmailsOff: z.boolean(),
   autopilotResultsOffAt: isoDateTime.nullable(),
   recruiterIntroductions: z.boolean().describe("Whether recruiters may find an anonymized summary of this profile and Dreamwork may introduce the person. On unless they turned it off."),
@@ -380,6 +381,7 @@ export const communicationPreferencesUpdateRequestSchema = requestComponent(z.st
   jobAlerts: z.enum(["daily", "twice_weekly", "off"]).optional(),
   autopilotResults: z.enum(["individual", "daily_digest", "off"]).optional(),
   productUpdates: z.boolean().optional(),
+  reviewReminders: z.boolean().optional(),
   allOptionalEmailsOff: z.literal(true).optional(),
   recruiterIntroductions: z.boolean().optional(),
 }).refine((value) => Object.keys(value).length > 0 && (!value.allOptionalEmailsOff || Object.keys(value).length === 1), "Choose a category or turn off all optional emails"), { id: "CommunicationPreferencesUpdateRequest", description: "Updates only the supplied category, or disables every optional email. Recruiter introductions are a separate consent that the all-optional-emails switch does not change." });

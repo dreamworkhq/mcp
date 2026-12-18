@@ -586,7 +586,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "get_communication_preferences",
-    purpose: "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences.",
+    purpose: "Returns job-alert settings and cadence, Autopilot result-email mode, product-update consent, review-reminder emails, all-optional-emails-off state, and SMS/iMessage connection, pause/snooze, and cadence preferences.",
     calls: "POST /assistant/actions/get_communication_preferences",
   },
   {
