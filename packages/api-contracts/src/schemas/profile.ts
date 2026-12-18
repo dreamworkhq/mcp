@@ -390,7 +390,7 @@ const expandedCompensationSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
 ]);
-// Mirrors @jobless/shared/src/salary-bounds; the response schema above stays
+// Mirrors @jobless/shared/src/salary; the response schema above stays
 // tolerant so a stored value never breaks a read.
 const expandedCompensationInputSchema = expandedCompensationSchema.refine(
   (value) => value.kind !== "minimum" || value.currency !== "USD" || value.period !== "year"
