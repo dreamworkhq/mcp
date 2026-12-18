@@ -292,6 +292,10 @@ export const billingTrialDismissalResponseSchema = responseComponent(
   { id: "BillingTrialDismissalResponse", description: "The invitation is suppressed. The subscription is unchanged." },
 );
 
+export const billingTrialStatusQuery = {
+  invitation: z.literal("savings_link"),
+} as const;
+
 export const billingTrialStatusSchema = responseComponent(
   z.strictObject({
     userId: z

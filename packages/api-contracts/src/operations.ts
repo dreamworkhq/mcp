@@ -84,6 +84,7 @@ import {
   billingTrialDismissalResponseSchema,
   billingTrialIntervalRequestSchema,
   billingTrialIntervalResponseSchema,
+  billingTrialStatusQuery,
   billingTrialStatusSchema,
   billingDreamerUpgradeRequestSchema,
   billingDreamerUpgradeResponseSchema,
@@ -804,6 +805,15 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["billing"],
     auth: "user-session",
     contractMaturity: "documented",
+    parameters: [
+      {
+        name: "invitation",
+        in: "query",
+        required: false,
+        description: "Request the optional quarterly savings link. Omit for trial progress alone.",
+        schema: billingTrialStatusQuery.invitation,
+      },
+    ],
     responses: {
       "200": {
         description: "The trial, or null.",
