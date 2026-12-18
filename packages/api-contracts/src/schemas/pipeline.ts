@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { responseComponent, sharedComponent } from "../registry.js";
+import { requestComponent, responseComponent, sharedComponent } from "../registry.js";
 import { isoDateTime, jobStatusSchema, uuidString } from "./common.js";
 import { packAssetsSchema } from "./pack.js";
 
@@ -357,6 +357,8 @@ export const pipelineItemSchema = responseComponent(
     awaitingReview: z.boolean(),
     /** A job row Autopilot inserted (warm-up or pick) that nothing has triggered. */
     autopilotShell: z.boolean(),
+    /** An Autopilot pick Review first holds for the person to send; Send all sends these. */
+    heldForReview: z.boolean(),
     /** Autopilot, not the person, sent this application. */
     sentByAutopilot: z.boolean(),
   }),
@@ -425,3 +427,62 @@ export const pipelineQuery = {
       "Comma-separated corpus listing UUIDs (1-100) to scope the board lookup to matching listing-backed rows.",
     ),
 };
+
+/** Why Send all stopped before every held pick was sent, with what the single Send's next step needs. */
+export const sendHeldApplicationsStopSchema = responseComponent(
+  z.discriminatedUnion("reason", [
+    z.object({
+      reason: z.literal("monthly_limit"),
+      message: z.string(),
+      limit: z.int().positive(),
+      resetsAt: isoDateTime,
+      upgradeTier: z.literal("dreamer").nullable(),
+      startProNow: z.boolean(),
+    }),
+    z.object({
+      reason: z.enum(["onboarding_incomplete", "auto_apply_profile_incomplete"]),
+      code: z.enum(["missing_onboarding_fields", "missing_profile_fields"]),
+      message: z.string(),
+      missingFields: z.array(z.object({ field: z.string(), label: z.string(), profilePath: z.string() })),
+    }),
+    z.object({
+      reason: z.enum(["daily_limit", "plan_required", "applies_paused"]),
+      message: z.string(),
+    }),
+    z.object({ reason: z.literal("try_again") }),
+  ]),
+  {
+    id: "SendHeldApplicationsStop",
+    description:
+      "The refusal that stopped Send all for every pick: an application limit, a plan that does not send applications, missing profile or onboarding answers, or applications being paused, each with the single Send's message. `try_again` is a short-lived refusal such as the per-minute rate limit.",
+  },
+);
+
+export const sendHeldApplicationsRequestSchema = requestComponent(
+  z.strictObject({
+    tryLast: z.array(uuidString).max(1000).optional()
+      .describe("Application ids an earlier call refused. They are tried after every other held pick, so they cannot use up the per-call cap ahead of picks never tried."),
+  }),
+  { id: "SendHeldApplicationsRequest", description: "Optional ordering for Send all." },
+);
+
+/** `POST /turbo-apply/review-holds/send` 200 body. Each held pick counts in at most one field. */
+export const sendHeldApplicationsResponseSchema = responseComponent(
+  z.strictObject({
+    sent: z.int().min(0),
+    /** Held picks whose role closed; they are not sent. */
+    unavailable: z.int().min(0),
+    /** Held picks the send refused for a reason of their own; they stay held. */
+    refusedApplicationIds: z.array(uuidString),
+    /** Held picks on an application site Dreamwork can't send to; the person applies on the job page. */
+    platformBlockedApplicationIds: z.array(uuidString),
+    /** Other held picks still waiting: after a stop, or past the per-call cap. */
+    remaining: z.int().min(0),
+    stopped: sendHeldApplicationsStopSchema.nullable(),
+  }),
+  {
+    id: "SendHeldApplicationsResponse",
+    description:
+      "What Send all did: each held pick went through the same send as its own Send, oldest first. A refusal of one pick is counted and passed over; a refusal that applies to every pick stops the run.",
+  },
+);

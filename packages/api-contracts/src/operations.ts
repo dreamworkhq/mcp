@@ -124,6 +124,8 @@ import {
   pipelineErrorResponseSchema,
   pipelineQuery,
   pipelineResponseSchema,
+  sendHeldApplicationsRequestSchema,
+  sendHeldApplicationsResponseSchema,
 } from "./schemas/pipeline.js";
 import {
   applicationAnswersPatchRequestSchema,
@@ -3125,6 +3127,28 @@ export const operations: readonly OperationDescriptor[] = [
         description: "Aggregate stats.",
         schema: statsResponseSchema,
       },
+      "401": unauthorized,
+    },
+  },
+  {
+    operationId: "sendHeldApplications",
+    method: "post",
+    path: "/turbo-apply/review-holds/send",
+    fastifyPath: "/turbo-apply/review-holds/send",
+    summary: "Send every Autopilot pick held by Review first",
+    description:
+      "Sends each held pick through POST /jobs/{id}/apply, oldest first, with the same checks and charge as its own Send. A closed role is skipped, and a pick refused for a reason of its own is counted and passed over. A limit, plan, profile or onboarding refusal stops the rest, which stay held. At most 20 are tried per call.",
+    tags: ["pipeline"],
+    auth: "user-session",
+    contractMaturity: "consumer-adopted",
+    requestBody: {
+      description: "Which held picks to try last.",
+      contentType: "application/json",
+      required: false,
+      schema: sendHeldApplicationsRequestSchema,
+    },
+    responses: {
+      "200": { description: "What was sent and what still waits.", schema: sendHeldApplicationsResponseSchema },
       "401": unauthorized,
     },
   },

@@ -259,6 +259,9 @@ export {
   pipelineQuery,
   pipelineResponseSchema,
   productPipelineStatusSchema,
+  sendHeldApplicationsRequestSchema,
+  sendHeldApplicationsResponseSchema,
+  sendHeldApplicationsStopSchema,
   submissionStatusSchema,
 } from "./schemas/pipeline.js";
 export {
@@ -344,6 +347,8 @@ import type {
   applicationSubmissionSummarySchema,
   pipelineItemSchema,
   pipelineResponseSchema,
+  sendHeldApplicationsRequestSchema,
+  sendHeldApplicationsResponseSchema,
 } from "./schemas/pipeline.js";
 import type {
   applicationSubmittedAnswerSchema,
@@ -392,6 +397,8 @@ export type JobResponse = z.infer<typeof jobResponseSchema>;
 export type PrepareJobResponse = z.infer<typeof prepareJobResponseSchema>;
 export type PipelineItem = z.infer<typeof pipelineItemSchema>;
 export type PipelineResponse = z.infer<typeof pipelineResponseSchema>;
+export type SendHeldApplicationsRequest = z.infer<typeof sendHeldApplicationsRequestSchema>;
+export type SendHeldApplicationsResponse = z.infer<typeof sendHeldApplicationsResponseSchema>;
 export type ApplicationApplyStage = z.infer<typeof applicationApplyStageSchema>;
 export type ApplicationRecoveryAction = z.infer<
   typeof applicationRecoveryActionSchema
