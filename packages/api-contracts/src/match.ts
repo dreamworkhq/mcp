@@ -33,8 +33,8 @@ export type MatchOfferAnswer = "accepted" | "declined";
  * answer; `expired` is no answer by the deadline. After a yes the company
  * moves it to `meeting` or `passed`, and from `meeting` through the outcome
  * stages. `interested` is a person's own move on a role nobody invited them
- * to: it waits on the company, which sees their card and any shared video
- * but no name until it moves them to `meeting`.
+ * to: it waits on the company, which sees everything a yes shows (name,
+ * contact details, resume, shared video).
  */
 export type MatchAskStatus = "asked" | "interested" | "yes" | "no" | "expired" | "passed" | MatchOutcomeStage;
 
@@ -310,7 +310,7 @@ export type MatchCandidate = RecruitCandidate & {
   inTheirWords?: string[];
   /** One entry per signal the job chose, in the job's order. Absent while Intro is off or the job chose none. */
   introFits?: MatchIntroFit[];
-  /** The person said yes to this job's ask, at any later stage too. */
+  /** The person said yes to this job's ask or registered interest in the job, at any later stage too. */
   saidYes: boolean;
   /**
    * First name and last initial ("Maya R."), present when the person turned
@@ -328,7 +328,7 @@ export type MatchCandidate = RecruitCandidate & {
 
 /**
  * The company's answer to a person who registered interest. `meet` moves them
- * to `meeting` and names them to the company; `pass` tells them no.
+ * to `meeting`; `pass` tells them no.
  */
 export type MatchInterestDecisionRequest = { decision: "meet" | "pass" };
 
@@ -763,6 +763,11 @@ export type MatchRole = Pick<MatchAsk, "company" | "job" | "payMin" | "payMax" |
   id: string;
   /** The posting as the company wrote it, as plain text. Null when it has none. */
   listing: string | null;
+  /** The person's place among everyone the job's current run matched, and how many that is. Absent until the API rollout completes. */
+  rank?: number;
+  matched?: number;
+  /** Up to three short points on why they fit, strongest first. Empty when the run scored none. */
+  fit?: string[];
 };
 
 /** `roles` is absent until the API rollout completes. */
@@ -770,7 +775,7 @@ export type MatchAsksResponse = { asks: MatchAsk[]; roles?: MatchRole[] };
 
 /**
  * `POST /match/me/roles/:id/answer`. `interested` shows the company the
- * person's card and any video they share, with no name until it invites them.
+ * person's card, name, contact details, resume and any video they share.
  * `no` hides the role from them and tells the company nothing more.
  */
 export type MatchRoleAnswerRequest = { answer: "interested" | "no" };
