@@ -62,13 +62,11 @@ export const applicationSubmittedRecordSchema = responseComponent(
     }),
     coverLetter: z.object({
       /**
-       * submitted: the engine confirmed it entered or uploaded the letter.
-       * included: the frozen letter was part of what the proven attempt sent,
-       * without engine confirmation the form accepted it. no_field: the
-       * proven attempt's form lacked any cover-letter control, so the letter was
-       * not sent. not_attached: the form had one and it was left empty.
-       * omitted: the user turned it off. prepared: a letter exists without
-       * proof of sending.
+       * A frozen letter is "submitted" only when the form confirmed it.
+       * "included" means delivery is uncertain, including letters held for
+       * required fields. "no_field" and "not_attached" distinguish an
+       * absent control from an empty one. "omitted" means the letter was
+       * excluded. "prepared" does not establish which version went out.
        */
       provenance: z.enum([
         "submitted",
