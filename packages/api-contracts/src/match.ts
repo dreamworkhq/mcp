@@ -32,9 +32,11 @@ export type MatchOfferAnswer = "accepted" | "declined";
  * Where one ask stands. `asked` waits on the person; `yes` and `no` are their
  * answer; `expired` is no answer by the deadline. After a yes the company
  * moves it to `meeting` or `passed`, and from `meeting` through the outcome
- * stages.
+ * stages. `interested` is a person's own move on a role nobody invited them
+ * to: it waits on the company, which sees their card and any shared video
+ * but no name until it moves them to `meeting`.
  */
-export type MatchAskStatus = "asked" | "yes" | "no" | "expired" | "passed" | MatchOutcomeStage;
+export type MatchAskStatus = "asked" | "interested" | "yes" | "no" | "expired" | "passed" | MatchOutcomeStage;
 
 /** A company's question, asked only after a yes. At most three per job. */
 export type MatchQuestion = { key: string; text: string };
@@ -320,7 +322,15 @@ export type MatchCandidate = RecruitCandidate & {
   shortlisted: boolean;
   /** The company asked this person, after their yes, to record the job's missing signals. */
   videoRequested: boolean;
+  /** While `ask` is `interested`: the day the company owes this person an answer. */
+  interestReplyBy?: string;
 };
+
+/**
+ * The company's answer to a person who registered interest. `meet` moves them
+ * to `meeting` and names them to the company; `pass` tells them no.
+ */
+export type MatchInterestDecisionRequest = { decision: "meet" | "pass" };
 
 /**
  * Moves a person to the Shortlist. `invite` also chooses Meet on a yes, which
@@ -342,6 +352,8 @@ export type MatchVideoRequestResponse = { videoRequested: true };
 export type MatchJobCounts = {
   asked: number;
   yes: number;
+  /** People who registered interest before any invitation and still wait on the company. Absent until the API rollout completes. */
+  interested?: number;
   meeting: number;
   newFits: number;
   /** Everyone the job page lists from its current run. Absent while that run is still searching, and until the API rollout completes. */
@@ -363,8 +375,8 @@ export type MatchAutopilotRules = { enabled: boolean; minScore: number; weeklyLi
  */
 export type MatchAutopilotPause = "switched_off" | "job_closed" | "needs_hand_asks" | "yes_overdue";
 
-/** Who sent an ask: the company by hand, or its autopilot rules. */
-export type MatchAskSender = "company" | "autopilot";
+/** Who started an ask: the company by hand, its autopilot rules, or the person on a role they fit. */
+export type MatchAskSender = "company" | "autopilot" | "candidate";
 
 /** One ask the autopilot sent, with the score and reason the card showed. */
 export type MatchAutopilotSend = {
@@ -488,7 +500,7 @@ export type MatchPerson = {
   /** A signed link to the resume, valid for a short time. */
   resumeUrl: string | null;
   idChecked: boolean;
-  /** The person came to this job without being asked. Always false in V1. */
+  /** The person registered interest in this job before the company invited them. */
   cameToYou: boolean;
   answers: Array<{ question: string; answer: string }>;
   answeredAt: string;
@@ -724,7 +736,7 @@ export type MatchAsk = {
   askedAt: string;
   /** The person must answer by this time. */
   deadlineAt: string;
-  /** The company must reply to a yes by this time. */
+  /** The company must reply to a yes, or to the person's own interest, by this time. */
   companyReplyBy: string | null;
   /** Set once the company chose to meet. */
   bookingUrl: string | null;
@@ -739,13 +751,33 @@ export type MatchAsk = {
   introMissing: MatchSignal[] | null;
   /** After the yes, the company asked for a recording of `introMissing`. */
   videoRequested: boolean;
+  /** The person started this themselves, by answering a role nobody invited them to. */
+  startedByYou?: boolean;
 };
 
-export type MatchAsksResponse = { asks: MatchAsk[] };
+/**
+ * A live role the person fits and holds no invitation for, by the job's id.
+ * Nothing is stored until they answer it.
+ */
+export type MatchRole = Pick<MatchAsk, "company" | "job" | "payMin" | "payMax" | "workSetting"> & {
+  id: string;
+  /** The posting as the company wrote it, as plain text. Null when it has none. */
+  listing: string | null;
+};
+
+/** `roles` is absent until the API rollout completes. */
+export type MatchAsksResponse = { asks: MatchAsk[]; roles?: MatchRole[] };
+
+/**
+ * `POST /match/me/roles/:id/answer`. `interested` shows the company the
+ * person's card and any video they share, with no name until it invites them.
+ * `no` hides the role from them and tells the company nothing more.
+ */
+export type MatchRoleAnswerRequest = { answer: "interested" | "no" };
 
 export type MatchAnswerRequest = {
   answer: "withdraw";
-  from: "yes" | "meeting" | "interviewing" | "offer";
+  from: "interested" | "yes" | "meeting" | "interviewing" | "offer";
 } | {
   answer: "accept_offer" | "decline_offer";
   /** The amount the person was shown. An offer changed since then is refused with 409 `ask_changed`. */
