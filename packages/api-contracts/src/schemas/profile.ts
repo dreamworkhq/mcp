@@ -887,12 +887,8 @@ export const profileAnalysisStatusResponseSchema = responseComponent(
 /**
  * `GET /profile/analysis` 200 body.
  *
- * `analysis` is the durable resume-analysis JSON. It is nullable on the wire:
- * the cached branch returns the stored `_analysis` object, but the
- * freshly-analyzed branch returns `analyzeResume`'s result verbatim and that
- * function returns null when it cannot analyze the stored resume. The analysis
- * value space itself is deliberately open — it is an evolving LLM output, not
- * a stable wire domain.
+ * The analysis and work preferences come from the same profile read.
+ * A poll can return null if no result was saved. The model's fields can evolve.
  */
 export const profileAnalysisResponseSchema = responseComponent(
   z.object({
