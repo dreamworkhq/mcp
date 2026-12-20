@@ -296,6 +296,7 @@ export {
 } from "./schemas/stats.js";
 export {
   applicationUsageResponseSchema,
+  completeOnboardingRequestSchema,
   instantApplyAccessSchema,
   meCountsSchema,
   meExperiencesSchema,

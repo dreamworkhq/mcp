@@ -167,7 +167,7 @@ import {
   applicationUsageResponseSchema,
   completeOnboardingRequestSchema,
   meResponseSchema,
-  onboardingIncompleteResponseSchema,
+  onboardingCompletionConflictSchema,
   packUsageResponseSchema,
   updateUserTimezoneRequestSchema,
   userTimezoneResponseSchema,
@@ -3345,7 +3345,7 @@ export const operations: readonly OperationDescriptor[] = [
     auth: "user-session",
     contractMaturity: "handler-verified",
     requestBody: {
-      description: "Optional browser time zone for accounts without a saved value.",
+      description: "Optional reviewed profile identity and browser time zone.",
       contentType: "application/json",
       required: false,
       schema: completeOnboardingRequestSchema,
@@ -3357,8 +3357,8 @@ export const operations: readonly OperationDescriptor[] = [
       "400": { description: "Invalid onboarding request.", schema: validationErrorResponseSchema },
       "401": unauthorized,
       "409": {
-        description: "Required canonical onboarding data is incomplete.",
-        schema: onboardingIncompleteResponseSchema,
+        description: "Profile identity changed, a reset is pending, or required answers are missing.",
+        schema: onboardingCompletionConflictSchema,
       },
     },
   },

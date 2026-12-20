@@ -27,8 +27,18 @@ export const userTimezoneResponseSchema = responseComponent(
 );
 
 export const completeOnboardingRequestSchema = requestComponent(
-  z.object({ timezone: timezoneNameSchema.optional() }),
-  { id: "CompleteOnboardingRequest", description: "The browser's time zone, saved only when the account has no time zone." },
+  z.object({
+    timezone: timezoneNameSchema.optional(),
+    expectedProfileId: uuidString.optional(),
+    expectedProfileIdentityVersion: z.int().positive().optional(),
+  }).refine(
+    (body) => (body.expectedProfileId === undefined) === (body.expectedProfileIdentityVersion === undefined),
+    "Send the profile ID and identity version together.",
+  ),
+  {
+    id: "CompleteOnboardingRequest",
+    description: "Send the reviewed profile ID and identity version together. Older clients can omit both. The browser's time zone only fills an empty value.",
+  },
 );
 
 export const onboardingGateSchema = responseComponent(
@@ -298,6 +308,17 @@ export const onboardingIncompleteResponseSchema = responseComponent(
     description:
       "Stable missing-field response returned when canonical onboarding data is incomplete.",
   },
+);
+
+export const onboardingCompletionConflictSchema = responseComponent(
+  z.union([
+    onboardingIncompleteResponseSchema,
+    z.object({
+      error: z.string(),
+      code: z.enum(["profile_identity_version_conflict", "profile_identity_reset_in_progress"]),
+    }),
+  ]),
+  { id: "OnboardingCompletionConflict", description: "The reviewed profile changed or still needs answers." },
 );
 
 /** `GET /users/me/application-usage` 200 body. */
