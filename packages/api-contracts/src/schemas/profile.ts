@@ -498,6 +498,33 @@ const expandedScreeningAnswersSchema = z
     }
   });
 
+const smartRecruitersIndiaAnswersSchema = sharedComponent(
+  z
+    .object({
+      validThrough: z.iso.date(),
+      annualCtcInr: z.int().positive().optional(),
+      annualSalaryInr: z.int().positive().optional(),
+      monthlyBasicInr: z.int().positive().optional(),
+      salaryStructure: z.enum(["fixed", "variable", "mixed"]).optional(),
+      offer: z.discriminatedUnion("kind", [
+        z.strictObject({ kind: z.literal("none") }),
+        z.strictObject({ kind: z.literal("held"), startDate: z.iso.date().optional() }),
+      ]).optional(),
+      notice: z.discriminatedUnion("kind", [
+        z.strictObject({ kind: z.literal("not_serving") }),
+        z.strictObject({ kind: z.literal("serving"), lastWorkingDay: z.iso.date() }),
+      ]).optional(),
+    })
+    .strict()
+    .refine(({ validThrough: _expiry, ...facts }) => Object.values(facts).some((v) => v !== undefined), {
+      message: "Save at least one answer or clear the group.",
+    }),
+  {
+    id: "SmartRecruitersIndiaAnswers",
+    description: "Optional facts for SmartRecruiters jobs in India. Use through the stated date in India.",
+  },
+);
+
 export const expandedApplicationProfileSchema = sharedComponent(
   z
     .object({
@@ -505,6 +532,7 @@ export const expandedApplicationProfileSchema = sharedComponent(
       workPreferences: expandedWorkPreferencesSchema.optional(),
       availability: expandedAvailabilitySchema.optional(),
       compensation: expandedCompensationSchema.optional(),
+      smartRecruitersIndia: smartRecruitersIndiaAnswersSchema.optional(),
       qualifications: expandedQualificationsSchema.optional(),
       screeningAnswers: expandedScreeningAnswersSchema.optional(),
     })
@@ -543,6 +571,7 @@ export const applicationAnswersPatchRequestSchema = requestComponent(
           workPreferences: expandedWorkPreferencesSchema.nullable().optional(),
           availability: expandedAvailabilitySchema.nullable().optional(),
           compensation: expandedCompensationInputSchema.nullable().optional(),
+          smartRecruitersIndia: smartRecruitersIndiaAnswersSchema.nullable().optional(),
           qualifications: expandedQualificationsSchema.nullable().optional(),
           screeningAnswers: expandedScreeningAnswersSchema.nullable().optional(),
         })
