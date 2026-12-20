@@ -178,14 +178,23 @@ const unauthorized: OperationResponse = {
   schema: errorResponseSchema,
 };
 
-/**
- * The typed-contract operation registry. Covers the PON-3393 canary set (six
- * schema-stable, high-traffic user-session reads) plus the PON-3395 pack
- * usage read.
- *
- * Kept sorted by (path, method); `assertRegistryInvariants` in the generator
- * enforces ordering and operationId uniqueness.
- */
+const applicationAnswerOptions: OperationDescriptor["parameters"] = [
+  {
+    name: "includeEducation",
+    in: "query",
+    required: false,
+    description: "Return effective education and its source.",
+    schema: z.enum(["true", "false"]),
+  },
+  {
+    name: "includeProfileId",
+    in: "query",
+    required: false,
+    description: "Return the profile ID to use with the identity version when saving answers.",
+    schema: z.enum(["true", "false"]),
+  },
+];
+
 export const operations: readonly OperationDescriptor[] = [
   {
     operationId: "updateApplicationMaterials",
@@ -2111,9 +2120,7 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["profile"],
     auth: "user-session",
     contractMaturity: "handler-verified",
-    parameters: [{ name: 'includeEducation', in: 'query', required: false,
-      description: 'Opt in to effective education and its saved/resume/default source. Omitted for older strict clients.',
-      schema: z.enum(['true', 'false']), }],
+    parameters: applicationAnswerOptions,
     responses: {
       "200": {
         description: "Expanded canonical application answers.",
@@ -2141,9 +2148,7 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["profile"],
     auth: "user-session",
     contractMaturity: "handler-verified",
-    parameters: [{ name: 'includeEducation', in: 'query', required: false,
-      description: 'Opt in to effective education and its source in the response.',
-      schema: z.enum(['true', 'false']), }],
+    parameters: applicationAnswerOptions,
     requestBody: {
       description: "Canonical application-answer patch.",
       contentType: "application/json",

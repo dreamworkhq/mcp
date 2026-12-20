@@ -546,6 +546,7 @@ export const expandedApplicationProfileSchema = sharedComponent(
 
 export const applicationAnswersResponseSchema = responseComponent(
   z.object({
+    profileId: uuidString.optional(),
     profileIdentityVersion: z.number().int().positive(),
     applicationProfile: expandedApplicationProfileSchema.nullable(),
     education: z.object({
@@ -582,7 +583,7 @@ export const applicationAnswersPatchRequestSchema = requestComponent(
   {
     id: "ApplicationAnswersPatchRequest",
     description:
-      "Send the identity version with changed answers. Optionally include expectedProfileId from GET /profile to reject changes after an account switch. Each group replaces the previous group. Null clears it. Eligibility also accepts partial updates.",
+      "Send the identity version with changed answers. To reject saves after an account switch, request includeProfileId=true on GET /profile/application-answers and send its profileId as expectedProfileId. Each group replaces the previous group. Null clears it. Eligibility also accepts partial updates.",
   },
 );
 
