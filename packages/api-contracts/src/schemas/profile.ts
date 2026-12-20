@@ -562,6 +562,7 @@ export const applicationAnswersResponseSchema = responseComponent(
 export const applicationAnswersPatchRequestSchema = requestComponent(
   z
     .object({
+      expectedProfileId: uuidString.optional(),
       expectedProfileIdentityVersion: z.number().int().positive(),
       expectedApplicationProfile: expandedApplicationProfileSchema.nullable().optional(),
       expectedQualifications: expandedQualificationsSchema.nullable().optional(),
@@ -581,7 +582,7 @@ export const applicationAnswersPatchRequestSchema = requestComponent(
   {
     id: "ApplicationAnswersPatchRequest",
     description:
-      "Partial canonical-answer update. New groups replace atomically and null clears; eligibility retains nested partial compatibility.",
+      "Send the identity version with changed answers. Optionally include expectedProfileId from GET /profile to reject changes after an account switch. Each group replaces the previous group. Null clears it. Eligibility also accepts partial updates.",
   },
 );
 
@@ -879,6 +880,7 @@ export const createProfileRequestSchema = requestComponent(profileFields, {
 
 export const updateProfileRequestSchema = requestComponent(
   profileFields.partial().extend({
+    expectedProfileId: uuidString.optional(),
     expectedProfileIdentityVersion: z.number().int().positive().optional(),
     linkedinUrl: z.string().optional(),
     githubUrl: z.string().optional(),
@@ -889,7 +891,7 @@ export const updateProfileRequestSchema = requestComponent(
   {
     id: "UpdateProfileRequest",
     description:
-      "Send changed fields and the profile identity version from the read. Website and Twitter edits replace all entries of that kind. Portfolio edits replace only Portfolio links. Send an empty URL to clear. Do not combine these edits with preferences._assets.",
+      "Send changed fields with the identity version. Optionally include expectedProfileId from GET /profile to reject changes after an account switch. Website and Twitter edits replace all entries of that kind. Portfolio edits replace only Portfolio links. Send an empty URL to clear. Do not combine these edits with preferences._assets.",
   },
 );
 
