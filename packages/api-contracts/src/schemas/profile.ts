@@ -4,7 +4,7 @@ import {
   responseComponent,
   sharedComponent,
 } from "../registry.js";
-import { freeformJsonObject, isoDateTime, uuidString } from "./common.js";
+import { freeformJsonObject, isoDateTime, uuidString, validationErrorResponseSchema } from "./common.js";
 
 const LEGACY_AUTHORIZATION_BASES = [
   "citizen",
@@ -748,11 +748,7 @@ export const mailingAddressSchema = responseComponent(
 export const profilePreferencesSchema = responseComponent(
   z.looseObject({
     roles: z.array(z.string()).optional(),
-    // Nullable, not merely optional: PUT /profile accepts `z.number().nullish()`
-    // (profile.ts:155) because the editor sends null to CLEAR the salary field,
-    // and GET /profile returns that null verbatim. A read schema must tolerate
-    // every state the write path can store — otherwise MCP fails closed on a
-    // profile that saved successfully.
+    // Legacy profiles can still contain cleared salary fields.
     salaryMin: z.number().nullable().optional(),
     salaryMax: z.number().nullable().optional(),
     /**
@@ -863,6 +859,72 @@ export const profileProjectionSchema = z.object({
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
 });
+
+const profileFields = z.object({
+  name: z.string().min(1),
+  email: z.email(),
+  phone: z.string().optional(),
+  phoneDialCode: z.string().regex(/^\+\d{1,4}$/).or(z.literal("")).optional(),
+  resumeText: z.string().optional(),
+  tonePreferences: z.string().optional(),
+  preferences: freeformJsonObject.optional().describe(
+    "Profile settings. Use application-answers for pay and preferred locations, and voluntary-self-identification for disclosures.",
+  ),
+});
+
+export const createProfileRequestSchema = requestComponent(profileFields, {
+  id: "CreateProfileRequest",
+  description: "Initial contact details and optional profile settings.",
+});
+
+export const updateProfileRequestSchema = requestComponent(
+  profileFields.partial().extend({
+    expectedProfileIdentityVersion: z.number().int().positive().optional(),
+    linkedinUrl: z.string().optional(),
+    githubUrl: z.string().optional(),
+    websiteUrl: z.string().optional(),
+    twitterUrl: z.string().optional(),
+    portfolioUrl: z.string().optional(),
+  }),
+  {
+    id: "UpdateProfileRequest",
+    description:
+      "Send changed fields and the profile identity version from the read. Website and Twitter edits replace all entries of that kind. Portfolio edits replace only Portfolio links. Send an empty URL to clear. Do not combine these edits with preferences._assets.",
+  },
+);
+
+export const savedProfileResponseSchema = responseComponent(
+  z.object({
+    profile: profileProjectionSchema.extend({
+      assistantMemory: freeformJsonObject.nullable(),
+      workHistory: freeformJsonObject.nullable(),
+    }),
+  }),
+  {
+    id: "SavedProfileResponse",
+    description: "Saved profile including the resume file, without the metadata derived by GET /profile.",
+  },
+);
+
+export const createProfileBadRequestSchema = responseComponent(
+  z.union([
+    validationErrorResponseSchema,
+    z.object({ error: z.string(), code: z.literal("invalid_phone_number") }),
+  ]),
+  { id: "CreateProfileBadRequest", description: "Invalid fields or phone number." },
+);
+
+export const updateProfileBadRequestSchema = responseComponent(
+  z.union([
+    createProfileBadRequestSchema,
+    z.object({
+      error: z.string(),
+      code: z.literal("excluded_place_unresolved"),
+      unresolved: z.array(z.string()),
+    }),
+  ]),
+  { id: "UpdateProfileBadRequest", description: "Invalid fields, phone number or excluded place." },
+);
 
 /**
  * Full `user_profiles` row as returned by `GET /profile` (internal preference
