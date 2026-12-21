@@ -3,6 +3,7 @@ import { responseComponent, sharedComponent } from "../registry.js";
 import { isoDateTime, uuidString } from "./common.js";
 import {
   applicationSubmissionSummarySchema,
+  pipelineRecoverySchema,
   submissionStatusSchema,
 } from "./pipeline.js";
 
@@ -89,29 +90,8 @@ export const applicationTimelineCoverageSchema = responseComponent(
   },
 );
 
-/**
- * The canonical recovery projection (`deriveApplicationRecoveryState`), the
- * same object `GET /pipeline` carries on each card.
- */
 export const applicationRecoveryProjectionSchema = responseComponent(
-  z.object({
-    state: z.enum([
-      "waiting",
-      "applying",
-      "needs_input",
-      "review_required",
-      "retry_available",
-      "finish_externally",
-      "manually_completed",
-      "automatically_submitted",
-      "terminal_failure",
-      "canceled",
-      "fallback_in_progress",
-    ]),
-    actions: z.array(z.string()),
-    nonterminal: z.boolean(),
-    label: z.string(),
-  }),
+  pipelineRecoverySchema.extend({ actions: z.array(z.string()) }),
   {
     id: "ApplicationRecoveryProjection",
     description:

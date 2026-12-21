@@ -55,8 +55,6 @@ export const submissionStatusSchema = responseComponent(
   },
 );
 
-
-/** PON-3609: the server-derived recovery state and the actions it permits. */
 export const applicationRecoveryActionSchema = sharedComponent(
   z.enum([
     "retry",
@@ -72,6 +70,25 @@ export const applicationRecoveryActionSchema = sharedComponent(
       "An action the recovery projection permits. Clients render only these; mutations recheck them against current state.",
   },
 );
+
+export const pipelineRecoverySchema = z.object({
+  state: z.enum([
+    "waiting",
+    "applying",
+    "needs_input",
+    "review_required",
+    "retry_available",
+    "finish_externally",
+    "manually_completed",
+    "automatically_submitted",
+    "terminal_failure",
+    "canceled",
+    "fallback_in_progress",
+  ]),
+  actions: z.array(applicationRecoveryActionSchema),
+  nonterminal: z.boolean(),
+  label: z.string(),
+});
 
 /**
  * PON-3868: what became of the submission, as one server-derived fact set.
@@ -298,27 +315,7 @@ export const pipelineItemSchema = responseComponent(
      * apps/api/src/api-lib/pipeline-failure-code.ts.
      */
     failureCode: z.enum(["personal_email_reconnect_required"]).nullable(),
-    /** PON-3609: Canonical recovery state for failed/ambiguous applications. */
-    recoveryState: z
-      .object({
-        state: z.enum([
-          "waiting",
-          "applying",
-          "needs_input",
-          "review_required",
-          "retry_available",
-          "finish_externally",
-          "manually_completed",
-          "automatically_submitted",
-          "terminal_failure",
-          "canceled",
-          "fallback_in_progress",
-        ]),
-        actions: z.array(applicationRecoveryActionSchema),
-        nonterminal: z.boolean(),
-        label: z.string(),
-      })
-      .nullable(),
+    recoveryState: pipelineRecoverySchema.nullable(),
     /**
      * Present on `waiting_for_user_input` cards: true when at least one open
      * `application_input_requests` row exists, false when all answers are saved
