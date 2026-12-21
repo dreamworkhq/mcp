@@ -322,7 +322,7 @@ export const recommendedListingsResponseSchema = responseComponent(
      * check is running, and the relevance order of the checked listings
      * changes when it lands, so a client showing that order asks again.
      * "ready": the order already reflects it. "none": no check ran or is
-     * running. No score on a listing changes with it.
+     * running.
      */
     firstMatchRanking: z.enum(["none", "pending", "ready"]),
     hiddenByEligibility: z
