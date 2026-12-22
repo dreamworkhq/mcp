@@ -345,7 +345,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
     id: "outreach",
     title: "Contacts and outreach",
     blurb:
-      "Optional recruiter and referrer workflows for agents that coordinate candidate-reviewed outreach.",
+      "Optional recruiter and referrer contacts, plus outreach drafts for the candidate to review and send themselves.",
     endpoints: [
       {
         method: "GET",
@@ -365,12 +365,6 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         description:
           "Generate a personalized outreach draft for a contact and job.",
         status: "beta",
-      },
-      {
-        method: "POST",
-        path: "/outreach/send",
-        description: "Send an outreach email to a contact.",
-        status: "stabilizing",
       },
     ],
   },

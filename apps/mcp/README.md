@@ -191,9 +191,8 @@ request that is not a `GET`, `HEAD`, or `OPTIONS`, so a read key cannot rewrite
 a profile or move the board by calling the route directly. A key without
 `apply` is refused at `apply`, and also at
 `POST /jobs/:id/apply` and the turbo-apply routes. A key
-without `send` is refused at `reply_to_recruiter`, at
-`POST /outreach/send` and at `POST /conversations/:id/reply`. A direct call
-answers 403 with
+without `send` is refused at `reply_to_recruiter` and at
+`POST /conversations/:id/reply`. A direct call answers 403 with
 `api_key_scope_required`, the scope it wants, and a message saying what to do;
 an assistant action answers `action_not_authorized` with the same next step.
 
