@@ -815,7 +815,7 @@
             "description": "The role's id: a listing id from list_matches or search_jobs, a saved job's id or applicationId from get_pipeline, or a threadId from get_inbox."
           },
           "retry": {
-            "description": "Start a new run after a failed one. Send true only when the person asked to try again after you told them it failed.",
+            "description": "Start a new run when the last one failed or is more than 14 days old; otherwise the stored result or the run in progress is returned. Send true only when the person asked to try again or for a fresh search.",
             "type": "boolean"
           }
         },

@@ -277,19 +277,20 @@ export const researchActions = [
     risk: "async",
     title: "Find who to contact for a role",
     description:
-      "Find the likely hiring manager and recruiter for one listing, the \"Who to contact\" research on its job page: up to three people with title, confidence, LinkedIn and a likely work email. A finished result is returned as is and costs nothing. Otherwise this starts the research, which takes a minute or two and answers `queued` or `running`; call it again later with the same id to read the result. When the last run failed it answers that it failed and starts nothing; do not call it again in the same turn, and send `retry: true` only when the person asks to try again. A search counts against the person's Who to contact allowance only once it names someone; `quota` says what is left. If it answers that it is not available, the account does not have this feature: say so plainly and do not offer another way to find contacts. Never contact anyone yourself.",
+      "Find the likely hiring manager and recruiter for one listing, the \"Who to contact\" research on its job page: up to three people with title, confidence, LinkedIn and a likely work email. A stored result that names a hiring manager is returned at any age and costs nothing; `foundAt` is when it was found, so say the date when it is old. A newer search that fails or finds no hiring manager leaves that result, and its `foundAt`, in place. A result that names no hiring manager is returned for 14 days. With no result to return this starts the research, which takes a minute or two and answers `queued` or `running`; call it again later with the same id to read the result. When the last run failed and there is no result to return, it answers that it failed and starts nothing. Do not call it again in the same turn, and send `retry: true` only when the person asks to try again or for a fresh search. A search counts against the person's Who to contact allowance only once it names someone; `quota` says what is left. If it answers that it is not available, the account does not have this feature: say so plainly and do not offer another way to find contacts. Never contact anyone yourself.",
     input: z.object({
       jobId: roleIdInput,
       retry: z
         .boolean()
         .optional()
-        .describe("Start a new run after a failed one. Send true only when the person asked to try again after you told them it failed."),
+        .describe("Start a new run when the last one failed or is more than 14 days old; otherwise the stored result or the run in progress is returned. Send true only when the person asked to try again or for a fresh search."),
     }),
     output: z.object({
       listingId: z.string(),
       status: z.enum(["queued", "running", "ready"]),
       employer: z.string().nullable(),
       people: z.array(hiringPersonSchema),
+      foundAt: z.string().nullable(),
       quota: z.object({
         plan: z.enum(["unlimited", "pro", "free"]),
         remaining: z.number().nullable(),
