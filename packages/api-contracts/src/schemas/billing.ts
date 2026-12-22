@@ -145,6 +145,12 @@ export const planPriceCurrencySchema = z
   .enum(["usd", "eur"])
   .describe("Lowercase ISO code of the currency Pro is priced in.");
 
+export const applyGateArmSchema = z
+  .enum(["control", "focused"])
+  .describe(
+    "The account's arm of the Apply gate test: today's gate, or the one that names the job and leads with Pro alone.",
+  );
+
 export const publicProPriceCurrencySchema = responseComponent(
   z.strictObject({ currency: planPriceCurrencySchema }),
   {
