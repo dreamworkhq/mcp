@@ -292,7 +292,7 @@ export const TURN_ERROR_CODES = [
   "action_gated",
   /** A scoped edit changed text outside its scope; nothing was saved. */
   "scope_guard_failed",
-  /** Today's spoken minutes are gone (`ASSISTANT_VOICE_DAILY_MINUTES_FREE`). */
+  /** Today's spoken minutes are gone (`VOICE_DAILY_MINUTES`). */
   "voice_budget_exhausted",
   /**
    * Today's turns are gone (`ASSISTANT_DAILY_TURN_CAP`). Distinct from
