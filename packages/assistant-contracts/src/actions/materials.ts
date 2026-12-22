@@ -656,7 +656,7 @@ export const materialsActions = [
     risk: "cheap",
     title: "Reopen a failed application's materials",
     description:
-      "Start a new editable revision of an application whose send FAILED, so its materials can be changed before a retry. The API decides, not you: it reopens only when it can prove the failed attempt cannot still submit, because editing materials underneath a run that is still going would change what a real employer receives mid-submission. There is no undo — the new revision is the current one from then on. Materials on an application that was never sent are already editable.",
+      "Start a new editable revision of an application whose send FAILED, so its materials can be changed before a retry. The API decides, not you: it reopens only when it can prove the failed attempt cannot still submit, because editing materials underneath a run that is still going would change what a real employer receives mid-submission. It also clears a cancellation, and the board shows the application as a draft again until it is sent; nothing is sent by this. There is no undo — the new revision is the current one from then on. Materials on an application that was never sent are already editable.",
     input: z.object({
       applicationId: z.string(),
     }),

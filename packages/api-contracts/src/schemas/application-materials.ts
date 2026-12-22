@@ -143,6 +143,18 @@ export const applicationMaterialsUpdateRequestSchema = requestComponent(
   },
 );
 
+export const applicationCurrentResumeRequestSchema = requestComponent(
+  z.object({
+    expectedRevision: z.int().min(0),
+    select: applicationResumeVariantSchema,
+  }),
+  {
+    id: "ApplicationCurrentResumeRequest",
+    description:
+      "Move one unsent application onto the profile's current default resume. `default` selects it; `tailored` leaves the selection to the tailored resume generated after this.",
+  },
+);
+
 export const applicationMaterialsResponseSchema = responseComponent(
   z.object({ materials: applicationMaterialsSchema }),
   {

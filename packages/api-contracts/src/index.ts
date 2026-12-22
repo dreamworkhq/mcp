@@ -88,6 +88,7 @@ export {
 export {
   applicationMaterialsConflictResponseSchema,
   type ApplicationMaterialsConflictCode,
+  applicationCurrentResumeRequestSchema,
   applicationMaterialsResponseSchema,
   applicationMaterialsSchema,
   applicationMaterialsUpdateRequestSchema,

@@ -358,6 +358,11 @@ export const pipelineItemSchema = responseComponent(
     heldForReview: z.boolean(),
     /** Autopilot, not the person, sent this application. */
     sentByAutopilot: z.boolean(),
+    /**
+     * A draft restored from a failed or canceled attempt: the card reads as an
+     * unsent saved job, and an application row with an attempt is behind it.
+     */
+    restoredAttempt: z.boolean(),
   }),
   {
     id: "PipelineItem",

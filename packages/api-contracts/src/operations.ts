@@ -21,6 +21,7 @@ import {
 import { startupJobsResearchResponseSchema } from "./schemas/startup-research.js";
 import {
   applicationMaterialsConflictResponseSchema,
+  applicationCurrentResumeRequestSchema,
   applicationMaterialsResponseSchema,
   applicationMaterialsUpdateRequestSchema,
   applicationResumeVariantSchema,
@@ -248,13 +249,60 @@ export const operations: readonly OperationDescriptor[] = [
     },
   },
   {
+    operationId: "adoptCurrentResumeForApplication",
+    method: "post",
+    path: "/applications/{id}/materials/current-resume",
+    fastifyPath: "/applications/:id/materials/current-resume",
+    summary: "Move one unsent application onto the current default resume",
+    description:
+      "Binds the application's default slot to the profile's default resume as it stands and releases a frozen tailored copy, so later tailoring is what the application shows. Refused for a row that is sending, sent or locked. Never changes the profile resume and never sends.",
+    tags: ["applications"],
+    auth: "user-session",
+    contractMaturity: "documented",
+    parameters: [
+      {
+        name: "id",
+        in: "path",
+        required: true,
+        description: "Owned application id.",
+        schema: uuidString,
+      },
+    ],
+    requestBody: {
+      description: "Expected revision and which resume the application should use.",
+      contentType: "application/json",
+      required: true,
+      schema: applicationCurrentResumeRequestSchema,
+    },
+    responses: {
+      "200": {
+        description: "New editable material revision.",
+        schema: applicationMaterialsResponseSchema,
+      },
+      "400": {
+        description: "Application id or body validation failed.",
+        schema: validationErrorResponseSchema,
+      },
+      "401": unauthorized,
+      "404": {
+        description: "Application was not found for this owner.",
+        schema: errorResponseSchema,
+      },
+      "409": {
+        description:
+          "Revision changed, materials are locked or sent, or the profile has no resume that renders.",
+        schema: applicationMaterialsConflictResponseSchema,
+      },
+    },
+  },
+  {
     operationId: "reopenApplicationMaterials",
     method: "post",
     path: "/applications/{id}/materials/reopen",
     fastifyPath: "/applications/:id/materials/reopen",
-    summary: "Open a proven-safe failed application's materials for retry",
+    summary: "Restore a proven-unsent failed application to a draft",
     description:
-      "Admin Applications editor. Adopts legacy materials or unlocks an exact frozen revision only after durable submission-safety and queue-ownership checks.",
+      "Adopts legacy materials or unlocks an exact frozen revision only after durable submission-safety and queue-ownership checks. The application row, its failed status and its submit identity stay; GET /pipeline reads it as a draft until the next apply.",
     tags: ["applications"],
     auth: "user-session",
     contractMaturity: "documented",
