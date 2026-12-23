@@ -676,6 +676,8 @@ export type MatchMe = {
   retrievalStatus?: "eligible" | "staff" | "disabled" | "unavailable";
   matchingActivity?: { count: number; checkedAt: string } | null;
   email: string;
+  /** The person's full name, shown only to them here. Null until a resume or sign-in gives one. */
+  name: string | null;
   /** The resume is read and the person can be matched. */
   resumeReady: boolean;
   /** Positive version of the current resume identity, or null when no profile exists or a reset is in progress. */
