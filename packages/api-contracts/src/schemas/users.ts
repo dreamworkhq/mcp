@@ -9,7 +9,6 @@ import {
   uuidString,
 } from "./common.js";
 import {
-  applyGateArmSchema,
   applyNowTrialOfferSchema,
   planPriceCurrencySchema,
 } from "./billing.js";
@@ -144,8 +143,6 @@ export const meUserSchema = responseComponent(
     // The currency this account's Pro card and checkout are priced in: euros
     // for a new subscriber in Europe, dollars for everyone else.
     proPriceCurrency: planPriceCurrencySchema,
-    // Null while the Apply gate test is off.
-    applyGateArm: applyGateArmSchema.nullable(),
     smsFreeWeek: z
       .object({
         status: z.enum(["not_started", "active", "ended"]),
