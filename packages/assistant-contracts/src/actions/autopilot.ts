@@ -129,7 +129,7 @@ export const autopilotActions = [
     risk: "consequential",
     title: "Turn Autopilot on or off",
     description:
-      'Turn Autopilot on or off. On means real applications go to real employers under the person\'s name without asking each time (unless their Apply setting is Review first, when Autopilot prepares each one and holds it for them to send; the confirmation and the receipt say which applies when the switch moves and the setting can be read), so it runs only on an explicit instruction — "turn on autopilot", "pause it", "stop applying for me" — and never as an inference from a complaint about volume. Off stops sending and keeps every setting (minimum match, resume choice, queue), so turning it back on needs no setup; "pause" and "stop" mean off. The state is the only thing it changes: how many go out a day is fixed by their plan and nothing in Dreamwork can move it, so answer "only send three a day" by naming the limit `get_autopilot_status` reports rather than calling this.',
+      'Turn Autopilot on or off. On means real applications go to real employers under the person\'s name without asking each time (unless their Apply setting is Review first, when Autopilot prepares each one and holds it for them to send; the confirmation and the receipt say which applies when the switch moves and the setting can be read), so it runs only on an explicit instruction — "turn on autopilot", "pause it", "stop applying for me" — and never as an inference from a complaint about volume. Off stops sending, except an application whose own questions the person answers afterwards, and keeps every setting (minimum match, resume choice, queue), so turning it back on needs no setup; "pause" and "stop" mean off. The state is the only thing it changes: how many go out a day is fixed by their plan and nothing in Dreamwork can move it, so answer "only send three a day" by naming the limit `get_autopilot_status` reports rather than calling this.',
     input: z.object({
       /** `paused` means `off`. It stays accepted because clients built when
        *  the two were separate states still send it. */
@@ -147,7 +147,7 @@ export const autopilotActions = [
     mcp: {
       expose: true,
       description:
-        "Sets Autopilot on or off after explicit consent. On authorizes recurring real employer submissions under the account holder's name without per-application approval, unless Review first is on in Settings, which holds each pick for the person to send. Off stops sending and keeps the minimum match, resume choice and queue; paused is accepted and means off. Daily and monthly limits remain determined by the plan.",
+        "Sets Autopilot on or off after explicit consent. On authorizes recurring real employer submissions under the account holder's name without per-application approval, unless Review first is on in Settings, which holds each pick for the person to send. Off stops sending, except an application whose own questions the person answers afterwards, and keeps the minimum match, resume choice and queue; paused is accepted and means off. Daily and monthly limits remain determined by the plan.",
       readOnlyHint: false,
       openWorldHint: true,
       destructiveHint: true,

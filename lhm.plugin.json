@@ -2948,7 +2948,7 @@
     {
       "name": "set_autopilot",
       "title": "Turn Autopilot on or off",
-      "description": "Sets Autopilot on or off after explicit consent. On authorizes recurring real employer submissions under the account holder's name without per-application approval, unless Review first is on in Settings, which holds each pick for the person to send. Off stops sending and keeps the minimum match, resume choice and queue; paused is accepted and means off. Daily and monthly limits remain determined by the plan.",
+      "description": "Sets Autopilot on or off after explicit consent. On authorizes recurring real employer submissions under the account holder's name without per-application approval, unless Review first is on in Settings, which holds each pick for the person to send. Off stops sending, except an application whose own questions the person answers afterwards, and keeps the minimum match, resume choice and queue; paused is accepted and means off. Daily and monthly limits remain determined by the plan.",
       "inputSchema": {
         "type": "object",
         "properties": {
