@@ -382,8 +382,6 @@ export const ASSISTANT_EVENTS = {
   VIEW_SETTLED: "assistant_view_settled",
   UNDO_CLICKED: "assistant_undo_clicked",
   CONFIRMATION_SHOWN: "assistant_confirmation_shown",
-  CONFIRMATION_ACCEPTED: "assistant_confirmation_accepted",
-  CONFIRMATION_DECLINED: "assistant_confirmation_declined",
 
   // Sent by the materials station (ApplicationReviewStation), not by the assistant.
   ASSET_GENERATED: "asset_generated",

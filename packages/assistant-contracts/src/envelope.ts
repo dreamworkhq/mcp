@@ -86,8 +86,8 @@ export const contextEnvelopeSchema = z.object({
     .nullable(),
   visibleJobIds: z.array(z.string()).max(40),
   /**
-   * The match cards the person can actually see on the Matches feed, in
-   * reading order.
+   * The match cards the person can actually see on the Matches feed, or under
+   * Recommended for you on the Dashboard, in reading order.
    *
    * `visibleJobIds` is ids alone, which is enough where the model has just read
    * the same feed through `list_matches`. It is not enough for "open the

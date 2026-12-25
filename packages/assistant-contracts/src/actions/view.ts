@@ -161,6 +161,13 @@ export const setFiltersInput = z.object({
  */
 const RESUME_LINE_REQUEST_MAX_CHARS = 400;
 
+const offerApply = z
+  .boolean()
+  .optional()
+  .describe(
+    "Send true when your next words ask whether to apply to this role. It lights the role's Apply button until they answer.",
+  );
+
 /**
  * Actions that change what the person sees rather than what the records say.
  * They execute in the attached browser session and nowhere else, which is why
@@ -183,6 +190,7 @@ export const viewActions = [
         .describe(
           "`job` takes `listingId`. `applications` takes `settings: \"open\"`, which opens Application settings on the Dashboard: how the Apply button behaves, which resume is sent, and Autopilot's switch and settings. `profile` takes `section` — `about` (About you), `preferences` (Job preferences), `resume` (Resume), `vault` (Work vault), `ai` (AI writing, the voice their documents are written in), `communications` (Notifications, the email settings), `dream` (Dream: connect a phone to text with Dream, pause those texts or disconnect), `agent` (Connect MCP: API keys and connecting their own AI agent or MCP client; never `ai`), `billing` (Subscription), `help` (Help & Feedback) — and, on `about` only, `field`, which opens one row in its editor: `fullName`, `phone`, `currentCompany`, `address`, `linkedin`, `github`, `portfolio`, `website`, `twitter`. The visible label works as a section too (\"notifications\" opens `communications`); a section that is neither is refused, not landed on About. Email is not editable there. `resume_rewriter` takes no params: it begins a rewrite as it opens when there is none for their resume, and shows the one already there otherwise.",
         ),
+      offerApply,
     }),
     output: z.object({ route: z.string() }),
     authorization: { mode: "none" },
@@ -218,6 +226,7 @@ export const viewActions = [
       jobId: z
         .string()
         .describe("The `jobId` of a card in the situation's `visibleMatches` list."),
+      offerApply,
     }),
     output: z.object({ jobId: z.string(), opened: z.boolean() }),
     authorization: { mode: "none" },
@@ -248,6 +257,7 @@ export const viewActions = [
         .enum(["description", "resume", "cover_letter", "answers"])
         .optional()
         .describe("Which document to select once the row is open."),
+      offerApply,
     }),
     output: z.object({
       matchId: z.string(),
@@ -359,11 +369,20 @@ export const viewActions = [
     risk: "cheap",
     title: "Highlight something on screen",
     description:
-      "Mark one element on screen — a card, a row, a control, a block of a document — by its anchor, with an optional `note` beside it. Use it when a word like \"this\" or \"there\" needs a referent the person can see, or when you are about to talk about one thing among many. Do NOT highlight as decoration on every sentence.",
+      "Mark one element on screen — a card, a row, a control, a block of a document — by its anchor, with an optional `note` beside it. Use it when a word like \"this\" or \"there\" needs a referent the person can see, or when you are about to talk about one thing among many. When you ask about something on screen, send `untilAnswered: true` and it stays lit until they answer; when you ask them to choose, light every candidate with `others`. Do NOT highlight as decoration on every sentence.",
     input: z.object({
       target: z
         .string()
         .describe("A `data-dw-anchor` value present on the current surface."),
+      others: z
+        .array(z.string())
+        .max(4)
+        .optional()
+        .describe("The other anchors they are choosing between. Only with `untilAnswered`."),
+      untilAnswered: z
+        .boolean()
+        .optional()
+        .describe("Keep it lit until the person answers the question you are about to ask."),
       note: z
         .string()
         .max(120)

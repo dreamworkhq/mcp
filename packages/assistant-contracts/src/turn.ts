@@ -220,6 +220,8 @@ export type TurnEvent =
       prompt: string;
       options?: Option[];
       confirmation?: { actionId: string; token: string; summary: string; args?: Record<string, unknown> };
+      /** Anchors for what the question is about, best first. The page lights the first one it has. */
+      focus?: string[];
     }
   /**
    * The turn itself failed, as opposed to one action inside it: the brain was
