@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,11 +16,6 @@ const tsxBin = resolve(pkgRoot, "node_modules", ".bin", "tsx");
 // handshake and asserts every stdout line is a parseable JSON-RPC message —
 // all application logging must go to stderr.
 test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
-  if (!existsSync(tsxBin)) {
-    // Dependencies not installed (e.g. isolated env) — nothing to exercise.
-    return;
-  }
-
   let stdout = "";
   let stderr = "";
   await new Promise<void>((resolvePromise, rejectPromise) => {
@@ -150,10 +144,6 @@ function writeAll(
 }
 
 test("stdio accepts a max-size resume frame above the SDK's 10 MiB default", async () => {
-  if (!existsSync(tsxBin)) {
-    return;
-  }
-
   const frame = Buffer.from(
     JSON.stringify({
       jsonrpc: "2.0",

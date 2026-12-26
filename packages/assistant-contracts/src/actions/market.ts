@@ -164,9 +164,7 @@ export type TopHiringCompaniesOutput = z.output<typeof topHiringCompaniesOutputS
 
 const researchIndexResponseSchema = z.object({
   coverage: z.object({
-    jobsIndexed: z.number(),
     addedLast60d: z.number(),
-    firstIndexedAt: z.string().nullable(),
   }),
   totals: z.object({
     companies: z.number(),
@@ -199,9 +197,6 @@ const researchIndexResponseSchema = z.object({
         name: z.string(),
         activeRoles: z.number(),
         newLast7d: z.number(),
-        remoteRoles: z.number(),
-        internRoles: z.number(),
-        juniorRoles: z.number(),
         medianSalary: z.number().nullable(),
         hiringTrend: z.enum(["growing", "stable", "contracting"]),
         hiringTrendPct: z.number(),
@@ -254,10 +249,7 @@ const layoffsResponseSchema = z.object({
           industry: z.string().nullable(),
         }),
       ),
-      windowStart: z.string(),
-      windowEnd: z.string(),
       sourceLatestDate: z.string(),
-      generatedAt: z.string(),
     })
     .nullable(),
 });
@@ -335,22 +327,8 @@ export function buildMarketPulseOutput(bodies: {
           ),
           topCompanies: topFive(
             [...layoffs.topCompanies].sort((a, b) => b.totalLaidOff - a.totalLaidOff),
-          ).map((company) => ({
-            company: company.company,
-            domain: company.domain,
-            totalLaidOff: company.totalLaidOff,
-            eventCount: company.eventCount,
-            latestDate: company.latestDate,
-            industry: company.industry,
-          })),
-          recentEvents: topFive(layoffs.recent).map((event) => ({
-            company: event.company,
-            domain: event.domain,
-            laidOff: event.laidOff,
-            workforcePct: event.workforcePct,
-            date: event.date,
-            industry: event.industry,
-          })),
+          ),
+          recentEvents: topFive(layoffs.recent),
           dataThrough: layoffs.sourceLatestDate,
         }
       : null,

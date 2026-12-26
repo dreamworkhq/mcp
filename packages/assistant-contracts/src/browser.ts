@@ -363,12 +363,6 @@ export const ASSISTANT_EVENTS = {
   VOICE_FIRST_TRANSCRIPT: "assistant_voice_first_transcript",
   /** Web. The paired negative of the event above: a door that opened onto silence. */
   VOICE_NO_TRANSCRIPT: "assistant_voice_no_transcript",
-  /**
-   * Web. A renderer that falls back is invisible from here, the character
-   * simply stops moving, so this is the only place a production still frame
-   * can be counted.
-   */
-  LUMEN_RENDERER: "assistant_lumen_renderer",
 
   OPENED: "assistant_opened",
   HANDOFF_SHOWN: "assistant_handoff_shown",

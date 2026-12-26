@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   compareOperations,
-  type HttpMethod,
   type OperationDescriptor,
 } from "../operation.js";
 import {
@@ -49,14 +48,6 @@ export const SECURITY_SCHEMES = {
 type JsonObject = Record<string, unknown>;
 
 export class ContractGenerationError extends Error {}
-
-const METHOD_ORDER: readonly HttpMethod[] = [
-  "get",
-  "post",
-  "put",
-  "patch",
-  "delete",
-];
 
 const COMPONENT_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9]*$/;
 const OPERATION_ID_PATTERN = /^[a-z][A-Za-z0-9]*$/;
@@ -329,20 +320,10 @@ export function buildOpenApiDocument(
   }
 
   const paths: JsonObject = {};
-  const sorted = [...operations].sort(compareOperations);
-  for (const op of sorted) {
+  for (const op of operations) {
     const pathItem = (paths[op.path] ?? {}) as JsonObject;
     pathItem[op.method] = buildOperationObject(op);
     paths[op.path] = pathItem;
-  }
-  // Method key order within a path item is canonical (get, post, put, ...).
-  for (const path of Object.keys(paths)) {
-    const pathItem = paths[path] as JsonObject;
-    const orderedItem: JsonObject = {};
-    for (const method of METHOD_ORDER) {
-      if (pathItem[method]) orderedItem[method] = pathItem[method];
-    }
-    paths[path] = orderedItem;
   }
 
   return {

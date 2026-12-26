@@ -16,6 +16,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import {
   ACTIONS,
   MESSAGING_SOURCES,
@@ -80,7 +81,6 @@ const HAND_WRITTEN_ROUTES: Record<string, string> = {
   generate_outreach: "POST /outreach/generate",
   generate_resume: "POST /applications/:id/resume",
   get_application_materials: "GET /applications/:id/pack",
-  get_communication_preferences: "GET /users/me/communication-preferences",
   get_generated_resumes: "GET /applications/:id/resumes",
   get_listing: "GET /listings/:id",
   get_market_pulse: "GET /research/index + GET /research/layoffs",
@@ -94,8 +94,6 @@ const HAND_WRITTEN_ROUTES: Record<string, string> = {
   reopen_application_materials: "POST /applications/:id/materials/reopen",
   submit_feedback: "POST /public/mcp/feedback",
   update_application_materials: "PATCH /applications/:id/materials",
-  update_communication_preferences: "PATCH /users/me/communication-preferences",
-  update_sms_preferences: "PATCH /users/me/sms/preferences",
   update_profile: "PUT /profile",
   upload_resume: "POST /profile/resume",
 };
@@ -110,15 +108,8 @@ export interface CatalogEntry {
   calls: string;
 }
 
-interface ListedTool {
-  name: string;
-  title?: string;
-  description?: string;
-  annotations?: { readOnlyHint?: boolean };
-}
-
 /** Boot the server in memory and ask it what it offers, as a client would. */
-async function listRegisteredTools(): Promise<ListedTool[]> {
+async function listRegisteredTools(): Promise<Tool[]> {
   const api = new ApiClient("https://api.example.test", "");
   const server = createMcpServer(api);
   const [clientTransport, serverTransport] =
@@ -131,7 +122,7 @@ async function listRegisteredTools(): Promise<ListedTool[]> {
   const { tools } = await client.listTools();
   await client.close();
   await server.close();
-  return tools as ListedTool[];
+  return tools;
 }
 
 /** The tools `src/mcp.ts` registers with `requiresAuth: false`. */

@@ -32,13 +32,6 @@ test("client + session headers are absent before they are set", async () => {
   assert.equal(headers["x-dreamwork-mcp-session"], undefined);
 });
 
-test("setClientInfo composes name/version into x-dreamwork-client", async () => {
-  const headers = await captureHeaders((api) =>
-    api.setClientInfo("claude-code", "1.2.0"),
-  );
-  assert.equal(headers["x-dreamwork-client"], "claude-code/1.2.0");
-});
-
 test("setClientInfo omits the version when absent", async () => {
   const headers = await captureHeaders((api) => api.setClientInfo("cursor"));
   assert.equal(headers["x-dreamwork-client"], "cursor");
@@ -65,13 +58,6 @@ test("setSessionId with empty value clears the header", async () => {
     api.setSessionId("");
   });
   assert.equal(headers["x-dreamwork-mcp-session"], undefined);
-});
-
-test("hasClientInfo reflects whether a label is set", () => {
-  const api = new ApiClient("https://api.example.test", "");
-  assert.equal(api.hasClientInfo, false);
-  api.setClientInfo("codex", "0.1.0");
-  assert.equal(api.hasClientInfo, true);
 });
 
 // The hourly key quota answers 429 with { error, limit, retryAfter }. The

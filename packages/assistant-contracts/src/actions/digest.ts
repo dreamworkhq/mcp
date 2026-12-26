@@ -13,7 +13,7 @@ import { matchedJobSchema } from "./matches.js";
  * the first-seen time. Without an overlap a poller that asks "what is new since
  * my last run" misses exactly those listings, forever.
  */
-const DEFAULT_MATCH_OVERLAP_HOURS = 72;
+export const DEFAULT_MATCH_OVERLAP_HOURS = 72;
 
 const publishedDigest = z.object({
   /** When this read ran; the next call's `since`. */
@@ -140,5 +140,3 @@ export const digestActions = [
     },
   }),
 ] as const;
-
-export { DEFAULT_MATCH_OVERLAP_HOURS };
