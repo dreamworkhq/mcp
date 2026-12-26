@@ -10,7 +10,7 @@ export type DocPage = {
 export type EndpointStatus = "stable" | "beta" | "stabilizing";
 
 export type EndpointMethod =
-  "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "TOOL";
+  "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type Endpoint = {
   method: EndpointMethod;
