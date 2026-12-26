@@ -937,7 +937,7 @@ export function createMcpServer(
         .optional()
         .describe("Address the posting says to send applications to"),
       applicationMethod: z
-        .enum(["email", "web", "api", "unknown"])
+        .enum(["email", "web", "unknown"])
         .optional()
         .describe("How the employer takes applications for this job"),
     }),

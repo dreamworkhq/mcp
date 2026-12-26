@@ -100,7 +100,6 @@
             "enum": [
               "email",
               "web",
-              "api",
               "unknown"
             ]
           }
