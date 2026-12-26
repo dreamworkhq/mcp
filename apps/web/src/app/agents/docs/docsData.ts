@@ -203,7 +203,7 @@ export const ENDPOINT_GROUPS: EndpointGroup[] = [
         method: "GET",
         path: "/profile",
         description:
-          "Return profile, resume status, readiness flags, and plan information.",
+          "Return the saved profile: contact details, resume text and preferences.",
         status: "stable",
       },
       {
