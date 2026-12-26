@@ -1198,13 +1198,6 @@ export function createMcpServer(
       ),
   });
 
-  // `get_communication_preferences` and `update_communication_preferences` are
-  // generated from the registry above. Their hand-written versions are gone
-  // rather than kept a release: the ids, the route, and the categories are the
-  // same, so an agent's existing call reaches the registry twin unchanged:
-  // the read answers with the same block and the write answers with a receipt
-  // it can track, which is what every other registry write already does.
-
   registerDreamworkTool("update_profile", {
     title: "Update profile",
     description:

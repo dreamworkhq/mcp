@@ -89,10 +89,6 @@ export const setFiltersInput = z.object({
     .describe(
       "Match-quality floor, and the feed has only these two. Refused while the All jobs scope is on: those listings carry no score.",
     ),
-  // The feed has four freshness windows and no way to express any other
-  // number: a request for 60 days used to find no chip, change nothing,
-  // and still report success. The literals are the whole vocabulary, so a
-  // value outside them is refused with a reason instead of dropped.
   postedWithinDays: z
     .union([z.literal(1), z.literal(3), z.literal(7), z.literal(30)])
     .nullable()

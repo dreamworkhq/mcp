@@ -104,11 +104,6 @@ export const pipelineActions = [
       counts: z.record(pipelineStatusSchema, z.int()),
       /**
        * Matching cards on the whole board, before `limit` cut the list.
-       *
-       * `cards.length` is a page and was the only number the result carried,
-       * so "how many have I applied to" was answered with the page size the
-       * moment a board outgrew it. This is the answer to that question and
-       * `complete` says whether the two agree.
        */
       total: z.int(),
       /** Whether `cards` holds every matching card, or only the first `limit`. */

@@ -52,7 +52,6 @@ const jobSummary = z.object({
     ),
 });
 
-/** `list_matches` orders, in the words an agent uses for them. */
 /** One job as a match read reports it, with what the person sees of the fit. */
 export const matchedJobSchema = jobSummary.extend({
   /** The match percent the person sees, null when never scored. */

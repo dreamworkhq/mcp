@@ -211,8 +211,6 @@ export class ApiClient {
     if (!res.ok) {
       const err = await res.json().catch(() => ({ error: res.statusText }));
       const formatted = formatApiErrorMessage(err, res.status);
-      // Only the key quota's 429 carries retryAfter; other failures pass
-      // through unchanged.
       const message =
         res.status === 429 ? withRetryAfter(formatted, err) : formatted;
       throw new ApiError(message, res.status);
