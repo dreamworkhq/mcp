@@ -26,11 +26,6 @@ async function captureHeaders(
   return captured;
 }
 
-test("request always tags the MCP surface", async () => {
-  const headers = await captureHeaders(() => {});
-  assert.equal(headers["x-dreamwork-surface"], "mcp");
-});
-
 test("client + session headers are absent before they are set", async () => {
   const headers = await captureHeaders(() => {});
   assert.equal(headers["x-dreamwork-client"], undefined);

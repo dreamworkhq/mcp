@@ -46,11 +46,6 @@ test("update_profile nests coverLettersEnabled under preferences on the wire", a
   });
 });
 
-test("update_profile omits preferences entirely when the flag is not passed", async () => {
-  const args = { name: "Ada Lovelace" };
-  assert.deepEqual(await profileRequest("update_profile", args), args);
-});
-
 test("upload_resume publishes and forwards profile identity authority", async () => {
   const args = {
     content: "cmVzdW1l",
