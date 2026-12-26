@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { responseComponent } from "../registry.js";
 import { isoDateTime, uuidString } from "./common.js";
+import { landingLink, verifiedListingSalary } from "./job-landings.js";
 
 /**
  * Listing wire contracts for the two product read surfaces:
@@ -166,6 +167,108 @@ export const listingInventoryResponseSchema = responseComponent(
 export const listingsPageResponseSchema = responseComponent(
   z.union([listingsResponseSchema, listingInventoryResponseSchema]),
   { id: "ListingsPageResponse", description: "Offset browse or opt-in cursor inventory response." },
+);
+
+const publicListingDetail = publicListingSchema.extend({
+  isDiscoveryServable: z.boolean(),
+  description: z.string().nullable(),
+  descriptionHtml: z.string().nullable(),
+  hasFullDescription: z.boolean(),
+  locationCity: z.string().nullable(),
+  locationState: z.string().nullable(),
+  locationCountry: z.string().nullable(),
+  employmentType: z.string().nullable(),
+  validThrough: isoDateTime.nullable(),
+  authoritativeRequisitionId: z.string().nullable(),
+  isCanonical: z.boolean(),
+  companyPageIndexable: z.boolean(),
+  companySearchPromotionAllowed: z.boolean(),
+  verifiedBenefits: z.array(
+    z.object({
+      kind: z.enum(["equity", "bonus", "healthcare"]),
+      provenance: z.enum([
+        "description_explicit",
+        "structured_listing_evidence",
+        "classifier",
+      ]),
+      reasonCode: z.enum([
+        "explicit_equity_compensation",
+        "explicit_bonus_compensation",
+        "explicit_health_coverage",
+        "trusted_structured_evidence",
+        "classifier_verdict",
+      ]),
+    }),
+  ),
+  verifiedSalary: verifiedListingSalary.nullable(),
+  publicSalary: verifiedListingSalary
+    .extend({ disclosure: z.enum(["source_provided", "estimate"]) })
+    .nullable(),
+});
+
+const publicJobSeoContractVersion = z.literal(2);
+
+const unconfirmedWindow = {
+  lastConfirmedAt: isoDateTime,
+  expiresAt: isoDateTime,
+};
+
+/** `GET /listings/{id}` 200 body: exactly one of four shapes. */
+export const listingDetailResponseSchema = responseComponent(
+  z.union([
+    z.object({
+      listing: publicListingDetail,
+      landingLinks: z
+        .array(landingLink)
+        .optional()
+        .describe(
+          "Indexable landing pages that cover this listing, largest first. Present only when the request sends landingLinks=true; empty when none apply or the landing snapshot is unavailable.",
+        ),
+      publicJobSeoContractVersion,
+    }),
+    z.object({ canonicalListingId: uuidString, publicJobSeoContractVersion }),
+    z.object({
+      graceListing: z.object({
+        listing: publicListingDetail,
+        reason: z.literal("source_cadence_grace"),
+        ...unconfirmedWindow,
+      }),
+      publicJobSeoContractVersion,
+    }),
+    z.object({
+      tombstone: z.object({
+        listing: z.object({
+          id: uuidString,
+          title: z.string(),
+          companyName: z.string(),
+          companyDomain: z.string().nullable(),
+          companyLogoUrl: z.string().nullable(),
+          isDreamwork500: z.boolean(),
+          companyPageIndexable: z.boolean(),
+          location: z.string().nullable(),
+          remoteType: z.string().nullable(),
+          sourceUrl: z.string().nullable(),
+        }),
+        reason: z.literal("recent_source_miss"),
+        ...unconfirmedWindow,
+      }),
+      publicJobSeoContractVersion,
+    }),
+  ]),
+  {
+    id: "ListingDetailResponse",
+    description:
+      "A live listing, a redirect to its canonical copy, a listing being reconfirmed with its source, or a tombstone for a recently retired one.",
+  },
+);
+
+export const listingDetailNotFoundSchema = responseComponent(
+  z.object({
+    error: z.literal("Listing not found"),
+    reason: z.string(),
+    gone: z.boolean().describe("True when the removal is definite."),
+  }),
+  { id: "ListingDetailNotFound", description: "No public page for this listing id." },
 );
 
 /** One personalized recommendation card (`toRecommendedListingResponse`). */

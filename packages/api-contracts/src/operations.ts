@@ -117,6 +117,8 @@ import {
 } from "./schemas/jobs.js";
 import {
   listListingsQuery,
+  listingDetailNotFoundSchema,
+  listingDetailResponseSchema,
   listingsPageResponseSchema,
   recommendedListingsQuery,
   recommendedListingsResponseSchema,
@@ -1976,6 +1978,25 @@ export const operations: readonly OperationDescriptor[] = [
         schema: errorResponseSchema,
       },
       "401": unauthorized,
+    },
+  },
+  {
+    operationId: "getListing",
+    method: "get",
+    path: "/listings/{id}",
+    fastifyPath: "/listings/:id",
+    summary: "Read one public listing",
+    tags: ["listings"],
+    auth: "public",
+    contractMaturity: "handler-verified",
+    parameters: [
+      { name: "id", in: "path", required: true, description: "Listing UUID.", schema: uuidString },
+      { name: "landingLinks", in: "query", required: false, description: "Send `true` to add `landingLinks` to a live listing's reply.", schema: z.string() },
+    ],
+    responses: {
+      "200": { description: "The listing, or where and why it moved.", schema: listingDetailResponseSchema },
+      "400": { description: "The id is not a UUID.", schema: errorResponseSchema },
+      "404": { description: "No public page for this id.", schema: listingDetailNotFoundSchema },
     },
   },
   {

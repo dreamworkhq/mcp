@@ -44,6 +44,14 @@ const salarySummary = z
     "Employer-posted annual base pay in the most common currency; null below three such listings.",
   );
 
+export const verifiedListingSalary = z.object({
+  min: z.number(),
+  max: z.number(),
+  currency: z.string(),
+  period: z.string(),
+  isOte: z.boolean(),
+});
+
 const landingListing = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -53,19 +61,12 @@ const landingListing = z.object({
   remoteType: z.string().nullable(),
   postedAt: isoDateTime.nullable(),
   sourceUpdatedAt: isoDateTime.nullable(),
-  salary: z
-    .object({
-      min: z.number(),
-      max: z.number(),
-      currency: z.string(),
-      period: z.string(),
-      isOte: z.boolean(),
-    })
+  salary: verifiedListingSalary
     .nullable()
     .describe("The verified posted salary the public job page shows, or null."),
 });
 
-const landingLink = z.object({
+export const landingLink = z.object({
   path: z.string(),
   label: z.string(),
   count: z.int().nonnegative(),
