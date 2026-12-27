@@ -161,7 +161,7 @@ export const listingInventoryResponseSchema = responseComponent(
     appliedLocation: appliedLocationSchema.nullable(),
     locationFilter: appliedLocationFilterSchema.nullable(),
   }),
-  { id: "ListingInventoryResponse", description: "Bounded UUID-ordered inventory page. Rows inserted after the first request are excluded; current serving eligibility is rechecked on every page. This is not a transactional snapshot. A keyless (unauthenticated) walk serves at most 1000 rows across all its pages and ends with walkCapped=true; an authenticated walk is bounded only by its plan's hourly request allowance." },
+  { id: "ListingInventoryResponse", description: "Bounded UUID-ordered inventory page. Rows inserted after the first request are excluded; current serving eligibility is rechecked on every page. This is not a transactional snapshot. A keyless (unauthenticated) walk serves at most 1000 rows across all its pages and ends with walkCapped=true; an authenticated walk has no row cap." },
 );
 
 export const listingsPageResponseSchema = responseComponent(
@@ -507,7 +507,7 @@ export const listListingsQuery = {
   sort: z
     .string()
     .describe(
-      'Ordering: "featured" (default browse), "newest", "recent", "comp-desc", "comp-asc", or legacy "salary". Unrecognized values fall back to the default.',
+      'Ordering: "featured" (default browse), "newest" (alias "recent"), "comp-desc", "comp-asc", or legacy "salary". Unrecognized values fall back to the default.',
     ),
   function: z.string().describe(csv("function_primary")),
   seniority: z.string().describe(csv("seniority chip label")),
