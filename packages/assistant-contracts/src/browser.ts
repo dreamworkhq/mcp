@@ -264,10 +264,8 @@ export const ASSISTANT_EVENTS = {
    * view, panel}. The envelope's `route` is deliberately absent: it is a
    * resolved path and carries object ids.
    *
-   * `utterance_id` is the join key a conversation id cannot be. One
-   * conversation holds every turn of a session, so "what did this one request
-   * do" was unanswerable off these events; the id is on every server event a
-   * single request produces, and it is an id, never the words.
+   * `utterance_id` joins every server event a single request produces. It is an
+   * id, never the words.
    */
   TURN_STARTED: "assistant_turn_started",
   /**
@@ -287,9 +285,7 @@ export const ASSISTANT_EVENTS = {
    *
    * `brain` is the model that ANSWERED and `brain_started` the one the turn
    * opened on. They differ when `escalated`, which `escalation_reason` names.
-   * That pair is the whole reason the spend is lumpy: the planner costs ten
-   * times the dispatcher per token and runs more steps, and labelling an
-   * escalated turn with only its finishing brain made the ratio unaskable.
+   * Read spend from both: the planner costs far more per token than the dispatcher.
    *
    * `tokens_cached` is the part of `tokens_in` the provider served from its
    * prefix cache, and it is ABSENT rather than zero when no step reported one.
@@ -302,12 +298,9 @@ export const ASSISTANT_EVENTS = {
    * API. A view action was handed to the attached browser. Props:
    * {action_id, source, conversation_id, utterance_id}.
    *
-   * View actions write no ledger row — the ledger records acts against
-   * records, and moving a page is not one — so before this event a turn that
-   * asked the screen for something left no trace on this side at all: the
-   * tokens were spent, the browser was addressed, and the only evidence was a
-   * step count with nothing in it. It says the dispatch happened. Whether the
-   * browser landed it is the browser's own event.
+   * View actions write no ledger row, so this event is the only server record of
+   * one. It says the dispatch happened. Whether the browser landed it is the
+   * browser's own event.
    */
   VIEW_DISPATCHED: "assistant_view_dispatched",
   /**
@@ -349,8 +342,7 @@ export const ASSISTANT_EVENTS = {
    * `seconds` is the SERVER's billable figure, not the tab's: wall clock on
    * the open ledger row, capped at the session limit. The tab's number rides
    * beside it as `reported_seconds` and decides nothing, which is also true in
-   * the ledger. The two disagreed by 31% over the first month, because a tab
-   * that never posts a close sends no event at all. `cost_micros` prices the
+   * the ledger. A tab that never posts a close sends no event at all. `cost_micros` prices the
    * seconds at the per-minute rate in `llm/pricing.ts`.
    */
   VOICE_SESSION_CLOSED: "assistant_voice_session_closed",

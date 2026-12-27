@@ -5,12 +5,7 @@ import type { JsonSchemaObject } from "./openai.js";
  * The one argument the ladder reads and the action never receives.
  *
  * `explicit_verb` needs both halves: the utterance has to contain an imperative
- * for this action, AND the brain has to say the person meant it as one. Until
- * this shipped the second half was unreachable — `authorize.ts` looks for
- * `intent: "explicit"` on the raw tool call, no generator emitted the property,
- * and no prompt explained it, so every consequential action was held for a
- * confirmation no matter how plainly it had been asked for. Command mode was
- * described in the plan and could not happen.
+ * for this action, AND the brain has to say the person meant it as one.
  *
  * It is added to the TOOL SCHEMA rather than to the action's Zod input on
  * purpose. Intent is a statement about the person, not a parameter of the act:

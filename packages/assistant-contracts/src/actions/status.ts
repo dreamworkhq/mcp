@@ -151,8 +151,7 @@ export const statusActions = [
        * whether a cover letter was delivered. Null when the application was
        * not submitted, the attempt is unproven, or no capture exists —
        * read it before telling the person why a screening decision went
-       * against them (2026-09 feedback: a visa question the stored
-       * eligibility contradicts).
+       * against them.
        */
       submittedAnswers: z
         .object({

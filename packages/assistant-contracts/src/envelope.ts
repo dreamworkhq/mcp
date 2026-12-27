@@ -68,9 +68,7 @@ export const contextEnvelopeSchema = z.object({
        * generated for this role. They sit behind a segmented control, and the
        * applications station opens on `default` — preparation writes that
        * choice — so the resume somebody is reading is usually NOT the one
-       * `edit_resume` rewrites. Without this field the assistant could edit the
-       * tailored resume while the person watched the other one and saw nothing
-       * change, which is exactly what it did.
+       * `edit_resume` rewrites. This field tells the assistant which one is showing.
        *
        * Null when the open document is not a resume.
        */
@@ -130,10 +128,8 @@ export const contextEnvelopeSchema = z.object({
   /**
    * The recruiter threads listed on the Messages page, in reading order.
    *
-   * The Messages twin of `visibleApplications`. Without it "open the OneTrust
-   * thread" had nothing to resolve against: the assistant re-read the inbox
-   * through `get_inbox`, found the thread, and then had no way to select it —
-   * `open` lands on the bare list. `threadId` is what `open_thread` and the
+   * The Messages twin of `visibleApplications`. `open` lands on the bare list, so
+   * selecting a thread needs its id. `threadId` is what `open_thread` and the
    * `messages.thread:<id>` anchors take; `selected` marks the thread whose
    * transcript is open, which is what "this thread" and "summarize this" mean.
    *
@@ -161,12 +157,8 @@ export const contextEnvelopeSchema = z.object({
   /**
    * The application rows the person can actually see, in reading order.
    *
-   * `visibleJobIds` is ids alone, which is enough for a feed where the model
-   * has just read the same list through `list_matches`. It is not enough for
-   * the applications board: someone standing there says "the Anthropic one",
-   * and an id with no title beside it cannot resolve that, so the assistant
-   * used to leave the page and search for the name instead of acting on the
-   * row under the person's cursor.
+   * `visibleJobIds` is ids alone. Someone on the board says "the Anthropic one",
+   * and an id with no title beside it cannot resolve that.
    *
    * `matchId` is first because it is the id every board action takes — the
    * card id, which `move_pipeline`, `mark_applied_offsite` and the row anchors
@@ -195,13 +187,9 @@ export const contextEnvelopeSchema = z.object({
         /**
          * Which group of the board it is sitting in, as the person sees it.
          *
-         * `unsent` is its own value rather than a shade of `applied`, which is
-         * what it used to be folded into. The board renders that group behind
-         * its own line — an application that did not go through, was
-         * cancelled, or could not be confirmed — and calling any of those
-         * "Applied" to the model is the one thing `prompt.ts` already forbids
-         * in prose: a column is where a card sits, not proof anything was
-         * sent.
+         * `unsent` is not `applied`: the application did not go through, was
+         * cancelled, or could not be confirmed. A column is where a card sits, not
+         * proof anything was sent.
          */
         section: z.enum(["up_next", "applied", "unsent", "closed"]),
         /** Whether generated materials exist to review or send. */
@@ -211,11 +199,7 @@ export const contextEnvelopeSchema = z.object({
          * its box inside the viewport.
          *
          * Mounted is not visible. The board renders every row of an expanded
-         * group, the assistant panel covers the right edge of the ones beside
-         * it, and a board with a year on it puts most of this array below the
-         * fold — so an array that meant "on screen" was telling the model the
-         * person could see rows they would have to scroll to reach, and
-         * "the top one" resolved against a list nobody was looking at.
+         * group, including rows below the fold or under the assistant panel.
          *
          * The array stays the mounted rows in reading order, because a name in
          * a sentence has to resolve against rows just off the fold too. This
@@ -273,10 +257,8 @@ export const contextEnvelopeSchema = z.object({
           /**
            * The roles Autopilot is recommending, in the order shown.
            *
-           * Counts alone said there were recommendations and gave the model no
-           * way to talk about one: "save the first Autopilot pick" resolved
-           * against nothing, and the assistant went searching the feed for a
-           * row that was already on screen. Same reason and same bounds as
+           * A count alone cannot resolve "save the first Autopilot pick" to a
+           * row. Same reason and same bounds as
            * `visibleApplications` — employer-authored strings, capped, and
            * carried because a name in a sentence has to resolve to an id.
            */
@@ -410,10 +392,8 @@ export const contextEnvelopeSchema = z.object({
     /**
      * Whether the Filters panel itself is showing.
      *
-     * "Open up filters" on a page whose panel was already open changed
-     * nothing and reported success, and the model had no way to know the
-     * panel's state, so it could neither say "it is already open" nor notice
-     * that nothing moved. Optional because only the Matches feed has a panel
+     * Lets the model say the panel is already open, and see that nothing moved.
+     * Optional because only the Matches feed has a panel
      * to report on.
      */
     trayOpen: z.boolean().optional(),
