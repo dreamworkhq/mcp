@@ -273,9 +273,7 @@ try {
   } else {
     // The bundled contracts must survive into the artifact: this tool's
     // outputSchema is generated from a canonical wire schema that only exists
-    // in the private package. `search_jobs` carried this check until 1.3.0
-    // removed it; `get_stats` is its successor canary: contract-derived from
-    // the same private package, with a distinctive `applications` group.
+    // in the private package.
     const getStats = tools.find((tool) => tool.name === "get_stats");
     if (!getStats?.outputSchema?.properties?.applications) {
       fail(

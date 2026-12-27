@@ -740,12 +740,12 @@ export const profilePreferencesSchema = responseComponent(
     locations: z.array(z.string()).optional(),
     /**
      * @deprecated Frozen legacy projection of the confirmed work preferences.
-     * Nothing writes it: the application-answers store stopped mirroring it in
-     * PON-3833, and `PUT`/`POST /profile` reject both keys with 400. Clients
-     * read a stated location from `applicationProfile.workPreferences` and
-     * fall back here only for a profile that carries no `applicationProfile`
-     * at all — 1,866 profiles on 2026-09-08. The keys go when that reaches
-     * zero; see `docs/LOCATION_ARCHITECTURE.md`.
+     * `PUT`/`POST /profile` reject both keys with 400; only the
+     * `repair:preferred-places` operator script can patch stored values.
+     * Clients read a stated location from `applicationProfile.workPreferences`
+     * and fall back here only when that group is missing or has no
+     * `preferredPlaces`. The keys can go when no profile needs the fallback; see
+     * `docs/LOCATION_ARCHITECTURE.md`.
      */
     preferredLocations: z.array(z.string()).optional(),
     /** @deprecated Structured companions of the frozen projection above. */
