@@ -86,7 +86,7 @@ const publishedDigest = z.object({
       }),
     )
     .describe(
-      "Roles Dreamwork sent the person since `since` (at most seven days back) by First Look email or a fresh-match alert, newest first, one per job (duplicate listings of the same job collapse), at most five. `listingId` works with get_job. Welcome, guest and Career Brief emails are not recorded here.",
+      "Roles Dreamwork sent the person since `since` (at most seven days back) by First Look email or a fresh-match alert, newest first, one per job (duplicate listings of the same job collapse), at most five. `listingId` works with get_job. Welcome and guest emails are not recorded here.",
     ),
   autopilot: z
     .object({
