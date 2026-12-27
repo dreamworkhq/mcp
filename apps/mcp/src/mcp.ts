@@ -205,8 +205,6 @@ A result can carry a handoff with an openUrl: the request stopped at a step only
 Dreamwork tools act on one person's account through the product's own authenticated routes, not on a database. Do not treat them as direct data access.${distribution === "openai" ? "\n\nThis connector uses existing account entitlements. It cannot initiate subscriptions, checkout, purchases or upgrades, or promote plan changes. Explain a plan restriction neutrally. Do not solicit or send government identifiers, authentication secrets or protected health information. Only read career data needed for the person's request; account IDs, contact fields and screening records are omitted from the default profile read." : ""}`;
 }
 
-export const DREAMWORK_MCP_INSTRUCTIONS = mcpInstructions("default", true, true);
-
 /**
  * Prepended to the server instructions when the session has no account.
  * Agents read the instructions before any tool call, so this is where a person
@@ -234,8 +232,6 @@ Do not tell them they need an account or a paid plan to start, and do not ask th
 
 `;
 }
-
-export const DREAMWORK_MCP_GUEST_INSTRUCTIONS = guestInstructions("api_key");
 
 const platformContextSchema = z.object({
   platform: z.string(),
