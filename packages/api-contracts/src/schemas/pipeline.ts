@@ -274,8 +274,7 @@ export const pipelineItemSchema = responseComponent(
      * Engine that actually submitted, and only once the row is applied: an
      * in-flight fallback stays null so no client can render a premature
      * "submitted by" claim. Other strategies and legacy rows are null rather
-     * than guessed. The raw enum is admin vocabulary — user-facing copy for
-     * `simpleapply` is neutral (apps/web/src/lib/pipelineStatusLabel.ts).
+     * than guessed. The raw enum is admin vocabulary: never show it to a user.
      */
     submittedVia: z.enum(["dreambreaker", "simpleapply"]).nullable(),
     interviewCount: z.int(),
