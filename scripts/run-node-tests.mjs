@@ -187,7 +187,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   let command;
   try {
     const parsed = parseNodeTestArgs(argv);
-    const shardFiles = await resolveWebShardFiles(env);
+    const shardFiles = parsed.runner === "tsx-web" ? await resolveWebShardFiles(env) : undefined;
     command = resolveNodeTestCommand(parsed, env, REPO_ROOT, { shardFiles });
   } catch (error) {
     console.error(`run-node-tests: ${error.message}`);
@@ -196,8 +196,10 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (env.DREAMWORK_TEST_TIMING_REPORT) {
     mkdirSync(dirname(env.DREAMWORK_TEST_TIMING_REPORT), { recursive: true });
   }
+  // The shard is spent here; tooling tests start their own runners.
+  const { DREAMWORK_TEST_SHARD: _shard, ...childEnv } = command.env;
   const child = spawn(command.command, command.args, {
-    env: command.env,
+    env: childEnv,
     stdio: "inherit",
     detached: process.platform !== "win32",
   });
