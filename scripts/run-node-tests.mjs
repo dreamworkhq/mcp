@@ -122,7 +122,7 @@ function literalNodeTestPath(file) {
 
 export async function resolveWebShardFiles(env = process.env, {
   plan,
-  discover = () => discoverWebTests(process.cwd()),
+  discover = () => discoverTestFiles(process.cwd(), [".test.ts", ".test.tsx"]),
 } = {}) {
   const parsed = parseShard(env.DREAMWORK_TEST_SHARD);
   if (!parsed) return undefined;
@@ -135,7 +135,7 @@ export async function resolveWebShardFiles(env = process.env, {
   });
 }
 
-function discoverWebTests(cwd) {
+export function discoverTestFiles(cwd, suffixes) {
   const files = [];
   const root = join(cwd, "src");
   const visit = (directory) => {
@@ -145,7 +145,7 @@ function discoverWebTests(cwd) {
         visit(full);
         continue;
       }
-      if (entry.name.endsWith(".test.ts") || entry.name.endsWith(".test.tsx")) {
+      if (suffixes.some((suffix) => entry.name.endsWith(suffix))) {
         files.push(relative(cwd, full).replaceAll("\\", "/"));
       }
     }

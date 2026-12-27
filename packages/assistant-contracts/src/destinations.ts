@@ -29,13 +29,6 @@ function wellFormed(value: string): string {
   );
 }
 
-/** Matches `URLSearchParams` (`application/x-www-form-urlencoded`) encoding. */
-function encodeQueryComponent(value: string): string {
-  return encodeURIComponent(wellFormed(value))
-    .replace(/[!'()~]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
-    .replace(/%20/g, "+");
-}
-
 /**
  * Fill a destination's path parameters and allowlisted query keys.
  * Returns `null` when a required path parameter (such as `listingId`) is empty.
@@ -58,17 +51,14 @@ export function resolveDestinationPath(
   });
   if (missing) return null;
 
-  const queryParts: string[] = [];
+  const query = new URLSearchParams();
   for (const key of DESTINATION_QUERY_KEYS[destination] ?? []) {
     if (consumed.has(key)) continue;
     const value = Object.hasOwn(params, key) ? params[key] : undefined;
-    if (value) {
-      queryParts.push(
-        `${encodeQueryComponent(key)}=${encodeQueryComponent(value)}`,
-      );
-    }
+    if (value) query.set(key, value);
   }
-  return queryParts.length > 0 ? `${resolved}?${queryParts.join("&")}` : resolved;
+  const search = query.toString();
+  return search ? `${resolved}?${search}` : resolved;
 }
 
 /**
