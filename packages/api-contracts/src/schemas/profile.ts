@@ -103,6 +103,27 @@ const EXPANDED_COUNTRY_CODES = [
   "UA", "UG", "UM", "US", "UY", "UZ", "VA", "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "XK", "YE", "YT", "ZA", "ZM", "ZW",
 ] as const;
 
+function addAuthorizationBasisIssues(
+  answer: { authorized: boolean; requiresSponsorship: boolean; basis: string },
+  unsponsoredBases: readonly string[],
+  context: z.RefinementCtx,
+): void {
+  if (answer.authorized !== (answer.basis !== "not_authorized")) {
+    context.addIssue({
+      code: "custom",
+      path: ["authorized"],
+      message: "Authorization answer contradicts its basis",
+    });
+  }
+  if (answer.requiresSponsorship && unsponsoredBases.includes(answer.basis)) {
+    context.addIssue({
+      code: "custom",
+      path: ["requiresSponsorship"],
+      message: "This authorization basis cannot require employer sponsorship",
+    });
+  }
+}
+
 const eligibilityCountrySchema = z
   .object({
     code: z
@@ -115,23 +136,7 @@ const eligibilityCountrySchema = z
   })
   .strict()
   .superRefine((answer, context) => {
-    if (answer.authorized !== (answer.basis !== "not_authorized")) {
-      context.addIssue({
-        code: "custom",
-        path: ["authorized"],
-        message: "Authorization answer contradicts its basis",
-      });
-    }
-    if (
-      answer.requiresSponsorship &&
-      LEGACY_UNSPONSORED_AUTHORIZATION_BASES.includes(answer.basis)
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["requiresSponsorship"],
-        message: "This authorization basis cannot require employer sponsorship",
-      });
-    }
+    addAuthorizationBasisIssues(answer, LEGACY_UNSPONSORED_AUTHORIZATION_BASES, context);
   });
 
 const applicationProfileWireSchema = z
@@ -213,23 +218,7 @@ const expandedEligibilityCountrySchema = z
   })
   .strict()
   .superRefine((answer, context) => {
-    if (answer.authorized !== (answer.basis !== "not_authorized")) {
-      context.addIssue({
-        code: "custom",
-        path: ["authorized"],
-        message: "Authorization answer contradicts its basis",
-      });
-    }
-    if (
-      answer.requiresSponsorship &&
-      EXPANDED_UNSPONSORED_AUTHORIZATION_BASES.includes(answer.basis)
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["requiresSponsorship"],
-        message: "This authorization basis cannot require employer sponsorship",
-      });
-    }
+    addAuthorizationBasisIssues(answer, EXPANDED_UNSPONSORED_AUTHORIZATION_BASES, context);
     if (answer.sponsorshipTiming && !answer.requiresSponsorship) {
       context.addIssue({
         code: "custom",
@@ -268,27 +257,35 @@ const expandedEligibilityObjectSchema = z
     countries: expandedCountriesSchema,
   })
   .strict();
-const expandedEligibilitySchema = expandedEligibilityObjectSchema.superRefine(
-  (eligibility, context) => {
-    if (!eligibility.citizenshipCountryCodes) return;
-    const citizenships = new Set(eligibility.citizenshipCountryCodes);
-    eligibility.countries.forEach((country, index) => {
-      if (country.basis === "citizen" && !citizenships.has(country.code)) {
-        context.addIssue({
-          code: "custom",
-          path: ["countries", index, "basis"],
-          message: "Citizen basis must match an explicit citizenship country",
-        });
-      }
-      if (citizenships.has(country.code) && country.basis !== "citizen") {
-        context.addIssue({
-          code: "custom",
-          path: ["countries", index, "basis"],
-          message: "Explicit citizenship must use citizen basis for the same country",
-        });
-      }
-    });
+function addCitizenshipBasisIssues(
+  eligibility: {
+    citizenshipCountryCodes?: string[];
+    countries?: { code: string; basis: string }[];
   },
+  context: z.RefinementCtx,
+): void {
+  if (!eligibility.citizenshipCountryCodes || !eligibility.countries) return;
+  const citizenships = new Set(eligibility.citizenshipCountryCodes);
+  eligibility.countries.forEach((country, index) => {
+    if (country.basis === "citizen" && !citizenships.has(country.code)) {
+      context.addIssue({
+        code: "custom",
+        path: ["countries", index, "basis"],
+        message: "Citizen basis must match an explicit citizenship country",
+      });
+    }
+    if (citizenships.has(country.code) && country.basis !== "citizen") {
+      context.addIssue({
+        code: "custom",
+        path: ["countries", index, "basis"],
+        message: "Explicit citizenship must use citizen basis for the same country",
+      });
+    }
+  });
+}
+
+const expandedEligibilitySchema = expandedEligibilityObjectSchema.superRefine(
+  addCitizenshipBasisIssues,
 );
 const expandedEligibilityPatchSchema = z
   .object({
@@ -299,26 +296,7 @@ const expandedEligibilityPatchSchema = z
   // Both halves in one patch replace the stored pair wholesale, so the
   // citizenship/basis contradiction is rejectable at the request boundary
   // (mirrors the API's eligibilityPatchSchema).
-  .superRefine((patch, context) => {
-    if (!patch.citizenshipCountryCodes || !patch.countries) return;
-    const citizenships = new Set(patch.citizenshipCountryCodes);
-    patch.countries.forEach((country, index) => {
-      if (country.basis === "citizen" && !citizenships.has(country.code)) {
-        context.addIssue({
-          code: "custom",
-          path: ["countries", index, "basis"],
-          message: "Citizen basis must match an explicit citizenship country",
-        });
-      }
-      if (citizenships.has(country.code) && country.basis !== "citizen") {
-        context.addIssue({
-          code: "custom",
-          path: ["countries", index, "basis"],
-          message: "Explicit citizenship must use citizen basis for the same country",
-        });
-      }
-    });
-  });
+  .superRefine(addCitizenshipBasisIssues);
 
 const expandedStructuredPlaceSchema = sharedComponent(
   z.object({
