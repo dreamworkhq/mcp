@@ -6,14 +6,15 @@ import { createMcpServer, type McpServerOptions } from "../src/mcp.js";
 
 interface Session extends McpServerOptions {
   token: string;
+  api?: ApiClient;
   request?: typeof fetch;
 }
 
 export async function withMcpClient<T>(
-  { token, request, ...options }: Session,
+  { token, api, request, ...options }: Session,
   run: (client: Client) => T | Promise<T>,
 ): Promise<T> {
-  const server = createMcpServer(new ApiClient("https://api.example.test", token), options);
+  const server = createMcpServer(api ?? new ApiClient("https://api.example.test", token), options);
   const client = new Client({ name: "test", version: "0.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const original = globalThis.fetch;

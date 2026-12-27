@@ -9,13 +9,16 @@ const pkgRoot = resolve(__dirname, "..");
 const stdioEntry = resolve(pkgRoot, "src", "stdio.ts");
 const tsxBin = resolve(pkgRoot, "node_modules", ".bin", "tsx");
 
-// A stdio MCP server MUST write only JSON-RPC frames to stdout. If the
-// entrypoint (or any dependency it loads) leaks non-protocol bytes onto
-// stdout, clients like Claude Desktop desync their line parser and hang on
-// tool calls. This drives the real entrypoint through an `initialize`
-// handshake and asserts every stdout line is a parseable JSON-RPC message —
-// all application logging must go to stderr.
-test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
+interface Frame {
+  id?: number;
+  result?: unknown;
+}
+
+async function runStdio(
+  clientName: string,
+  isDone: (stdout: string) => boolean,
+  afterInitialize?: (stdin: NodeJS.WritableStream) => Promise<void>,
+): Promise<{ stdout: string; stderr: string }> {
   let stdout = "";
   let stderr = "";
   await new Promise<void>((resolvePromise, rejectPromise) => {
@@ -29,10 +32,7 @@ test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
       shell: process.platform === "win32",
     });
 
-    // Generous bound: under `turbo test` this file runs alongside ten other
-    // test files, each potentially spawning its own tsx child, and a cold
-    // tsx compile of the MCP SDK + zod dependency graph competes for CPU.
-    // 15s was enough on an idle machine but flaked under parallel load.
+    // A cold tsx compile competes for CPU with the other test files.
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
       resolvePromise();
@@ -40,9 +40,7 @@ test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
 
     child.stdout.on("data", (d) => {
       stdout += d.toString();
-      // As soon as the initialize response lands, we have what we need —
-      // tear down promptly instead of waiting out the full timeout.
-      if (stdout.includes('"id":1') && stdout.includes('"result"')) {
+      if (isDone(stdout)) {
         clearTimeout(timer);
         child.kill("SIGKILL");
         resolvePromise();
@@ -66,12 +64,31 @@ test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
         params: {
           protocolVersion: "2024-11-05",
           capabilities: {},
-          clientInfo: { name: "regression-test", version: "0.0.0" },
+          clientInfo: { name: clientName, version: "0.0.0" },
         },
       }) + "\n";
-    child.stdin.write(initialize);
-    // Give the server time to respond, then let the timeout tear it down.
+    child.stdin.write(initialize, () => {
+      if (!afterInitialize || child.killed || child.exitCode !== null) return;
+      afterInitialize(child.stdin).catch((err) => {
+        clearTimeout(timer);
+        rejectPromise(err);
+      });
+    });
   });
+  return { stdout, stderr };
+}
+
+// A stdio MCP server MUST write only JSON-RPC frames to stdout. If the
+// entrypoint (or any dependency it loads) leaks non-protocol bytes onto
+// stdout, clients like Claude Desktop desync their line parser and hang on
+// tool calls. This drives the real entrypoint through an `initialize`
+// handshake and asserts every stdout line is a parseable JSON-RPC message —
+// all application logging must go to stderr.
+test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
+  const { stdout, stderr } = await runStdio(
+    "regression-test",
+    (out) => out.includes('"id":1') && out.includes('"result"'),
+  );
 
   const lines = stdout.split("\n").filter((line) => line.trim().length > 0);
   assert.ok(
@@ -97,7 +114,7 @@ test("stdio entrypoint keeps stdout free of non-JSON-RPC output", async () => {
   // The initialize response must have come back — proves the stream stayed
   // parseable end to end, not just that startup was silent.
   const sawInitializeResult = lines.some((line) => {
-    const msg = JSON.parse(line) as { id?: number; result?: unknown };
+    const msg = JSON.parse(line) as Frame;
     return msg.id === 1 && msg.result !== undefined;
   });
   assert.ok(
@@ -161,69 +178,20 @@ test("stdio accepts a max-size resume frame above the SDK's 10 MiB default", asy
   assert.ok(frame.length > 10 * 1024 * 1024);
   assert.ok(frame.length <= STDIO_MAX_BUFFER_SIZE);
 
-  let stdout = "";
-  let stderr = "";
-  await new Promise<void>((resolvePromise, rejectPromise) => {
-    const child = spawn(tsxBin, [stdioEntry], {
-      cwd: pkgRoot,
-      stdio: ["pipe", "pipe", "pipe"],
-      env: { ...process.env, DREAMWORK_API_KEY: "", JOBLESS_API_TOKEN: "" },
-      shell: process.platform === "win32",
-    });
-
-    const timer = setTimeout(() => {
-      child.kill("SIGKILL");
-      resolvePromise();
-    }, 60000);
-
-    const finish = () => {
-      clearTimeout(timer);
-      child.kill("SIGKILL");
-      resolvePromise();
-    };
-
-    child.stdout.on("data", (d) => {
-      stdout += d.toString();
-      const complete = stdout.split("\n").some((line) => {
+  const { stdout, stderr } = await runStdio(
+    "buffer-test",
+    (out) =>
+      out.split("\n").some((line) => {
         if (!line.trim()) return false;
         try {
-          const msg = JSON.parse(line) as { id?: number; result?: unknown };
+          const msg = JSON.parse(line) as Frame;
           return msg.id === 2 && msg.result !== undefined;
         } catch {
           return false;
         }
-      });
-      if (complete) finish();
-    });
-    child.stderr.on("data", (d) => (stderr += d.toString()));
-    child.on("error", (err) => {
-      clearTimeout(timer);
-      rejectPromise(err);
-    });
-    child.on("exit", () => {
-      clearTimeout(timer);
-      resolvePromise();
-    });
-
-    const initialize =
-      JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "initialize",
-        params: {
-          protocolVersion: "2024-11-05",
-          capabilities: {},
-          clientInfo: { name: "buffer-test", version: "0.0.0" },
-        },
-      }) + "\n";
-    child.stdin.write(initialize, () => {
-      if (child.killed || child.exitCode !== null) return;
-      writeAll(child.stdin, frame).catch((err) => {
-        clearTimeout(timer);
-        rejectPromise(err);
-      });
-    });
-  });
+      }),
+    (stdin) => writeAll(stdin, frame),
+  );
 
   assert.equal(
     stderr.includes("ReadBuffer exceeded maximum size"),
@@ -232,7 +200,7 @@ test("stdio accepts a max-size resume frame above the SDK's 10 MiB default", asy
   );
   const sawToolResult = stdout.split("\n").some((line) => {
     if (!line.trim()) return false;
-    const msg = JSON.parse(line) as { id?: number; result?: unknown };
+    const msg = JSON.parse(line) as Frame;
     return msg.id === 2 && msg.result !== undefined;
   });
   assert.ok(
