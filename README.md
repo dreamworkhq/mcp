@@ -1,5 +1,7 @@
 # Dreamwork MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-dreamworkhq-mcp-8bb8865c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-dreamworkhq-mcp-8bb8865c)
+
 ## Get started in Claude
 
 Add the [Dreamwork plugin](https://claude.ai/customize/plugins/id/e19f76f1-ad92-493d-b036-6827f261c21a%40anthropic-plugin-directory) to Claude
