@@ -265,7 +265,10 @@ export const browseListingsOutputSchema = z.object({
     .describe(
       "Matching listings counted up to 1,000 for a sorted walk; null for an unsorted walk, which is not counted.",
     ),
-  totalCapped: z.boolean().nullable(),
+  totalCapped: z
+    .boolean()
+    .nullable()
+    .describe("True when `total` is a minimum, not the full count."),
   /**
    * The clamped page size the API selected for this page: what the caller's
    * limit became after the plan cap. A sorted walk's next page starts after

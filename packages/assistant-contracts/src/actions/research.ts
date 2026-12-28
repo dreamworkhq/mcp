@@ -119,7 +119,7 @@ export const researchActions = [
     }),
     output: z.object({
       total: z.number().describe("Matching listings, counted up to 1,000."),
-      totalCapped: z.boolean(),
+      totalCapped: z.boolean().describe("True when more match than `total`: say at least that many."),
       page: z.number(),
       hasMore: z.boolean(),
       jobs: z.array(

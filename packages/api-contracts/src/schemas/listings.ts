@@ -132,12 +132,12 @@ export const listingsResponseSchema = responseComponent(
     total: z
       .int()
       .describe(
-        "Matching listings, counted up to a cap of 1000. When `totalCapped` is true this is the cap, not the true total.",
+        "Matching listings, counted up to a cap of 1000. When `totalCapped` is true this is a minimum, not the true total.",
       ),
     totalCapped: z
       .boolean()
       .describe(
-        "True when matches reached the 1000 cap, so `total` understates reality. Present so a client can render '1000+' rather than a wrong exact number.",
+        "True when `total` is a minimum: matches passed the 1000 cap, or the count ran too long and `total` covers the rows up to this page plus one. Present so a client can render '1000+' or '26+' rather than a wrong exact number.",
       ),
     pageSize: z
       .int()
