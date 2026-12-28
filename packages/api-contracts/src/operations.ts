@@ -36,6 +36,8 @@ import {
   applicationNeedsInfoDismissResponseSchema,
   applicationNeedsInfoInvalidAnswersSchema,
   applicationNeedsInfoResponseSchema,
+  savedIdKindSchema,
+  savedIdsResponseSchema,
 } from "./schemas/application-needs-info.js";
 import { attentionResponseSchema } from "./schemas/attention.js";
 import { applicationTimelineResponseSchema } from "./schemas/application-timeline.js";
@@ -2957,6 +2959,48 @@ export const operations: readonly OperationDescriptor[] = [
         description: "Structured resume parsing failed.",
         schema: errorResponseSchema,
       },
+    },
+  },
+  {
+    operationId: "getSavedIds",
+    method: "get",
+    path: "/profile/saved-ids",
+    fastifyPath: "/profile/saved-ids",
+    summary: "List saved IDs",
+    description:
+      "IDs the user typed on an application that other applications can use, as last two digits only.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    responses: {
+      "200": { description: "The saved IDs, or an empty list.", schema: savedIdsResponseSchema },
+      "401": unauthorized,
+    },
+  },
+  {
+    operationId: "deleteSavedId",
+    method: "delete",
+    path: "/profile/saved-ids/{kind}",
+    fastifyPath: "/profile/saved-ids/:kind",
+    summary: "Stop using a saved ID",
+    description:
+      "No later run uses the ID. Waiting applications that took it from another application ask for it again; a run already in progress can still send it. Applications the user typed it on keep it.",
+    tags: ["profile"],
+    auth: "user-session",
+    contractMaturity: "handler-verified",
+    parameters: [
+      {
+        name: "kind",
+        in: "path",
+        required: true,
+        description: "Kind of ID to stop using.",
+        schema: savedIdKindSchema,
+      },
+    ],
+    responses: {
+      "200": { description: "The saved IDs that remain.", schema: savedIdsResponseSchema },
+      "400": { description: "Unknown kind.", schema: validationErrorResponseSchema },
+      "401": unauthorized,
     },
   },
   {

@@ -110,6 +110,9 @@ export {
   applicationNeedsInfoInvalidAnswersSchema,
   applicationNeedsInfoQuestionSchema,
   applicationNeedsInfoResponseSchema,
+  savedIdsResponseSchema,
+  type SavedId,
+  type SavedIdsResponse,
 } from "./schemas/application-needs-info.js";
 export {
   ATTENTION_ITEM_KINDS,

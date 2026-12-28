@@ -178,3 +178,27 @@ export const applicationNeedsInfoDismissResponseSchema = responseComponent(
       "The application is canceled, as the cancel action cancels an in-flight one, and its open questions are closed.",
   },
 );
+
+export const savedIdKindSchema = sharedComponent(z.enum(["drivers_license_or_state_id"]), {
+  id: "SavedIdKind",
+  description: "The kind of ID an application form asked for.",
+});
+
+export const savedIdSchema = responseComponent(
+  z.object({
+    kind: savedIdKindSchema,
+    /** The last two digits of each number in use, newest first. A number under five digits has none. */
+    endings: z.array(z.string()),
+  }),
+  {
+    id: "SavedId",
+    description: "An ID the user typed that other applications can use. The number is never returned.",
+  },
+);
+export type SavedId = z.infer<typeof savedIdSchema>;
+
+export const savedIdsResponseSchema = responseComponent(
+  z.object({ savedIds: z.array(savedIdSchema) }),
+  { id: "SavedIdsResponse", description: "The IDs other applications can use now." },
+);
+export type SavedIdsResponse = z.infer<typeof savedIdsResponseSchema>;
