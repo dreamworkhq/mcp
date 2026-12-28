@@ -403,8 +403,10 @@ export const recommendedListingsResponseSchema = responseComponent(
      * because a pool is being built (`poolStatus: "pending"`, or an
      * `awaitRanked` request whose build has nothing to show). "fallback":
      * newest-first rows, not ranked. "refreshing": a ranked pool of an older
-     * profile version, which the rebuild replaces. "provisional" and the
-     * `awaitRanked` "building" are sent only when first-pass serving is on.
+     * profile version, or one built days ago, which the rebuild replaces. One
+     * built days ago is a single page: `totalAvailable` equals `count`.
+     * "provisional" and the `awaitRanked` "building" are sent only when
+     * first-pass serving is on.
      */
     ranking: z.enum([
       "final",
