@@ -187,7 +187,7 @@ export const savedIdKindSchema = sharedComponent(z.enum(["drivers_license_or_sta
 export const savedIdSchema = responseComponent(
   z.object({
     kind: savedIdKindSchema,
-    /** The last two digits of each number in use, newest first. A number under five digits has none. */
+    /** The last two digits of each number in use, newest first. Empty when one has under five digits. */
     endings: z.array(z.string()),
   }),
   {
