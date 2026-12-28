@@ -446,7 +446,7 @@ export const smsActivationCodeRequestSchema = requestComponent(z.strictObject({
 export const smsActivationCodeResponseSchema = responseComponent(z.object({
   status: z.enum(["created", "already_bound"]),
   code: z.string().nullable().describe("Canonical 8-character activation code (e.g. DW7K4M9P), or null when already_bound."),
-  displayCode: z.string().nullable().describe("Formatted code for display and prefilled messages (e.g. DW-7K4M9P), or null when already_bound."),
+  displayCode: z.string().nullable().describe("Formatted code for display and prefilled messages (e.g. dw7k4m9p), or null when already_bound."),
   expiresAt: isoDateTime.nullable(),
   senderHandle: z.string().nullable().describe("The address to text the code to: Dream's E.164 phone number or iMessage email. Null when the deployment has none configured."),
   alreadyBound: z.boolean(),
