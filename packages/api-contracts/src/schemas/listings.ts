@@ -183,6 +183,9 @@ const publicListingDetail = publicListingSchema.extend({
   isCanonical: z.boolean(),
   companyPageIndexable: z.boolean(),
   companySearchPromotionAllowed: z.boolean(),
+  publicPageHidden: z
+    .boolean()
+    .describe("True when guests and crawlers get a 410 for the public page of this job."),
   verifiedBenefits: z.array(
     z.object({
       kind: z.enum(["equity", "bonus", "healthcare"]),
@@ -245,6 +248,7 @@ export const listingDetailResponseSchema = responseComponent(
           companyLogoUrl: z.string().nullable(),
           isDreamwork500: z.boolean(),
           companyPageIndexable: z.boolean(),
+          publicPageHidden: z.boolean(),
           location: z.string().nullable(),
           remoteType: z.string().nullable(),
           sourceUrl: z.string().nullable(),

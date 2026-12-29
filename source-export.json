@@ -1,6 +1,6 @@
 {
   "version": "1.12.1",
-  "sourceCommit": "54a62fc1679091b8cbc847083eb55625e097a0be",
+  "sourceCommit": "43444beaab9cad5cb292134488f27a029011b12e",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
