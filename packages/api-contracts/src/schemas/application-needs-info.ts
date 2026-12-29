@@ -52,6 +52,8 @@ export const applicationNeedsInfoQuestionSchema = responseComponent(
      * and answers the same question on their other waiting applications.
      */
     profileFact: z.literal(true).optional(),
+    /** The answer is an ID number that other applications can use when the page says so. */
+    savedForReuse: z.literal(true).optional(),
   }),
   {
     id: "ApplicationNeedsInfoQuestion",
@@ -92,6 +94,8 @@ export const applicationNeedsInfoAnswerRequestSchema = requestComponent(
                 z.boolean(),
                 z.array(z.string().max(2_000)).max(100),
               ]),
+              /** Send it only when the person saw that this answer is saved for other applications. */
+              savedForReuse: z.literal(true).optional(),
             })
             .strict(),
         )
@@ -179,7 +183,7 @@ export const applicationNeedsInfoDismissResponseSchema = responseComponent(
   },
 );
 
-export const savedIdKindSchema = sharedComponent(z.enum(["drivers_license_or_state_id"]), {
+export const savedIdKindSchema = sharedComponent(z.enum(["drivers_license_or_state_id", "cpf", "pan"]), {
   id: "SavedIdKind",
   description: "The kind of ID an application form asked for.",
 });
