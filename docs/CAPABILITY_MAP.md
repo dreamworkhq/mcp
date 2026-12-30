@@ -98,7 +98,7 @@ exist.
 | `move_pipeline` | Record where a role actually stands by moving its card to another column. | Writes | Receipt, undo for 60s |
 | `parse_preferences_text` | Turn one sentence describing several preferences at once — "remote only, no crypto, AI-native companies" — into keys and apply them. | Writes | Receipt |
 | `prepare_applications` | Save and prepare materials for up to 10 roles in one call, one role after another: a role not yet saved is saved, then its tailored resume, cover letter and answers are written. | Writes | Receipt |
-| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. | Reads | The key alone |
+| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis and the employer's profile. | Reads | The key alone |
 | `remember_hypothesis` | Write down something you believe about the person but were not told outright — "seems to be moving from IC to management". | Writes | Receipt |
 | `replace_application_document` | Replace one application's resume or cover letter with a document the person edited themselves: their pasted text, or their file (PDF, DOCX, TXT or MD) as raw base64. | Writes | Receipt, undo for 900s |
 | `reply_to_recruiter` | Send a reply into an existing recruiter conversation, as the person. | Writes | Confirmation (explicit_verb, unambiguous_target) |
@@ -242,7 +242,7 @@ The web assistant and voice share 75 data actions. Each action's `messaging` pol
 | `move_pipeline` | Record where a role actually stands by moving its card to another column. | Runs | Runs | Runs |
 | `parse_preferences_text` | Turn one sentence describing several preferences at once — "remote only, no crypto, AI-native companies" — into keys and apply them. | Runs | Runs | Runs |
 | `prepare_applications` | Save and prepare materials for up to 10 roles in one call, one role after another: a role not yet saved is saved, then its tailored resume, cover letter and answers are written. | Runs | Runs | Runs |
-| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. | Runs | Runs | Runs |
+| `prepare_interview` | Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis and the employer's profile. | Runs | Runs | Runs |
 | `remember_hypothesis` | Write down something you believe about the person but were not told outright — "seems to be moving from IC to management". | Runs | Runs | Runs |
 | `reopen_application_materials` | Start a new editable revision of an application whose send FAILED, so its materials can be changed before a retry. | Runs | Runs | Runs |
 | `replace_application_document` | Replace one application's resume or cover letter with a document the person edited themselves: their pasted text, or their file (PDF, DOCX, TXT or MD) as raw base64. | Runs | Use `/dashboard` because this action requires a complete replacement document in the application editor | Use `/dashboard` because this action requires a complete replacement document in the application editor |

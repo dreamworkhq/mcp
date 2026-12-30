@@ -39,7 +39,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 
 | Tool | Risk | What it does |
 |------|------|--------------|
-| `analyze_fit` | read | Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps. |
+| `analyze_fit` | read | Returns a six-axis comparison (1-10) between what one role, saved or open on Dreamwork, asks for and what the account's resume shows, with the axes that meet the role and the gaps. |
 | `answer_application_questions` | consequential | Submits person-stated answers to an application's open questions against actionVersion and each requestRevision. |
 | `apply` | consequential | Submits one application to an employer under the account holder's name using the saved materials at expectedRevision. |
 | `cancel_apply` | cheap | Stops a queued or in-progress application when submission can still be prevented. |
@@ -86,7 +86,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 | `move_pipeline` | cheap | Moves one role's board card to the requested column using the account holder's reported state. |
 | `parse_preferences_text` | cheap | Parses a sentence describing job preferences, applies supported fields and returns applied values and unparsed fragments. |
 | `prepare_applications` | async | Saves and prepares materials for up to ten specified roles sequentially without submitting applications. |
-| `prepare_interview` | read | Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data. |
+| `prepare_interview` | read | Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it, and the employer's profile from Dreamwork's job data. |
 | `remember_hypothesis` | cheap | Stores an unconfirmed career hypothesis separately from established facts. |
 | `replace_application_document` | cheap | Replaces one application's resume or cover letter with the person's supplied text or raw-base64 PDF, DOCX, TXT or MD. |
 | `reply_to_recruiter` | consequential | Sends the supplied reply text to one existing recruiter conversation under the account holder's identity. |

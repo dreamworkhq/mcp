@@ -445,7 +445,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "analyze_fit",
-    purpose: "Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
+    purpose: "Returns a six-axis comparison (1-10) between what one role, saved or open on Dreamwork, asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
     calls: "POST /assistant/actions/analyze_fit",
   },
   {
@@ -750,7 +750,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "prepare_interview",
-    purpose: "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data.",
+    purpose: "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it, and the employer's profile from Dreamwork's job data.",
     calls: "POST /assistant/actions/prepare_interview",
   },
   {

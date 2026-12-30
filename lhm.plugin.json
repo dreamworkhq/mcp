@@ -105,7 +105,7 @@
     {
       "name": "analyze_fit",
       "title": "Analyze fit for a role",
-      "description": "Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
+      "description": "Returns a six-axis comparison (1-10) between what one role, saved or open on Dreamwork, asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2235,7 +2235,7 @@
     {
       "name": "prepare_interview",
       "title": "Prepare for an interview",
-      "description": "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data.",
+      "description": "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it, and the employer's profile from Dreamwork's job data.",
       "inputSchema": {
         "type": "object",
         "properties": {

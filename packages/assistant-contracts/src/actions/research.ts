@@ -204,12 +204,13 @@ export const researchActions = [
     carriesThirdPartyText: "listing",
     title: "Analyze fit for a role",
     description:
-      "Compare the person's resume with what one role asks for, on six axes scored 1-10 (experience depth, impact, skillset, domain, leadership, trajectory), with the axes where they are strong and where the role asks for more. The role has to be on their board: a listing they have not saved answers that it is not saved, and a link they pasted is imported with import_job first, which adds it to their board, so ask before doing that. The first analysis of a role takes a few seconds; `pending` means ask again. Explain gaps as what to address in the application or interview, never as a reason they cannot apply.",
+      "Compare the person's resume with what one role asks for, on six axes scored 1-10 (experience depth, impact, skillset, domain, leadership, trajectory), with the axes where they are strong and where the role asks for more. Works for a role on their board and for any open listing, and saves nothing; `saved` says which one it was. A link they pasted is imported with import_job first, which adds it to their board, so ask before doing that. The first analysis of a role takes a few seconds; `pending` means ask again. Explain gaps as what to address in the application or interview, never as a reason they cannot apply.",
     input: z.object({ jobId: roleIdInput }),
     output: z.object({
       jobId: z.string(),
       title: z.string(),
       company: z.string(),
+      saved: z.boolean().optional().describe("Whether the role is on their board."),
       fit: fitAnalysisSchema,
     }),
     authorization: { mode: "none" },
@@ -218,7 +219,7 @@ export const researchActions = [
     mcp: {
       expose: true,
       description:
-        "Returns a six-axis comparison (1-10) between what one saved role asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
+        "Returns a six-axis comparison (1-10) between what one role, saved or open on Dreamwork, asks for and what the account's resume shows, with the axes that meet the role and the gaps.",
       readOnlyHint: true,
       openWorldHint: false,
     },
@@ -232,7 +233,7 @@ export const researchActions = [
     carriesThirdPartyText: "listing",
     title: "Prepare for an interview",
     description:
-      "Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. You then write the prep yourself from it: the five or so questions this role's description makes likely, a gap from the fit analysis they should be ready to answer and how, one or two specifics about the employer worth bringing up, and two questions for them to ask. Ground every question in the description or the fit result, never in generic interview lists. When `fit` or `company` is `failed`, say that part could not be read rather than that none exists; when `company` is `ambiguous`, leave the employer out rather than guess. Offer it when a recruiter wants to book time or the role's status is Interviewing.",
+      "Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis and the employer's profile. You then write the prep yourself from it: the five or so questions this role's description makes likely, a gap from the fit analysis they should be ready to answer and how, one or two specifics about the employer worth bringing up, and two questions for them to ask. Ground every question in the description or the fit result, never in generic interview lists. When `fit` or `company` is `failed`, say that part could not be read rather than that none exists, or give the `reason` when there is one; when `company` is `ambiguous`, leave the employer out rather than guess. Offer it when a recruiter wants to book time or the role's status is Interviewing.",
     input: z.object({ jobId: roleIdInput }),
     output: z.object({
       role: z.object({
@@ -247,9 +248,9 @@ export const researchActions = [
         .discriminatedUnion("state", [
           z.object({ state: z.literal("ok"), analysis: fitAnalysisSchema }),
           z.object({ state: z.literal("not_saved") }),
-          z.object({ state: z.literal("failed") }),
+          z.object({ state: z.literal("failed"), reason: z.string().optional() }),
         ])
-        .describe("`not_saved`: the role is not on their board, so there is no analysis. `failed`: the read did not answer."),
+        .describe("`not_saved`: the role is not on their board and no analysis could be made for it, because it has closed or this connection can only read. `failed`: there is no analysis, and `reason` says why when it is known. `resume_required`: the account has no resume to compare. `daily_limit`: today's analyses of roles not on their board are used up, and tomorrow works."),
       company: z
         .discriminatedUnion("state", [
           z.object({ state: z.literal("ok"), profile: companySnapshotSchema }),
@@ -268,7 +269,7 @@ export const researchActions = [
     mcp: {
       expose: true,
       description:
-        "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it when the role is saved, and the employer's profile from Dreamwork's job data.",
+        "Returns the material for interview preparation for one role: the posting text, the account's fit analysis for it, and the employer's profile from Dreamwork's job data.",
       readOnlyHint: true,
       openWorldHint: false,
     },
