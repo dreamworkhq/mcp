@@ -332,6 +332,29 @@ type DreamworkToolRegistrar<Name extends string = string> = <
 
 type ToolName = ActionId | DirectToolName;
 
+/** The reads a host may draw with the job card. */
+const JOB_CARD_TOOLS = [
+  "browse_listings",
+  "get_job",
+  "get_listing",
+  "list_matches",
+] as const satisfies readonly ToolName[];
+
+/**
+ * MCP Apps metadata for one tool. Without `visibility` a host lets a card call
+ * the tool, so every tool, write or read, is for the model only.
+ */
+function jobCardMeta(name: string, readOnly: boolean, resourceUri: string) {
+  const drawn = (JOB_CARD_TOOLS as readonly string[]).includes(name);
+  if (drawn && !readOnly) throw new Error(`${name} writes, so it cannot have a job card`);
+  return {
+    ui: {
+      ...(drawn ? { resourceUri } : {}),
+      visibility: ["model"],
+    },
+  };
+}
+
 /**
  * Tools a session may call with no API key and no OAuth token.
  *
@@ -375,6 +398,7 @@ function createDreamworkToolRegistrar(
   authRejected: typeof AUTH_REQUIRED_MESSAGE,
   distribution: "default" | "openai" | "muse",
   offered: Set<string>,
+  jobCardUri: string | undefined,
 ): DreamworkToolRegistrar {
   return function registerDreamworkTool(name, definition) {
     if (PUBLIC_MCP_TOOL_NAMES.has(name) === definition.requiresAuth) {
@@ -442,6 +466,9 @@ function createDreamworkToolRegistrar(
             ? false
             : definition.annotations.destructiveHint,
         },
+        ...(jobCardUri === undefined
+          ? {}
+          : { _meta: jobCardMeta(name, definition.annotations.readOnlyHint, jobCardUri) }),
       },
       // The SDK's callback generics vary with the schema shape; `run` already
       // receives the schema-validated args, so a single localized cast keeps
@@ -663,6 +690,11 @@ export interface McpServerOptions {
    * `connector`, because its guest signs in through the host.
    */
   guestSignIn?: "api_key" | "connector";
+  /**
+   * The `ui://` resource that draws job results, served by the caller. Absent,
+   * no tool carries card metadata.
+   */
+  jobCardUri?: string;
 }
 
 const unreadReminderSchema = actionById("get_unread_reminders")?.output;
@@ -853,6 +885,7 @@ export function createMcpServer(
     options.authRequiredMessage ?? KEY_REJECTED_MESSAGE,
     muse ? "muse" : distribution,
     offered,
+    options.jobCardUri,
   );
 
   const registerDreamworkTool: DreamworkToolRegistrar<ToolName> = (name, definition) => {
