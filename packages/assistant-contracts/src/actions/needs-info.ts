@@ -41,6 +41,11 @@ const questionSchema = z.object({
   }),
 });
 
+/** The assistant's attestation that the values in a call are the person's own words. */
+export const statedByPersonInput = z
+  .literal(true)
+  .describe("The person gave every value here in this conversation. Never assumed.");
+
 const answerValueSchema = z.union([
   z.string().max(20_000),
   z.number(),
@@ -104,9 +109,7 @@ export const needsInfoActions = [
         )
         .min(1)
         .max(50),
-      statedByPerson: z
-        .literal(true)
-        .describe("The person gave every value here in this conversation. Never assumed."),
+      statedByPerson: statedByPersonInput,
     }),
     output: receiptSchema,
     authorization: {

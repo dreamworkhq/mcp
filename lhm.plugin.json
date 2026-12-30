@@ -538,7 +538,7 @@
     {
       "name": "edit_answer",
       "title": "Edit one application answer",
-      "description": "Revises one employer-question answer identified by questionId; other answers and documents remain unchanged. This edits application prose rather than the account's factual screening, work-authorization, compensation or availability settings.",
+      "description": "Revises one employer-question answer identified by questionId; other answers and documents remain unchanged. A written answer follows instruction. A question with fixed choices is set to choices, which must match the form's own options and replace the whole stored list, and only with statedByPerson:true, which attests that the person stated the answer; otherwise nothing changes and the options are returned so the person can say which is true. Work-authorization, sponsorship, compensation, availability and consent answers change only when the person states them. This edits this application, not the account's saved settings.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -552,6 +552,22 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 600
+          },
+          "choices": {
+            "description": "For a question with fixed choices: the exact option the person chose. When the question takes several, send the complete list that must remain, because it replaces the stored one. `Yes` or `No` for a yes/no question. Omit for a written answer.",
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "statedByPerson": {
+            "description": "Required for a question with fixed choices. The person gave every value here in this conversation. Never assumed.",
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -2445,6 +2461,11 @@
           },
           "question": {
             "description": "The answer's question text; required for `answers`.",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "questionId": {
+            "description": "The answer's question id, when the receipt carries one.",
             "type": "string",
             "maxLength": 2000
           },

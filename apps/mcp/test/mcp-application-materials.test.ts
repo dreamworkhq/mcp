@@ -112,12 +112,19 @@ test("application material read exposes draft edit targets without the rest of t
     generatedAnswer: "I built a fictional demo.\nIt used a queue.",
     type: "textarea",
   };
+  const choice = {
+    id: "synthetic-choice-question",
+    questionText: "Preferred setup?",
+    generatedAnswer: "Remote",
+    type: "select",
+    options: [{ label: "Remote" }, { label: "Hybrid" }],
+  };
   let draftAnswers: unknown = [{
     ...answer,
     approved: false,
     required: true,
     privateExtra: "not-a-draft-answer-field",
-  }];
+  }, choice];
   const request = async () => Response.json({
     ...materials(4),
     answers: draftAnswers,
@@ -129,7 +136,7 @@ test("application material read exposes draft edit targets without the rest of t
       arguments: { applicationId: APPLICATION_ID },
     });
     const result = await read();
-    const expected = { ...materials(4, null), answers: [answer] };
+    const expected = { ...materials(4, null), answers: [answer, choice] };
     assert.deepEqual(result.structuredContent, expected);
     assert.deepEqual(JSON.parse(firstText(result)), expected);
 

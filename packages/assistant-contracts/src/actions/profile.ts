@@ -3,6 +3,7 @@ import { defineAction } from "../action.js";
 import { ASSISTANT_EVENTS } from "../events.js";
 import { JOB_FUNCTIONS } from "../jobFunctions.js";
 import { receiptSchema } from "../receipt.js";
+import { statedByPersonInput } from "./needs-info.js";
 
 const workModeSchema = z.enum(["remote", "hybrid", "onsite"]);
 
@@ -676,11 +677,7 @@ export const profileActions = [
     input: z.object({
       answers: applicationAnswersSchema.optional(),
       contact: contactAnswersSchema.optional(),
-      statedByPerson: z
-        .literal(true)
-        .describe(
-          "The person gave every value here in this conversation. Never assumed.",
-        ),
+      statedByPerson: statedByPersonInput,
     }),
     output: z.object({
       receipt: receiptSchema,

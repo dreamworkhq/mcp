@@ -46,12 +46,16 @@ export const packAssetsRequestSchema = z.object({
   assets: z.array(packAssetSchema).min(1).max(3).optional(),
 });
 
-/** Draft answer fields needed to identify and review a scoped prose edit. */
+/** Draft answer fields needed to identify and review a scoped edit. */
 export const packDraftAnswerSchema = z.object({
   id: z.string(),
   questionText: z.string(),
   generatedAnswer: z.string(),
   type: z.string(),
+  options: z
+    .array(z.object({ label: z.string() }))
+    .nullish()
+    .describe("The form's own choices, when the question has fixed choices"),
 });
 
 export type PackDraftAnswer = z.infer<typeof packDraftAnswerSchema>;

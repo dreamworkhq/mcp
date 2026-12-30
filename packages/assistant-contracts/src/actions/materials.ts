@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineAction } from "../action.js";
 import { ASSISTANT_EVENTS } from "../events.js";
 import { receiptSchema } from "../receipt.js";
+import { statedByPersonInput } from "./needs-info.js";
 
 /**
  * The three assets a pack can contain, spelled as the pack generation request
@@ -471,11 +472,24 @@ export const materialsActions = [
     risk: "cheap",
     title: "Edit one application answer",
     description:
-      "Revise a single answer to one of the employer's application questions. `questionId` is the scope, so no other answer moves. Do NOT use it for the cover letter or the resume, which have their own actions, and do NOT change a factual screening answer here — work authorization, salary, start date live in the person's profile and change through `update_preferences`.",
+      "Revise a single answer to one of the employer's application questions. `questionId` is the scope, so no other answer moves; `get_application_materials` lists the ids. A question with fixed choices is set to the options in `choices`, never written by a model, and needs `statedByPerson: true`, which attests that the person stated that answer in this conversation. Without it, or when no option matches, nothing changes and the options come back: ask the person which one is true, never pick for them. A factual answer such as work authorization, sponsorship, salary, start date or a consent changes only when the person states it, never from their resume, the listing or a guess, and it changes this application alone; the standing answers live in their profile. Do NOT use it for the cover letter or the resume, which have their own actions.",
     input: z.object({
       applicationId: z.string(),
       questionId: z.string(),
       instruction: z.string().min(1).max(REFINE_INSTRUCTION_MAX_CHARS),
+      choices: z
+        .array(z.string().min(1).max(2_000))
+        .min(1)
+        .max(50)
+        .optional()
+        .describe(
+          "For a question with fixed choices: the exact option the person chose. When the question takes several, send the complete list that must remain, because it replaces the stored one. `Yes` or `No` for a yes/no question. Omit for a written answer.",
+        ),
+      statedByPerson: statedByPersonInput
+        .optional()
+        .describe(
+          "Required for a question with fixed choices. The person gave every value here in this conversation. Never assumed.",
+        ),
     }),
     output: editResult,
     authorization: { mode: "receipt", undoWindowMs: MATERIAL_UNDO_WINDOW_MS },
@@ -486,7 +500,7 @@ export const materialsActions = [
     mcp: {
       expose: true,
       description:
-        "Revises one employer-question answer identified by questionId; other answers and documents remain unchanged. This edits application prose rather than the account's factual screening, work-authorization, compensation or availability settings.",
+        "Revises one employer-question answer identified by questionId; other answers and documents remain unchanged. A written answer follows instruction. A question with fixed choices is set to choices, which must match the form's own options and replace the whole stored list, and only with statedByPerson:true, which attests that the person stated the answer; otherwise nothing changes and the options are returned so the person can say which is true. Work-authorization, sponsorship, compensation, availability and consent answers change only when the person states them. This edits this application, not the account's saved settings.",
       readOnlyHint: false,
       openWorldHint: false,
       destructiveHint: true,
@@ -556,6 +570,11 @@ export const materialsActions = [
         .max(2_000)
         .optional()
         .describe("The answer's question text; required for `answers`."),
+      questionId: z
+        .string()
+        .max(2_000)
+        .optional()
+        .describe("The answer's question id, when the receipt carries one."),
       text: z
         .string()
         .max(50_000)
@@ -592,7 +611,7 @@ export const materialsActions = [
     risk: "read",
     title: "Read what one application will send",
     description:
-      "Read what one application will actually send to this employer: which resume version is selected, whether the cover letter is included, whether a send in flight has locked it, and the `revision` every write against it quotes. Read it before changing those settings. It says whether each document exists and how long it is, never its text. Do NOT confuse it with the standing cover-letter setting, `get_preferences`' `coverLettersEnabled`, which applies to packs not yet written.",
+      "Read what one application will actually send to this employer: which resume version is selected, whether the cover letter is included, whether a send in flight has locked it, and the `revision` every write against it quotes. Read it before changing those settings. It says whether each document exists and how long it is, never its text, and lists the employer's questions with the ids and choices `edit_answer` takes. Do NOT confuse it with the standing cover-letter setting, `get_preferences`' `coverLettersEnabled`, which applies to packs not yet written.",
     input: z.object({
       applicationId: z.string(),
     }),
@@ -606,6 +625,16 @@ export const materialsActions = [
       locked: z
         .boolean()
         .describe("A send is in flight; nothing about it can be changed."),
+      questions: z
+        .array(
+          z.object({
+            id: z.string(),
+            question: z.string(),
+            type: z.string(),
+            options: z.array(z.string()).optional().describe("The first 30 choices."),
+          }),
+        )
+        .optional(),
     }),
     authorization: { mode: "none" },
     anchor: { route: "/dashboard", target: "pipeline.board" },
