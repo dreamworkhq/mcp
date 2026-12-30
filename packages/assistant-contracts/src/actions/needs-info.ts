@@ -115,6 +115,7 @@ export const needsInfoActions = [
     authorization: {
       mode: "command",
       requires: ["explicit_verb", "unambiguous_target"],
+      approves: "arguments",
     },
     anchor: { route: "/dashboard", target: "pipeline.row:<id>" },
     invalidates: ["pipeline"],

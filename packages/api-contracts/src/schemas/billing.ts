@@ -50,9 +50,34 @@ export const billingCheckoutRequestSchema = requestComponent(
   },
 );
 
+export const billingCheckoutPriceSchema = responseComponent(
+  z.object({
+    dueTodayCents: z.number().int().describe("What Stripe charges when the person confirms; 0 on a free trial."),
+    renewalCents: z.number().int().describe("What each later invoice charges, after a lasting discount."),
+    currency: z.string().describe("Lowercase ISO code."),
+  }),
+  {
+    id: "BillingCheckoutPrice",
+    description: "Read from the Stripe session that opens, in the currency's smallest unit.",
+  },
+);
+
+export type BillingCheckoutPrice = z.infer<typeof billingCheckoutPriceSchema>;
+
 export const billingCheckoutResponseSchema = responseComponent(
   z.object({
     url: z.url(),
+    sessionId: z
+      .string()
+      .min(1)
+      .max(255)
+      .optional()
+      .describe(
+        "Only for the iPhone app, which never sees the success page: the checkout session it confirms on POST /billing/checkout/confirm.",
+      ),
+    price: billingCheckoutPriceSchema
+      .optional()
+      .describe("Only for the iPhone app, which shows a price first and compares before it opens the page."),
     offerId: z
       .string()
       .optional()
@@ -244,6 +269,61 @@ export const billingDreamerUpgradePreviewSchema = responseComponent(
 );
 
 export type BillingDreamerUpgradePreview = z.infer<typeof billingDreamerUpgradePreviewSchema>;
+
+export const billingPlanSchema = responseComponent(
+  z.strictObject({
+    tier: z.enum(["pro", "dreamer"]),
+    interval: billingIntervalSchema,
+    amountCents: z
+      .int()
+      .positive()
+      .describe(
+        "What each invoice charges this account, in the currency's minor unit, after a discount that never ends.",
+      ),
+    currency: z.string().describe("Lowercase ISO currency code."),
+    trial: z
+      .strictObject({
+        days: z.int().positive().describe("Free days before the first charge."),
+        offerId: z
+          .string()
+          .describe("The offerId that checkout answers when it attached this trial."),
+        intent: z
+          .literal("apply_now")
+          .nullable()
+          .describe("Send it to checkout to get the trial. Null when checkout attaches the trial by itself."),
+      })
+      .nullable(),
+    opens: z
+      .enum(["checkout", "portal", "billing_page"])
+      .describe(
+        "How the person buys it: POST /billing/checkout, POST /billing/portal with flow subscription_update, or the website's /settings/billing page.",
+      ),
+  }),
+  {
+    id: "BillingPlan",
+    description: "One plan and term that this account can buy now, at the price it would pay.",
+  },
+);
+
+export type BillingPlan = z.infer<typeof billingPlanSchema>;
+
+export const billingPlansSchema = responseComponent(
+  z.strictObject({
+    webCheckout: z
+      .boolean()
+      .describe("Whether the iPhone app may open the website's checkout for this account."),
+    plans: z
+      .array(billingPlanSchema)
+      .describe("Empty while webCheckout is false, or when the account has nothing to buy."),
+  }),
+  {
+    id: "BillingPlans",
+    description:
+      "What the iPhone app may sell this account now. Released apps read it, so never rename a field.",
+  },
+);
+
+export type BillingPlans = z.infer<typeof billingPlansSchema>;
 
 export const billingTrialChoiceSchema = responseComponent(
   z.strictObject({

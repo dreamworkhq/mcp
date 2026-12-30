@@ -30,6 +30,7 @@ export const applyActions = [
     authorization: {
       mode: "command",
       requires: ["explicit_verb", "unambiguous_target", "reviewed_revision"],
+      approves: "sentence",
     },
     anchor: { route: "/dashboard", target: "pack.apply" },
     invalidates: ["pipeline", "application-usage"],
@@ -65,6 +66,7 @@ export const applyActions = [
     authorization: {
       mode: "command",
       requires: ["explicit_verb", "unambiguous_target"],
+      approves: "arguments",
     },
     anchor: { route: "/messages", target: "messages.thread:<id>" },
     invalidates: ["relay-threads"],
@@ -113,7 +115,7 @@ export const applyActions = [
        */
       offerId: z.string().nullable(),
     }),
-    authorization: { mode: "command", requires: ["explicit_verb"] },
+    authorization: { mode: "command", requires: ["explicit_verb"], approves: "arguments" },
     anchor: { route: "/billing", target: "billing.panel" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,

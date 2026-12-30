@@ -83,6 +83,7 @@ import {
   billingCheckoutErrorSchema,
   billingDreamerUpgradeErrorSchema,
   billingDreamerUpgradePreviewSchema,
+  billingPlansSchema,
   billingTrialDismissalRequestSchema,
   billingTrialDismissalResponseSchema,
   billingTrialIntervalRequestSchema,
@@ -709,7 +710,7 @@ export const operations: readonly OperationDescriptor[] = [
       },
       "401": unauthorized,
       "403": {
-        description: "Account cannot perform billing side effects.",
+        description: "The account cannot perform billing side effects, or the iPhone app asked while its checkout is off (billing_checkout_unavailable_in_app).",
         schema: billingCheckoutErrorSchema,
       },
       "404": {
@@ -728,6 +729,33 @@ export const operations: readonly OperationDescriptor[] = [
       "503": {
         description: "Billing provider unavailable or unconfigured.",
         schema: billingCheckoutErrorSchema,
+      },
+    },
+  },
+  {
+    operationId: "getBillingPlans",
+    method: "get",
+    path: "/billing/plans",
+    fastifyPath: "/billing/plans",
+    summary: "Read what the iPhone app may sell the caller, at the caller's price",
+    description:
+      "Read-only. Each plan and term the caller can buy now, priced by the rule checkout uses, with the trial checkout would attach. Amounts come from the active Stripe Prices and are cached for five minutes. A Pro subscriber gets the Dreamer plans their subscription can move to. Off unless `IOS_WEB_CHECKOUT_ENABLED` is set: `webCheckout` is then false, `plans` is empty and Stripe is not called.",
+    tags: ["billing"],
+    auth: "user-session",
+    contractMaturity: "documented",
+    responses: {
+      "200": {
+        description: "The plans, which can be none.",
+        schema: billingPlansSchema,
+      },
+      "401": unauthorized,
+      "404": {
+        description: "The account no longer exists.",
+        schema: errorResponseSchema,
+      },
+      "502": {
+        description: "Stripe could not be read. This never means that nothing is on sale.",
+        schema: errorResponseSchema,
       },
     },
   },

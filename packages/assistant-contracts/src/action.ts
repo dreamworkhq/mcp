@@ -40,6 +40,12 @@ export type ActionAuthorization =
       requires: ReadonlyArray<
         "explicit_verb" | "unambiguous_target" | "reviewed_revision"
       >;
+      /**
+       * What a yes covers. `sentence` when the act also follows a stored setting
+       * that the shown sentence states: if the sentence would now differ, the
+       * person is asked again. `arguments` when the arguments say it all.
+       */
+      approves: "arguments" | "sentence";
     };
 
 /**
