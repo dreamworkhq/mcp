@@ -120,7 +120,7 @@ export {
   type MatchSeniority,
   type WorkSetting,
 } from "./listingFilters.js";
-export { CHANNELS, sourceOf, type ChannelFacts, type SourceLabel } from "./channel.js";
+export { CHANNELS, POSTING_CLOSED_MESSAGE, sourceOf, type ChannelFacts, type SourceLabel } from "./channel.js";
 export { mcpFeedbackInputSchema, type McpFeedbackInput } from "./mcpFeedback.js";
 export {
   ASSISTANT_SOURCES,

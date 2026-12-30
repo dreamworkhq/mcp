@@ -2081,6 +2081,7 @@ export const operations: readonly OperationDescriptor[] = [
     parameters: [
       { name: "id", in: "path", required: true, description: "Listing UUID.", schema: uuidString },
       { name: "landingLinks", in: "query", required: false, description: "Send `true` to add `landingLinks` to a live listing's reply.", schema: z.string() },
+      { name: "checkOpen", in: "query", required: false, description: "Send `true` to ask the employer's page about a live listing and add `postingClosed` when the role is gone. Honored as on `GET /listings`.", schema: z.string() },
     ],
     responses: {
       "200": { description: "The listing, or where and why it moved.", schema: listingDetailResponseSchema },

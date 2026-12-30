@@ -1338,7 +1338,7 @@
     {
       "name": "get_listing",
       "title": "Get listing details",
-      "description": "Returns full details of a platform job listing identified by id. No login is required. url is the Dreamwork listing page; sourceUrl is the employer's direct posting.",
+      "description": "Returns full details of a platform job listing identified by id. No login is required. url is the Dreamwork listing page; sourceUrl is the employer's direct posting. postingClosed is true when the role is no longer open; tell the person rather than offering to save or apply.",
       "inputSchema": {
         "type": "object",
         "properties": {

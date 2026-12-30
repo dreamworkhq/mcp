@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { POSTING_CLOSED_MESSAGE } from "@jobless/assistant-contracts";
 import { firstText, withMcpClient } from "./session.js";
 
 async function callWithStub(
@@ -503,4 +504,75 @@ test("an add_jobs row without an id passes through unprojected rather than crash
 test("an add_jobs response without a jobs array passes through unchanged", async () => {
   const output = await callAddJobs({ count: 0 });
   assert.deepEqual(output, { count: 0 });
+});
+
+const WINDOW = { lastConfirmedAt: ISO, expiresAt: ISO };
+const CLOSED = { postingClosed: true, message: POSTING_CLOSED_MESSAGE };
+const PAGE = `https://www.dreamworkhq.com/job/${UUID_A}`;
+
+for (const { title, body, expected } of [
+  {
+    title: "a listing the employer closed since the last crawl",
+    body: { listing: PUBLIC_LISTING, postingClosed: true },
+    expected: { listing: { ...PUBLIC_LISTING, url: PAGE }, ...CLOSED },
+  },
+  {
+    title: "a listing its source has not confirmed lately",
+    body: { graceListing: { listing: PUBLIC_LISTING, reason: "source_cadence_grace", ...WINDOW } },
+    expected: {
+      graceListing: { listing: { ...PUBLIC_LISTING, url: PAGE }, reason: "source_cadence_grace", ...WINDOW },
+      ...CLOSED,
+    },
+  },
+  {
+    title: "a retired listing",
+    body: { tombstone: { listing: { id: UUID_A, title: "Staff Engineer" }, reason: "recent_source_miss", ...WINDOW } },
+    expected: {
+      tombstone: { listing: { id: UUID_A, title: "Staff Engineer", url: PAGE }, reason: "recent_source_miss", ...WINDOW },
+      ...CLOSED,
+    },
+  },
+  {
+    title: "an open listing",
+    body: { listing: PUBLIC_LISTING },
+    expected: { listing: { ...PUBLIC_LISTING, url: PAGE } },
+  },
+]) {
+  test(`get_listing on ${title} carries its Dreamwork page and says whether it closed`, async () => {
+    const result = await callWithStub("get_listing", { id: UUID_A }, { status: 200, body });
+    assert.deepEqual(JSON.parse(firstText(result)), expected);
+  });
+}
+
+test("get_listing reads a moved listing at its new id, and only an account asks for the live check", async () => {
+  for (const { token, query } of [{ token: "sk_test", query: "?checkOpen=true" }, { token: "", query: "" }]) {
+    const paths: string[] = [];
+    const request: typeof fetch = async (input) => {
+      const url = new URL(String(input));
+      paths.push(url.pathname + url.search);
+      return Response.json(
+        url.pathname.endsWith(UUID_B) ? { canonicalListingId: UUID_A } : { listing: PUBLIC_LISTING },
+      );
+    };
+    const result = await withMcpClient({ token, request }, (client) =>
+      client.callTool({ name: "get_listing", arguments: { id: UUID_B } }),
+    );
+    assert.deepEqual(JSON.parse(firstText(result)), {
+      canonicalListingId: UUID_A,
+      listing: { ...PUBLIC_LISTING, url: PAGE },
+    });
+    assert.deepEqual(paths, [`/listings/${UUID_B}${query}`, `/listings/${UUID_A}${query}`]);
+  }
+});
+
+test("get_listing still names a moved listing's new id when that listing cannot be read", async () => {
+  const request: typeof fetch = async (input) =>
+    String(input).includes(UUID_B)
+      ? Response.json({ canonicalListingId: UUID_A })
+      : Response.json({ error: "Listing not found" }, { status: 404 });
+  const result = await withMcpClient({ token: "sk_test", request }, (client) =>
+    client.callTool({ name: "get_listing", arguments: { id: UUID_B } }),
+  );
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(JSON.parse(firstText(result)), { canonicalListingId: UUID_A });
 });

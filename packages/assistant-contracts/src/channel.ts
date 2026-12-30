@@ -145,6 +145,9 @@ export const CHANNELS: Record<AssistantSource, ChannelFacts> = {
   },
 };
 
+/** What every channel answers when a person asks about a role its employer closed. */
+export const POSTING_CLOSED_MESSAGE = "That posting has closed.";
+
 /** For storage and telemetry. An action handler never calls it (`pnpm check:import-boundaries`). */
 export function sourceOf(label: SourceLabel | AssistantSource): AssistantSource {
   return typeof label === "string" ? label : SourceLabel.sourceOf(label);

@@ -5,6 +5,7 @@ import type {
 } from "@modelcontextprotocol/sdk/types.js";
 import {
   applicationMaterialsResponseSchema,
+  type listingDetailResponseSchema,
   listingInventoryResponseSchema,
   listingsResponseSchema,
   packDraftAnswerSchema,
@@ -20,6 +21,7 @@ import {
   mcpFeedbackInputSchema,
   toMcpToolDefinitions,
   ACTIONS,
+  POSTING_CLOSED_MESSAGE,
 } from "@jobless/assistant-contracts";
 import { z } from "zod";
 import {
@@ -75,6 +77,43 @@ function structuredJson(data: object): CallToolResult {
     // every call site fully typed by its canonical wire schema.
     structuredContent: data as Record<string, unknown>,
   };
+}
+
+type ListingBody = z.infer<typeof listingDetailResponseSchema>;
+
+/**
+ * One public listing, with its Dreamwork page beside the employer's link. A
+ * role that has closed says so in the words `get_job` uses. A signed-in read
+ * asks the employer's page first, and a moved listing is read at its new id.
+ */
+async function readListing(api: ApiClient, id: string): Promise<object> {
+  const check = api.isAuthenticated ? "?checkOpen=true" : "";
+  const read = (listingId: string) => api.get<ListingBody>(`/listings/${listingId}${check}`);
+  const first = await read(id);
+  let body = first;
+  if ("canonicalListingId" in first) {
+    try {
+      body = { ...first, ...(await read(first.canonicalListingId)) };
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      return first;
+    }
+  }
+  const closed = { postingClosed: true, message: POSTING_CLOSED_MESSAGE };
+  const withPage = <T extends { id: string }>(listing: T) => ({
+    ...listing,
+    url: dreamworkJobUrl(listing.id),
+  });
+  if ("graceListing" in body) {
+    const { graceListing } = body;
+    return { ...body, ...closed, graceListing: { ...graceListing, listing: withPage(graceListing.listing) } };
+  }
+  if ("tombstone" in body) {
+    const { tombstone } = body;
+    return { ...body, ...closed, tombstone: { ...tombstone, listing: withPage(tombstone.listing) } };
+  }
+  if (!("listing" in body)) return body;
+  return { ...body, ...(body.postingClosed ? closed : {}), listing: withPage(body.listing) };
 }
 
 /** Sanitized agent-visible failure: serialized text payload + `isError`. */
@@ -1504,27 +1543,11 @@ export function createMcpServer(
   registerDirectTool("get_listing", {
     title: "Get listing details",
     description:
-      "Returns full details of a platform job listing identified by id. No login is required. url is the Dreamwork listing page; sourceUrl is the employer's direct posting.",
+      "Returns full details of a platform job listing identified by id. No login is required. url is the Dreamwork listing page; sourceUrl is the employer's direct posting. postingClosed is true when the role is no longer open; tell the person rather than offering to save or apply.",
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: z.object({ id: z.uuid().describe("Listing ID") }),
     requiresAuth: false,
-    handler: async (args) => {
-      const body = await api.get<Record<string, unknown>>(
-        `/listings/${args.id}`,
-      );
-      // The route's payloads (`listing`, `tombstone`) carry no Dreamwork URL:
-      // they describe the record, and the person's page is derived from the
-      // id. Project it beside `sourceUrl` with the same shape browse_listings
-      // returns, so the agent reads one convention across both tools.
-      const listing = (body as { listing?: Record<string, unknown> }).listing;
-      if (!listing || typeof listing.id !== "string") {
-        return json(body);
-      }
-      return json({
-        ...body,
-        listing: { ...listing, url: dreamworkJobUrl(listing.id) },
-      });
-    },
+    handler: async (args) => json(await readListing(api, args.id)),
   });
 
   if (!muse) registerWorkflowPrompts(server, distribution, heldToolNames(distribution));

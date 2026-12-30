@@ -243,6 +243,7 @@ export {
 export {
   appliedLocationFilterSchema,
   appliedLocationSchema,
+  listingDetailResponseSchema,
   listingInventoryResponseSchema,
   listListingsQuery,
   listingsResponseSchema,

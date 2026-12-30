@@ -237,6 +237,12 @@ export const listingDetailResponseSchema = responseComponent(
         .describe(
           "Indexable landing pages that cover this listing, largest first. Present only when the request sends landingLinks=true; empty when none apply or the landing snapshot is unavailable.",
         ),
+      postingClosed: z
+        .literal(true)
+        .optional()
+        .describe(
+          "The employer has closed this role. Present only when the request sends checkOpen=true, the caller may start a check, and the check finds it gone.",
+        ),
       publicJobSeoContractVersion,
     }),
     z.object({ canonicalListingId: uuidString, publicJobSeoContractVersion }),
