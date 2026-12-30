@@ -55,6 +55,12 @@ export interface Anchor {
 }
 
 /**
+ * How long a held confirmation waits for the person's yes. The API expires the
+ * token by it, and the text a connected assistant reads states it.
+ */
+export const CONFIRMATION_TTL_MINUTES = 30;
+
+/**
  * React Query key prefixes the browser invalidates after the action succeeds.
  * A closed set: an action cannot invalidate a cache the dock does not know how
  * to reach.

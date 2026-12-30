@@ -19,6 +19,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import {
   ACTIONS,
+  CONFIRMATION_TTL_MINUTES,
   MESSAGING_SOURCES,
   messagingPolicyFor,
   type MessagingSource,
@@ -188,7 +189,7 @@ export function renderMcpToolsDoc(entries: readonly CatalogEntry[]): string {
     "",
     "One tool per capability in the assistant registry (`packages/assistant-contracts`), each called through `POST /assistant/actions/<id>`. The same registry drives the on-site assistant, so a tool and a spoken request run identical code: the same argument schema, the same authorization ladder, and one receipt row per act.",
     "",
-    "A `consequential` action does not run on the first call. It answers `held` with a summary and a `confirmationToken`; call it again with identical arguments plus that token to carry it out. The token lasts two minutes and is spent once.",
+    `A \`consequential\` action does not run on the first call. It answers \`held\` with a summary and a \`confirmationToken\`; call it again with identical arguments plus that token to carry it out. The token lasts ${CONFIRMATION_TTL_MINUTES} minutes and is spent once.`,
     "",
     "| Tool | Risk | What it does |",
     "|------|------|--------------|",

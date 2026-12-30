@@ -22,7 +22,7 @@ The profile page preselects all four scopes when a person creates a key, and the
 
 Key lifecycle is session-only: a key cannot read, create, or revoke keys, rotate the session token, or delete the account. Nor can it upgrade a subscription to Dreamer at list price (`POST /billing/upgrade-to-dreamer`) or end a free trial early (`POST /billing/start-pro-now`), which charge the card on file immediately. Those answer 403 `{"error":"session_required"}`.
 
-**Confirming an irreversible act:** the six consequential actions (`apply`, `answer_application_questions`, `set_autopilot`, `update_autopilot_settings`, `reply_to_recruiter`, `start_checkout`) do not run on their first call. They answer `held` with a summary of exactly what would happen and a `confirmationToken`. Show the summary to the person; if they agree, call the same tool again with identical arguments plus that token. A changed argument is held again with a fresh token and a fresh summary, so a "yes" can only ever authorize the act that was described. The token lasts two minutes and is spent once.
+**Confirming an irreversible act:** the six consequential actions (`apply`, `answer_application_questions`, `set_autopilot`, `update_autopilot_settings`, `reply_to_recruiter`, `start_checkout`) do not run on their first call. They answer `held` with a summary of exactly what would happen and a `confirmationToken`. Show the summary to the person; if they agree, call the same tool again with identical arguments plus that token. A changed argument is held again with a fresh token and a fresh summary, so a "yes" can only ever authorize the act that was described. The token lasts 30 minutes and is spent once.
 
 ---
 
@@ -35,7 +35,7 @@ Key lifecycle is session-only: a key cannot read, create, or revoke keys, rotate
 
 One tool per capability in the assistant registry (`packages/assistant-contracts`), each called through `POST /assistant/actions/<id>`. The same registry drives the on-site assistant, so a tool and a spoken request run identical code: the same argument schema, the same authorization ladder, and one receipt row per act.
 
-A `consequential` action does not run on the first call. It answers `held` with a summary and a `confirmationToken`; call it again with identical arguments plus that token to carry it out. The token lasts two minutes and is spent once.
+A `consequential` action does not run on the first call. It answers `held` with a summary and a `confirmationToken`; call it again with identical arguments plus that token to carry it out. The token lasts 30 minutes and is spent once.
 
 | Tool | Risk | What it does |
 |------|------|--------------|

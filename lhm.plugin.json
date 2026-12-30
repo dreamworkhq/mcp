@@ -194,7 +194,7 @@
             "description": "The person gave every value here in this conversation. Never assumed."
           },
           "confirmationToken": {
-            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts 30 minutes and is spent once.",
             "type": "string"
           }
         },
@@ -230,7 +230,7 @@
             "description": "The materials revision the person reviewed. A mismatch fences the send."
           },
           "confirmationToken": {
-            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts 30 minutes and is spent once.",
             "type": "string"
           }
         },
@@ -2383,7 +2383,7 @@
             "description": "The full reply text, as it will be sent."
           },
           "confirmationToken": {
-            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts 30 minutes and is spent once.",
             "type": "string"
           }
         },
@@ -2945,7 +2945,7 @@
             ]
           },
           "confirmationToken": {
-            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts 30 minutes and is spent once.",
             "type": "string"
           }
         },
@@ -3038,7 +3038,7 @@
             ]
           },
           "confirmationToken": {
-            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts 30 minutes and is spent once.",
             "type": "string"
           }
         },
@@ -3240,7 +3240,7 @@
             "type": "boolean"
           },
           "confirmationToken": {
-            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+            "description": "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts 30 minutes and is spent once.",
             "type": "string"
           }
         },

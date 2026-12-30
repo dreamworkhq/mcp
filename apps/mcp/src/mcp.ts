@@ -12,6 +12,7 @@ import {
   statsResponseSchema,
 } from "@jobless/api-contracts";
 import {
+  CONFIRMATION_TTL_MINUTES,
   actionById,
   dataActions,
   mcpFeedbackInputSchema,
@@ -518,7 +519,7 @@ const CONFIRMATION_TOKEN_INPUT = {
     .string()
     .optional()
     .describe(
-      "Echo the token from a previous `held` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts two minutes and is spent once.",
+      `Echo the token from a previous \`held\` result to carry out the act it described, and only after the person has seen that result's summary and agreed to it. Send identical arguments: the token is bound to the exact call it was issued for, so a changed argument is held again with a fresh token and a fresh summary. It lasts ${CONFIRMATION_TTL_MINUTES} minutes and is spent once.`,
     ),
 };
 
