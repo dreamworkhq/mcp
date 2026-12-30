@@ -30,7 +30,7 @@ export const applyActions = [
     authorization: {
       mode: "command",
       requires: ["explicit_verb", "unambiguous_target", "reviewed_revision"],
-      approves: "sentence",
+      approves: "documents",
     },
     anchor: { route: "/dashboard", target: "pack.apply" },
     invalidates: ["pipeline", "application-usage"],

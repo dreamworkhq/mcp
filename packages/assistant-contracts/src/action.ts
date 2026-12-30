@@ -43,9 +43,11 @@ export type ActionAuthorization =
       /**
        * What a yes covers. `sentence` when the act also follows a stored setting
        * that the shown sentence states: if the sentence would now differ, the
-       * person is asked again. `arguments` when the arguments say it all.
+       * person is asked again. `documents` adds the exact resume, file and letter
+       * of `applicationId` when an agent asks, because the person may not have
+       * them on screen. `arguments` when the arguments say it all.
        */
-      approves: "arguments" | "sentence";
+      approves: "arguments" | "sentence" | "documents";
     };
 
 /**
