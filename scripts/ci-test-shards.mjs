@@ -36,7 +36,8 @@ function hashBucket(file, count) {
 /**
  * Longest-processing-time packing. Each file is given to the shard whose
  * `workers`-wide makespan grows the least, which is how the two-core CI
- * runners actually spend the time.
+ * runners actually spend the time. A shard lists its longest file first, and
+ * the API runner starts files in that order.
  */
 export function balanceByMakespan(files, shardCount, workers = 2) {
   if (!Number.isInteger(shardCount) || shardCount < 1) {
@@ -82,14 +83,11 @@ export function balanceByMakespan(files, shardCount, workers = 2) {
     target.loads[worker] += durationMs;
     target.files.push(path);
   }
-  return shards.map((shard) => {
-    shard.files.sort();
-    return {
-      files: shard.files,
-      makespanMs: shard.loads.length === 0 ? 0 : Math.max(...shard.loads),
-      durationMs: shard.loads.reduce((total, load) => total + load, 0),
-    };
-  });
+  return shards.map((shard) => ({
+    files: shard.files,
+    makespanMs: shard.loads.length === 0 ? 0 : Math.max(...shard.loads),
+    durationMs: shard.loads.reduce((total, load) => total + load, 0),
+  }));
 }
 
 export function loadShardPlan(raw) {
