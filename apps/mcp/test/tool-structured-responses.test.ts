@@ -239,6 +239,12 @@ test("browse_listings pages with its own cursor and refuses it for another searc
     salary: "$200k",
     salaryMin: 180000,
     salaryMax: 220000,
+    // A guest, and an API older than these fields.
+    publicSalary: null,
+    employmentType: null,
+    appliesOnEmployerSite: null,
+    saved: null,
+    applied: null,
     postedAt: ISO,
     firstSeenAt: ISO,
     url: `https://www.dreamworkhq.com/job/${UUID_A}`,
@@ -541,6 +547,73 @@ for (const { title, body, expected } of [
   test(`get_listing on ${title} carries its Dreamwork page and says whether it closed`, async () => {
     const result = await callWithStub("get_listing", { id: UUID_A }, { status: 200, body });
     assert.deepEqual(JSON.parse(firstText(result)), expected);
+    assert.deepEqual(result.structuredContent, expected);
+  });
+}
+
+const CARD_FIELDS = {
+  publicSalary: { min: 60, max: 75, currency: "USD", period: "hour", isOte: false, disclosure: "source_provided" },
+  employmentType: "CONTRACT",
+  appliesOnEmployerSite: true,
+  saved: true,
+  applied: false,
+};
+
+const ROLE = {
+  id: UUID_A,
+  title: "Staff Engineer",
+  company: "Example Co",
+  location: null,
+  url: PAGE,
+  remote: null,
+  salary: null,
+  postedAt: null,
+  score: 0.7,
+  matchPercent: 82,
+  description: "Build it.",
+  eligible: null,
+  whyItMatches: [],
+  applicationId: null,
+  materialsReady: false,
+  sourceUrl: null,
+  pipelineStatus: "SAVED",
+  roleClosed: false,
+  importStatus: null,
+  importFailureReason: null,
+  ...CARD_FIELDS,
+};
+
+for (const distribution of ["default", "openai"] as const) {
+  test(`the ${distribution} endpoint carries what a job card draws`, async () => {
+    const listing = { ...PUBLIC_LISTING, ...CARD_FIELDS };
+    const request: typeof fetch = async (input) => {
+      const { pathname } = new URL(String(input));
+      if (pathname === "/assistant/actions/get_job") {
+        return Response.json({ status: "completed", output: { job: ROLE } });
+      }
+      return Response.json(
+        pathname === "/listings"
+          ? { listings: [listing], nextCursor: null, appliedLocation: null, locationFilter: null }
+          : { listing },
+      );
+    };
+    const [browse, one, role] = await withMcpClient({ token: "sk_test", request, distribution }, async (client) => {
+      // Listing the tools first makes the client check results against the advertised schema.
+      await client.listTools();
+      return [
+        await client.callTool({ name: "browse_listings", arguments: {} }),
+        await client.callTool({ name: "get_listing", arguments: { id: UUID_A } }),
+        await client.callTool({ name: "get_job", arguments: { jobId: UUID_A } }),
+      ];
+    });
+    const [row] = (browse!.structuredContent as { listings: object[] }).listings;
+    const { listing: detail } = one!.structuredContent as { listing: object };
+    const { job } = role!.structuredContent as { job: object };
+    for (const shown of [row!, detail, job]) {
+      for (const [key, value] of Object.entries(CARD_FIELDS)) {
+        assert.deepEqual((shown as Record<string, unknown>)[key], value, key);
+      }
+    }
   });
 }
 

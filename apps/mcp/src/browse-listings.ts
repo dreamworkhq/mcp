@@ -3,6 +3,7 @@ import {
   appliedLocationFilterSchema,
   listingInventoryResponseSchema,
   listingsResponseSchema,
+  publicSalarySchema,
   type PublicListing,
 } from "@jobless/api-contracts";
 import {
@@ -213,6 +214,26 @@ const browseListingSchema = z.object({
   salary: z.string().nullable(),
   salaryMin: z.int().nullable().describe("Bottom of the posted band, annual USD."),
   salaryMax: z.int().nullable().describe("Top of the posted band, annual USD."),
+  publicSalary: publicSalarySchema
+    .nullable()
+    .describe(
+      "The verified pay the job page shows. Null when there is none; `salary` can still hold the posting's unverified text.",
+    ),
+  employmentType: z.string().nullable(),
+  appliesOnEmployerSite: z
+    .boolean()
+    .nullable()
+    .describe(
+      "True when this employer takes applications only on its own site: Dreamwork cannot send one. Null when unknown.",
+    ),
+  saved: z
+    .boolean()
+    .nullable()
+    .describe("Whether the role is in the account's pipeline. Null without an account, or when that is unknown."),
+  applied: z
+    .boolean()
+    .nullable()
+    .describe("Whether the account applied to the role. Null as `saved` is."),
   postedAt: z.string().nullable(),
   firstSeenAt: z
     .string()
@@ -523,6 +544,11 @@ function project(listing: PublicListing): z.output<typeof browseListingSchema> {
     salary: listing.salary,
     salaryMin: listing.salaryMin,
     salaryMax: listing.salaryMax,
+    publicSalary: listing.publicSalary ?? null,
+    employmentType: listing.employmentType ?? null,
+    appliesOnEmployerSite: listing.appliesOnEmployerSite ?? null,
+    saved: listing.saved ?? null,
+    applied: listing.applied ?? null,
     postedAt: listing.postedAt,
     firstSeenAt: listing.firstSeenAt,
     // The Dreamwork page is the link the person gets by default; the direct

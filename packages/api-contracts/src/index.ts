@@ -268,6 +268,7 @@ export {
   sendHeldApplicationsResponseSchema,
   sendHeldApplicationsStopSchema,
   submissionStatusSchema,
+  publicSalarySchema,
 } from "./schemas/pipeline.js";
 export {
   applicationAnswersPatchRequestSchema,

@@ -1564,7 +1564,7 @@ export function createMcpServer(
     annotations: { readOnlyHint: true, openWorldHint: false },
     inputSchema: z.object({ id: z.uuid().describe("Listing ID") }),
     requiresAuth: false,
-    handler: async (args) => json(await readListing(api, args.id)),
+    handler: async (args) => structuredJson(await readListing(api, args.id)),
   });
 
   if (!muse) registerWorkflowPrompts(server, distribution, heldToolNames(distribution));

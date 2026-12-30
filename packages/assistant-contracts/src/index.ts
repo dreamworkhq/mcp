@@ -66,6 +66,7 @@ export {
   type MarketPulseOutput,
   type TopHiringCompaniesOutput,
 } from "./actions/market.js";
+export { publicSalarySchema } from "./actions/matches.js";
 
 export {
   contextEnvelopeSchema,

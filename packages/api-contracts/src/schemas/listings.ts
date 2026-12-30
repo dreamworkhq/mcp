@@ -2,6 +2,7 @@ import { z } from "zod";
 import { responseComponent } from "../registry.js";
 import { isoDateTime, uuidString } from "./common.js";
 import { landingLink, verifiedListingSalary } from "./job-landings.js";
+import { publicSalarySchema } from "./pipeline.js";
 
 /**
  * Listing wire contracts for the two product read surfaces:
@@ -24,6 +25,13 @@ const verifiedSalaryIsOte = z
   .nullable()
   .describe(
     "Verified pay type of a source-provided salary: true for OTE, false for base pay. Null when no verified verdict exists, including every estimate.",
+  );
+
+const listingPublicSalary = publicSalarySchema
+  .nullable()
+  .optional()
+  .describe(
+    "The pay the public job page shows, or null when the listing has none that is verified. Absent from an older API.",
   );
 
 /** Public browse listing card (`mapPublicListingRow` over the list select). */
@@ -72,6 +80,26 @@ export const publicListingSchema = responseComponent(
     aiRoleKind: z.string().nullable(),
     aiRoleConfidence: z.number().nullable(),
     aiRoleReason: z.string().nullable(),
+    publicSalary: listingPublicSalary,
+    employmentType: z.string().nullable().optional(),
+    appliesOnEmployerSite: z
+      .boolean()
+      .optional()
+      .describe(
+        "True when the employer takes applications only on its own site, so Dreamwork cannot send one.",
+      ),
+    saved: z
+      .boolean()
+      .nullable()
+      .optional()
+      .describe(
+        "True when the caller has the role in their pipeline. Present only on a checked read (`checkOpen`) by a verified account; null when the pipeline could not be read.",
+      ),
+    applied: z
+      .boolean()
+      .nullable()
+      .optional()
+      .describe("True when the caller applied to the role. Present and null as `saved` is."),
   }),
   {
     id: "PublicListing",
@@ -214,9 +242,7 @@ const publicListingDetail = publicListingSchema.extend({
     }),
   ),
   verifiedSalary: verifiedListingSalary.nullable(),
-  publicSalary: verifiedListingSalary
-    .extend({ disclosure: z.enum(["source_provided", "estimate"]) })
-    .nullable(),
+  publicSalary: publicSalarySchema.nullable(),
 });
 
 const publicJobSeoContractVersion = z.literal(2);
@@ -316,6 +342,7 @@ export const recommendedListingSchema = responseComponent(
     salaryLocalMin: z.int().nullable(),
     salaryLocalMax: z.int().nullable(),
     salaryIsOte: verifiedSalaryIsOte,
+    publicSalary: listingPublicSalary,
     department: z.string().nullable(),
     sourceUrl: z.string().nullable(),
     platform: z.string().nullable(),

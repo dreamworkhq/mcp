@@ -4,6 +4,18 @@ import { ASSISTANT_EVENTS } from "../events.js";
 import { MATCH_SENIORITIES, WORK_SETTINGS } from "../listingFilters.js";
 import { receiptSchema } from "../receipt.js";
 
+/** Restates `publicSalarySchema` in `@jobless/api-contracts`: this package stays zod-only. */
+export const publicSalarySchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  currency: z.string(),
+  period: z.string().describe('Pay unit, e.g. "year" or "hour".'),
+  isOte: z.boolean().describe("True for on-target earnings, false for base pay."),
+  disclosure: z
+    .enum(["source_provided", "estimate"])
+    .describe("Stated by the employer, or estimated by Dreamwork."),
+});
+
 const jobSummary = z.object({
   id: z.string(),
   title: z.string(),
@@ -30,6 +42,12 @@ const jobSummary = z.object({
    */
   remote: z.boolean().nullable(),
   salary: z.string().nullable(),
+  publicSalary: publicSalarySchema
+    .nullable()
+    .optional()
+    .describe(
+      "The verified pay the job page shows. Null when there is none; `salary` can still hold the posting's unverified text.",
+    ),
   postedAt: z.string().nullable(),
   /** Raw blended match score, 0-1. Empty when the role was never scored. */
   score: z.number().nullable(),
@@ -56,6 +74,7 @@ const jobSummary = z.object({
 export const matchedJobSchema = jobSummary.extend({
   /** The match percent the person sees, null when never scored. */
   matchPercent: z.int().nullable(),
+  employmentType: z.string().nullable().optional(),
   /** When Dreamwork first saw the posting; `addedAfter` compares this. */
   firstSeenAt: z.string().nullable(),
 });
