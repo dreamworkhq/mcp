@@ -649,7 +649,7 @@ const MUSE_WRITES = new Set([
 
 const MUSE_DESCRIPTIONS: Record<string, string> = {
   save_job: "Save one selected role. This may start drafting and counts against the save limit.",
-  analyze_fit: "Run and store a fit analysis for a saved role. Compare strengths and gaps.",
+  analyze_fit: "Run a fit analysis for an open role, saved or not, and store it when the role is saved. Compare strengths and gaps.",
   prepare_applications: "Save up to ten selected roles and prepare tailored resumes and cover letters. Defaults to both. Uses save or pack allowances. Report each result and poll get_pack_status. Never submits.",
   generate_pack: "Queue a resume and cover letter for a saved role. Uses one pack allowance and may replace existing drafts. Select assets to limit generation.",
   get_application_documents: "Retrieve short-lived private download links for a resume (PDF and DOCX) and cover letter (PDF). Check resume.source before calling it tailored and check coverLetter.included and present before promising a letter. Null links are unavailable. Do not share externally.",
