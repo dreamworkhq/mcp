@@ -1,6 +1,6 @@
 {
   "version": "1.12.1",
-  "sourceCommit": "c96f6f114ae894bceebac9f9e6f8eafd13d1fb70",
+  "sourceCommit": "da0692585087c5132d1eed71fc8b70fe01627825",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -124,6 +124,7 @@
     "packages/assistant-contracts/src/generate/intent.ts",
     "packages/assistant-contracts/src/generate/mcp.ts",
     "packages/assistant-contracts/src/generate/openai.ts",
+    "packages/assistant-contracts/src/generate/per-action.ts",
     "packages/assistant-contracts/src/handoff.ts",
     "packages/assistant-contracts/src/index.ts",
     "packages/assistant-contracts/src/jobFunctions.ts",

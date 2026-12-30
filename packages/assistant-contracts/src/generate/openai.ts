@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { ActionDefinition } from "../action.js";
 import { withCommandIntent } from "./intent.js";
+import { perAction } from "./per-action.js";
 
 export type JsonSchemaObject = Record<string, unknown>;
 
@@ -51,17 +52,19 @@ export interface OpenAiTool {
   strict: false;
 }
 
+const openAiTool = perAction((action): OpenAiTool => ({
+  type: "function",
+  name: action.id,
+  description: action.description,
+  parameters: withCommandIntent(
+    action,
+    toToolJsonSchema(action.input, `${action.id}.input`),
+  ),
+  strict: false,
+}));
+
 export function toOpenAiTools(
   actions: readonly ActionDefinition[],
 ): OpenAiTool[] {
-  return actions.map((action) => ({
-    type: "function",
-    name: action.id,
-    description: action.description,
-    parameters: withCommandIntent(
-      action,
-      toToolJsonSchema(action.input, `${action.id}.input`),
-    ),
-    strict: false,
-  }));
+  return actions.map(openAiTool);
 }

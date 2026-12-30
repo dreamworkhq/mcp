@@ -1,6 +1,7 @@
 import type { ActionDefinition } from "../action.js";
 import { withCommandIntent } from "./intent.js";
 import { type JsonSchemaObject, toToolJsonSchema } from "./openai.js";
+import { perAction } from "./per-action.js";
 
 /**
  * Gemini function declarations.
@@ -187,21 +188,22 @@ export function toGeminiSchema(
   return narrowed;
 }
 
+const geminiDeclaration = perAction((action): GeminiFunctionDeclaration => {
+  const parameters = toGeminiSchema(
+    withCommandIntent(
+      action,
+      toToolJsonSchema(action.input, `${action.id}.input`),
+    ),
+  );
+  return {
+    name: action.id,
+    description: action.description,
+    ...(parameters ? { parameters } : {}),
+  };
+});
+
 export function toGeminiTools(
   actions: readonly ActionDefinition[],
 ): GeminiTool[] {
-  const functionDeclarations = actions.map((action) => {
-    const parameters = toGeminiSchema(
-      withCommandIntent(
-        action,
-        toToolJsonSchema(action.input, `${action.id}.input`),
-      ),
-    );
-    return {
-      name: action.id,
-      description: action.description,
-      ...(parameters ? { parameters } : {}),
-    };
-  });
-  return [{ functionDeclarations }];
+  return [{ functionDeclarations: actions.map(geminiDeclaration) }];
 }
