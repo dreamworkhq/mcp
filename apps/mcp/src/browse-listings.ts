@@ -219,6 +219,12 @@ const browseListingSchema = z.object({
     .describe(
       "The verified pay the job page shows. Null when there is none; `salary` can still hold the posting's unverified text.",
     ),
+  postedPay: z
+    .string()
+    .nullable()
+    .describe(
+      "The employer's stated pay as the website's job list shows it, also when `publicSalary` is null. Null for an estimate or on-target earnings, and when no pay is shown.",
+    ),
   employmentType: z.string().nullable(),
   appliesOnEmployerSite: z
     .boolean()
@@ -545,6 +551,7 @@ function project(listing: PublicListing): z.output<typeof browseListingSchema> {
     salaryMin: listing.salaryMin,
     salaryMax: listing.salaryMax,
     publicSalary: listing.publicSalary ?? null,
+    postedPay: listing.postedPay ?? null,
     employmentType: listing.employmentType ?? null,
     appliesOnEmployerSite: listing.appliesOnEmployerSite ?? null,
     saved: listing.saved ?? null,

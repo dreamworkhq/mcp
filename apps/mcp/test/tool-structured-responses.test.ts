@@ -241,6 +241,7 @@ test("browse_listings pages with its own cursor and refuses it for another searc
     salaryMax: 220000,
     // A guest, and an API older than these fields.
     publicSalary: null,
+    postedPay: null,
     employmentType: null,
     appliesOnEmployerSite: null,
     saved: null,
@@ -593,7 +594,7 @@ for (const distribution of ["default", "openai"] as const) {
       }
       return Response.json(
         pathname === "/listings"
-          ? { listings: [listing], nextCursor: null, appliedLocation: null, locationFilter: null }
+          ? { listings: [{ ...listing, postedPay: "$60 - $75/hr" }], nextCursor: null, appliedLocation: null, locationFilter: null }
           : { listing },
       );
     };
@@ -609,6 +610,7 @@ for (const distribution of ["default", "openai"] as const) {
     const [row] = (browse!.structuredContent as { listings: object[] }).listings;
     const { listing: detail } = one!.structuredContent as { listing: object };
     const { job } = role!.structuredContent as { job: object };
+    assert.equal((row as Record<string, unknown>).postedPay, "$60 - $75/hr");
     for (const shown of [row!, detail, job]) {
       for (const [key, value] of Object.entries(CARD_FIELDS)) {
         assert.deepEqual((shown as Record<string, unknown>)[key], value, key);

@@ -81,6 +81,13 @@ export const publicListingSchema = responseComponent(
     aiRoleConfidence: z.number().nullable(),
     aiRoleReason: z.string().nullable(),
     publicSalary: listingPublicSalary,
+    postedPay: z
+      .string()
+      .nullable()
+      .optional()
+      .describe(
+        "The employer's stated pay as a job list prints it, also when `publicSalary` is null. Null for an estimate or on-target earnings, and when no pay is shown.",
+      ),
     employmentType: z.string().nullable().optional(),
     appliesOnEmployerSite: z
       .boolean()
