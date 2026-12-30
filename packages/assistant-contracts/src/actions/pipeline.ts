@@ -137,6 +137,7 @@ export const pipelineActions = [
         .optional(),
     }),
     authorization: { mode: "none" },
+    carriesThirdPartyText: "none",
     anchor: { route: "/dashboard", target: "pipeline.board" },
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,

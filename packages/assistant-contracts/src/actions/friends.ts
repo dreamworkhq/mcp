@@ -54,6 +54,7 @@ export const friendActions = [
       }),
     }),
     authorization: { mode: "none" },
+    carriesThirdPartyText: "none",
     invalidates: [],
     event: ASSISTANT_EVENTS.ACTION_COMPLETED,
     mcp: {

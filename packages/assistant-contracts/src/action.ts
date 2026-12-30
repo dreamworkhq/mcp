@@ -254,8 +254,11 @@ interface ActionDefinitionFields<
   /**
    * The result carries other text a stranger wrote: a posting, a company
    * profile or a form question, or a piece of recruiter mail in a wider read.
+   * `receipt` is our own record of an act: it can quote a form question, and also
+   * words Dream wrote, so a link in it is not a stranger's. Every read says
+   * which, and `none` when it holds names and titles at most.
    */
-  carriesThirdPartyText?: "listing" | "mail";
+  carriesThirdPartyText?: "listing" | "mail" | "receipt" | "none";
   anchor?: Anchor;
   invalidates: ReadonlyArray<InvalidationKey>;
   event: AssistantEventName;
@@ -290,14 +293,19 @@ type MessagingPolicyMatchesAuthorization<Definition> = Definition extends {
     ? { messaging: UncommandedMessagingPolicy }
     : unknown;
 
+type ReadDeclaresThirdPartyText<Definition> = Definition extends { kind: "data"; risk: "read" }
+  ? { carriesThirdPartyMail: true } | { carriesThirdPartyText: NonNullable<ActionDefinition["carriesThirdPartyText"]> }
+  : unknown;
+
 /**
  * Identity that preserves each definition's literal types, so `ACTIONS` is a
  * tuple whose member `id`s form a union and the API and web handler maps are
  * exhaustive `Record`s the compiler can check. It also refuses a text policy
- * the authorization cannot honour (`MessagingPolicyMatchesAuthorization`).
+ * the authorization cannot honour (`MessagingPolicyMatchesAuthorization`), and
+ * a read that does not say whether it returns a stranger's text.
  */
 export function defineAction<const Definition extends ActionDefinition>(
-  definition: Definition & MessagingPolicyMatchesAuthorization<Definition>,
+  definition: Definition & MessagingPolicyMatchesAuthorization<Definition> & ReadDeclaresThirdPartyText<Definition>,
 ): Definition {
   return definition;
 }
