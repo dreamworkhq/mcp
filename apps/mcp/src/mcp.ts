@@ -16,6 +16,7 @@ import {
   dataActions,
   mcpFeedbackInputSchema,
   toMcpToolDefinitions,
+  ACTIONS,
 } from "@jobless/assistant-contracts";
 import { z } from "zod";
 import {
@@ -342,6 +343,7 @@ function createDreamworkToolRegistrar(
   authRequired: typeof AUTH_REQUIRED_MESSAGE,
   authRejected: typeof AUTH_REQUIRED_MESSAGE,
   distribution: "default" | "openai" | "muse",
+  offered: Set<string>,
 ): DreamworkToolRegistrar {
   return function registerDreamworkTool(name, definition) {
     if (PUBLIC_MCP_TOOL_NAMES.has(name) === definition.requiresAuth) {
@@ -350,6 +352,7 @@ function createDreamworkToolRegistrar(
       );
     }
     if (distribution === "openai" && Object.hasOwn(OPENAI_WITHHELD_TOOLS, name)) return;
+    offered.add(name);
     type Args = Parameters<typeof definition.handler>[0];
     const run = async (args: Args): Promise<CallToolResult> => {
       if (!api.hasClientInfo) {
@@ -429,8 +432,41 @@ interface AssistantActionResponse {
   receipt?: unknown;
   output?: unknown;
   needsInput?: { token: string; summary: string; prompt: string };
-  error?: { code: string; message: string; nextStep?: string };
+  error?: { code: string; message: string; nextStep?: string; modelHint?: string };
   handoff?: { url: string; remaining: string };
+}
+
+/** Snake-case ids only: `apply` and `open` are also ordinary words. */
+const NAMED_IDS = /\b[a-z]+(?:_[a-z]+)+\b/gu;
+const KNOWN_TOOL_IDS: ReadonlySet<string> = new Set([
+  ...ACTIONS.map((action) => action.id),
+  ...PUBLIC_MCP_TOOL_NAMES,
+]);
+const COMMERCE_WORDS =
+  /\b(plans?|pric(?:e|es|ing)|paid|paywall\w*|billing|checkout|subscri\w+|upgrad\w+|trial)\b/iu;
+
+/**
+ * The API's advice to the model after a failure, when a connector may repeat it.
+ *
+ * It is written for Dreamwork's own assistant. A refusal about the plan sells
+ * one, an unreadable output names internal fields, and a hint may send the
+ * model to a tool this connection does not offer or to a fresh search the
+ * person did not ask for.
+ */
+function recoveryHint(
+  toolName: string,
+  error: AssistantActionResponse["error"],
+  offered: ReadonlySet<string>,
+): string | undefined {
+  const hint = error?.modelHint;
+  if (!hint || error.code === "action_paywalled" || error.code === "output_invalid") return undefined;
+  if (COMMERCE_WORDS.test(hint)) return undefined;
+  const elsewhere = (hint.match(NAMED_IDS) ?? []).some(
+    (id) =>
+      id !== toolName &&
+      (id === "list_matches" || (KNOWN_TOOL_IDS.has(id) && !offered.has(id))),
+  );
+  return elsewhere ? undefined : hint;
 }
 
 /**
@@ -777,6 +813,7 @@ export function createMcpServer(
   const notices = !muse && options.unreadNotices
     ? createUnreadNotices(api, options.unreadNotices)
     : null;
+  const offered = new Set<string>();
   const register = createDreamworkToolRegistrar(
     server,
     api,
@@ -784,6 +821,7 @@ export function createMcpServer(
     options.authRequiredMessage ?? AUTH_REQUIRED_MESSAGE,
     options.authRequiredMessage ?? KEY_REJECTED_MESSAGE,
     muse ? "muse" : distribution,
+    offered,
   );
 
   const registerDreamworkTool: DreamworkToolRegistrar = (name, definition) => {
@@ -857,6 +895,7 @@ export function createMcpServer(
           return heldResult(definition.name, response);
         }
         if (response.status === "failed") {
+          const howToProceed = recoveryHint(definition.name, response.error, offered);
           return errorResult({
             status: "failed",
             code: response.error?.code ?? "action_failed",
@@ -865,6 +904,7 @@ export function createMcpServer(
             ...(response.error?.nextStep
               ? { nextStep: response.error.nextStep }
               : {}),
+            ...(howToProceed ? { howToProceed } : {}),
           });
         }
 

@@ -128,6 +128,57 @@ test("a refused action keeps the route's code and next step as an error result",
   assert.match(failure.nextStep, /apply/);
 });
 
+async function howToProceed(
+  distribution: "default" | "openai",
+  name: string,
+  args: Record<string, unknown>,
+  code: string,
+  modelHint: string,
+) {
+  const result = await withMcpClient(
+    {
+      token: "sk_test",
+      distribution,
+      request: async () =>
+        Response.json({ status: "failed", error: { code, message: "It did not run.", modelHint } }),
+    },
+    (client) => client.callTool({ name, arguments: args }),
+  );
+  assert.equal(result.isError, true);
+  return JSON.parse(firstText(result)).howToProceed;
+}
+
+const APPLY_ARGS = { applicationId: APPLICATION_ID, expectedRevision: 3 };
+
+for (const distribution of ["default", "openai"] as const) {
+  test(`${distribution}: a failed action passes on advice whose tools are all offered`, async () => {
+    const advice =
+      "Nothing was sent. Call get_application_readiness, then save_application_answers, then retry apply once.";
+    assert.equal(
+      await howToProceed(distribution, "apply", APPLY_ARGS, "action_gated", advice),
+      advice,
+    );
+    const paging = "Call list_matches again without a cursor to start from the first page.";
+    assert.equal(
+      await howToProceed(distribution, "list_matches", { cursor: "stale" }, "action_invalid_args", paging),
+      paging,
+    );
+  });
+
+  test(`${distribution}: advice a connector cannot follow or may not give stays behind`, async () => {
+    const cases: [code: string, hint: string][] = [
+      ["action_paywalled", "Say what is blocked."],
+      ["output_invalid", "apply produced a result its registry entry does not describe: status: Invalid"],
+      ["action_failed", "This is the rollout gate. Do NOT send them to billing and do NOT offer an upgrade."],
+      ["action_failed", "Save its IANA zone with set_timezone, then set the reminder again."],
+      ["action_failed", "Say it closed, then name the strongest open role from list_matches in the same reply."],
+    ];
+    for (const [code, hint] of cases) {
+      assert.equal(await howToProceed(distribution, "apply", APPLY_ARGS, code, hint), undefined, hint);
+    }
+  });
+}
+
 test("a handed-off action keeps its declared result and adds the link the person finishes at", async () => {
   const handoffReceipt = {
     ...RECEIPT,

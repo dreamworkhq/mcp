@@ -79,9 +79,34 @@ function promotesPurchase(text: string): boolean {
     /\b(Pro|Dreamer|Ultra) (and|or|plan|plans)\b/u.test(text);
 }
 
+/**
+ * Actions whose own sentences can say that something needs a paid plan. Their text is Dreamwork's, never the person's
+ * career text, so only the sentence about a plan is left out and the rest of the answer stays.
+ */
+const PLAN_SENTENCE_ACTIONS: ReadonlySet<unknown> = new Set([
+  "get_application_readiness", "get_autopilot_settings", "get_autopilot_status", "get_usage", "save_application_answers",
+]);
+
+function withoutPlanSentences(value: unknown): unknown {
+  if (typeof value === "string") {
+    const sells = (text: string) => promotesPurchase(text) || /\bpaid plan\b/iu.test(text) || /\b(Pro|Dreamer|Ultra)\b/u.test(text);
+    if (!sells(value)) return value;
+    const kept = value.split(/(?<=[.;!?])\s+/u).filter(sentence => !sells(sentence)).join(" ");
+    return kept.replace(/;$/u, ".") || ENTITLEMENT_MESSAGE;
+  }
+  if (Array.isArray(value)) return value.map(withoutPlanSentences);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, field]) => [key, withoutPlanSentences(field)]));
+}
+
 function withheldActivity(value: unknown): boolean {
   return value !== null && typeof value === "object" &&
     WITHHELD_ACTION_IDS.has((value as { actionId?: unknown }).actionId as string);
+}
+
+/** An attention item whose one step is to renew a plan on the billing page. */
+function renewalItem(value: unknown): boolean {
+  return value !== null && typeof value === "object" && (value as { kind?: unknown }).kind === "plan_ended";
 }
 
 function safeText(text: string, errorContext = false): string {
@@ -92,7 +117,7 @@ function safeText(text: string, errorContext = false): string {
 
 function project(value: unknown, errorContext = false): unknown {
   if (typeof value === "string") return safeText(value, errorContext);
-  if (Array.isArray(value)) return value.filter(field => !withheldActivity(field)).map(field => project(field, errorContext));
+  if (Array.isArray(value)) return value.filter(field => !withheldActivity(field) && !renewalItem(field)).map(field => project(field, errorContext));
   if (value === null || typeof value !== "object") return value;
   const object = value as Record<string, unknown>;
   if (object.handoff && typeof object.handoff === "object") {
@@ -111,14 +136,15 @@ function project(value: unknown, errorContext = false): unknown {
     .map(([key, field]) => [key,
       planRefusal && key === "message" ? ENTITLEMENT_MESSAGE
         : withheld && key === "summary" ? WITHHELD_ACTIVITY_SUMMARY
-          : project(field, errorContext || key === "error")]));
+          : key === "summary" && PLAN_SENTENCE_ACTIONS.has(object.actionId) ? project(withoutPlanSentences(field), errorContext)
+            : project(field, errorContext || key === "error")]));
 }
 
 /** Applied only after canonical API decoding; text and structured data undergo the same projection. */
 export function openAiToolResult(name: string, result: CallToolResult): CallToolResult {
   const data = (value: unknown): unknown => {
     const projected = name === "get_profile" ? openAiProfileSchema.parse(value) : value;
-    return project(projected);
+    return project(PLAN_SENTENCE_ACTIONS.has(name) ? withoutPlanSentences(projected) : projected);
   };
   return {
     ...result,
