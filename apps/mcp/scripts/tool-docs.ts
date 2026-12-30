@@ -36,6 +36,11 @@ import {
 } from "@jobless/assistant-contracts";
 
 import { ApiClient } from "../src/client.js";
+import {
+  DIRECT_TOOLS,
+  type DirectTool,
+  type DirectToolName,
+} from "../src/direct-tools.js";
 import { createMcpServer, PUBLIC_MCP_TOOL_NAMES } from "../src/mcp.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -66,38 +71,6 @@ const CAPABILITY_MAP_START = "<!-- generated:capability-map:start -->";
 const CAPABILITY_MAP_END = "<!-- generated:capability-map:end -->";
 const TYPESCRIPT_START = "// generated:mcp-tools:start";
 const TYPESCRIPT_END = "// generated:mcp-tools:end";
-
-/**
- * The route each hand-written tool calls, for the agent-docs table.
- *
- * Registry actions need no entry: every one of them is
- * `POST /assistant/actions/<id>`. This map covers what is left, and rendering
- * throws when a hand-written tool is missing from it, so a new one cannot ship
- * undocumented.
- */
-const HAND_WRITTEN_ROUTES: Record<string, string> = {
-  add_contact: "POST /contacts",
-  add_jobs: "POST /jobs",
-  browse_listings: "GET /listings",
-  generate_outreach: "POST /outreach/generate",
-  generate_resume: "POST /applications/:id/resume",
-  get_application_materials: "GET /applications/:id/pack",
-  get_generated_resumes: "GET /applications/:id/resumes",
-  get_listing: "GET /listings/:id",
-  get_market_pulse: "GET /research/index + GET /research/layoffs",
-  get_platform_context: "MCP context",
-  get_top_hiring_companies: "GET /research/index",
-  get_profile: "GET /profile",
-  get_stats: "GET /stats",
-  get_upgrade_link: "GET /public/billing/upgrade-link",
-  list_contacts: "GET /contacts",
-  list_interviews: "GET /interviews",
-  reopen_application_materials: "POST /applications/:id/materials/reopen",
-  submit_feedback: "POST /public/mcp/feedback",
-  update_application_materials: "PATCH /applications/:id/materials",
-  update_profile: "PUT /profile",
-  upload_resume: "POST /profile/resume",
-};
 
 export interface CatalogEntry {
   name: string;
@@ -155,13 +128,7 @@ export async function buildCatalog(): Promise<CatalogEntry[]> {
       const fromRegistry = generated.has(tool.name);
       const calls = fromRegistry
         ? `POST /assistant/actions/${tool.name}`
-        : HAND_WRITTEN_ROUTES[tool.name];
-      if (!calls) {
-        throw new Error(
-          `${tool.name} is registered by hand and has no entry in HAND_WRITTEN_ROUTES ` +
-            "(apps/mcp/scripts/tool-docs.ts). Add the route it calls.",
-        );
-      }
+        : DIRECT_TOOLS[tool.name as DirectToolName].calls;
       return {
         name: tool.name,
         title: tool.title ?? tool.name,
@@ -200,7 +167,7 @@ export function renderMcpToolsDoc(entries: readonly CatalogEntry[]): string {
     "",
     "### Additional tools",
     "",
-    `Tools that call a product route directly, with no registry action behind them. These need no key: ${[...GUEST_TOOLS].sort().map((name) => `\`${name}\``).join(", ")}.`,
+    `Tools that call a product route directly instead of through the registry. These need no key: ${[...GUEST_TOOLS].sort().map((name) => `\`${name}\``).join(", ")}.`,
     "",
     "| Tool | Calls | What it does |",
     "|------|-------|--------------|",
@@ -235,7 +202,7 @@ export function renderReadmeTools(entries: readonly CatalogEntry[]): string {
     "",
     names(registry),
     "",
-    "**Direct product tools:** routes with no registry action behind them.",
+    "**Direct product tools:** each calls one product route instead of a registry action.",
     "",
     names(keyed),
     "",
@@ -290,6 +257,12 @@ function withheldRow(row: WithheldCapabilityRow | OpenAiWithheldCapabilityRow): 
   return `| \`${row.id}\` | ${firstSentence(row.description)} | ${why} |`;
 }
 
+function directToolRow([name, tool]: [string, DirectTool]): string {
+  const action = tool.closestAction ? `\`${tool.closestAction}\`` : "None";
+  const only = tool.only ? ` Registered for the ${tool.only} distribution alone.` : "";
+  return `| \`${name}\` | \`${tool.calls}\` | ${action} | \`${tool.reason}\`: ${tool.note}${only} |`;
+}
+
 const chatNames: Record<MessagingSource, string> = {
   sms: "SMS / iMessage",
   telegram: "Telegram",
@@ -326,12 +299,13 @@ function messagingRow(row: MessagingCapabilityRow): string {
 
 /**
  * The whole registry as two tables, split by whether a person's own agent can
- * reach the capability. Every action appears in exactly one of them. A third
- * table names the MCP capabilities the OpenAI distribution leaves out, and a
- * fourth compares the data actions in the web assistant and linked chats.
+ * reach the capability. Every action appears in exactly one of them. The other
+ * tables name the connector tools that skip the registry, the capabilities the
+ * OpenAI distribution leaves out, and what linked chats may run.
  */
 export function renderCapabilityMap(): string {
   const { overMcp, inAppOnly, notOnOpenAi, messaging } = toCapabilityMap(ACTIONS);
+  const directTools = Object.entries<DirectTool>(DIRECT_TOOLS);
 
   return [
     CAPABILITY_MAP_START,
@@ -352,6 +326,14 @@ export function renderCapabilityMap(): string {
     "| Capability | What it does | Why it is not on MCP |",
     "|------------|--------------|----------------------|",
     ...inAppOnly.map(withheldRow),
+    "",
+    "## Connector tools outside the registry",
+    "",
+    `${directTools.length} MCP tools call a product route themselves, so a rule that lives in a shared action does not reach them. Each says why in \`apps/mcp/src/direct-tools.ts\`. The compiler refuses a new tool name with no entry there. A tool that reuses the id of an action withheld from MCP compiles without one, and \`apps/mcp/test/tool-catalog.test.ts\` fails instead. Before changing how an action behaves, look for it under "Closest action".`,
+    "",
+    "| Tool | Calls | Closest action | Why it does not run through an action |",
+    "|------|-------|----------------|---------------------------------------|",
+    ...directTools.map(directToolRow),
     "",
     "## Not in the OpenAI distribution",
     "",

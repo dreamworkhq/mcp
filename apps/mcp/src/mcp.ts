@@ -14,6 +14,8 @@ import {
 import {
   CONFIRMATION_TTL_MINUTES,
   actionById,
+  isActionId,
+  type ActionId,
   dataActions,
   mcpFeedbackInputSchema,
   toMcpToolDefinitions,
@@ -30,6 +32,7 @@ import {
   dreamworkPrivateJobUrl,
 } from "./browse-listings.js";
 import { ApiClient, ApiError, AuthRequiredError } from "./client.js";
+import type { DirectToolName } from "./direct-tools.js";
 import {
   fetchMarketPulse,
   fetchTopHiringCompanies,
@@ -297,10 +300,14 @@ interface DreamworkToolDefinition<InputShape extends z.ZodRawShape> {
   ) => Promise<CallToolResult>;
 }
 
-type DreamworkToolRegistrar = <InputShape extends z.ZodRawShape>(
-  name: string,
+type DreamworkToolRegistrar<Name extends string = string> = <
+  InputShape extends z.ZodRawShape,
+>(
+  name: Name,
   definition: DreamworkToolDefinition<InputShape>,
 ) => void;
+
+type ToolName = ActionId | DirectToolName;
 
 /**
  * Tools a session may call with no API key and no OAuth token.
@@ -815,7 +822,7 @@ export function createMcpServer(
     ? createUnreadNotices(api, options.unreadNotices)
     : null;
   const offered = new Set<string>();
-  const register = createDreamworkToolRegistrar(
+  const register: DreamworkToolRegistrar<ToolName> = createDreamworkToolRegistrar(
     server,
     api,
     notices,
@@ -825,7 +832,7 @@ export function createMcpServer(
     offered,
   );
 
-  const registerDreamworkTool: DreamworkToolRegistrar = (name, definition) => {
+  const registerDreamworkTool: DreamworkToolRegistrar<ToolName> = (name, definition) => {
     if (muse) {
       if (!MUSE_READS.has(name) && !MUSE_WRITES.has(name)) return;
       if (definition.annotations.readOnlyHint !== MUSE_READS.has(name)) {
@@ -835,19 +842,14 @@ export function createMcpServer(
     register(name, definition);
   };
 
-  // One tool per exposed data action, generated from
-  // `packages/assistant-contracts`, the same registry the site assistant and
-  // the agent docs are generated from. The action id IS the tool name, the
-  // action's own Zod input IS the tool's input, and the handler is one call to
-  // `POST /assistant/actions/:id`, which runs the act through the executor,
-  // the authorization ladder, and the receipt ledger. There are no
-  // hand-written tool definitions here: a capability lands in the registry or
-  // it does not exist.
+  // One tool per exposed data action. The action id IS the tool name, its Zod
+  // input IS the tool's input, and `POST /assistant/actions/:id` runs it
+  // through the executor, the authorization ladder and the receipt ledger.
   for (const definition of toMcpToolDefinitions(dataActions, distribution)) {
     const action = actionById(definition.name);
     // `toMcpToolDefinitions` projects the very registry `actionById` reads, so
     // this cannot miss. The guard exists because the compiler cannot know it.
-    if (!action) continue;
+    if (!action || !isActionId(definition.name)) continue;
 
     const held = action.authorization.mode === "command";
     const outputSchema = definition.outputSchema;
@@ -935,8 +937,11 @@ export function createMcpServer(
     });
   }
 
+  // The rest call a product route themselves. `direct-tools.ts` says why each does.
+  const registerDirectTool: DreamworkToolRegistrar<DirectToolName> =
+    registerDreamworkTool;
 
-  registerDreamworkTool("get_platform_context", {
+  registerDirectTool("get_platform_context", {
     title: "Get platform context",
     description:
       "Returns Dreamwork's job-search, pipeline, resume-tailoring, application, outreach and interview capabilities, plus its product context.",
@@ -955,7 +960,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("add_jobs", {
+  registerDirectTool("add_jobs", {
     title: "Add job manually",
     description:
       "Adds a job to the account's private pipeline using title, company and optional description and URL. For eligible accounts, a new job can also create and queue its application materials, using pack allowance. No application is submitted.",
@@ -996,7 +1001,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("get_application_materials", {
+  registerDirectTool("get_application_materials", {
     title: "Get application materials",
     description:
       "Returns one account-owned application's resume and cover-letter materials plus draft employer-question answers with IDs, labels, current text and input type. Materials include default and tailored resume contents, selected variant, inclusion, lock state and the revision apply expects. Rendered resume PDFs are not included (pdfBase64 is null); get_application_documents returns download links for the files this application will send.",
@@ -1033,7 +1038,7 @@ export function createMcpServer(
     },
   });
 
-  registerDreamworkTool("update_application_materials", {
+  registerDirectTool("update_application_materials", {
     title: "Update application materials",
     description:
       "Updates an application's resume selection, resume or cover-letter contents or inclusion. expectedRevision is the revision get_application_materials last returned; a locked application or a revision that has since changed is refused.",
@@ -1089,7 +1094,7 @@ export function createMcpServer(
     },
   });
 
-  registerDreamworkTool("reopen_application_materials", {
+  registerDirectTool("reopen_application_materials", {
     title: "Edit materials for a safe retry",
     description:
       "Opens a new editable material revision for a failed or skipped application, and only once Dreamwork has established that the earlier attempt cannot still submit. Any other application is refused.",
@@ -1121,7 +1126,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("generate_resume", {
+  registerDirectTool("generate_resume", {
     title: "Generate tailored resume",
     description:
       "Generates a tailored resume for the specified account-owned application and returns it. An application that already has a tailored resume returns that one unchanged, with cached true. This does not submit an application.",
@@ -1139,7 +1144,7 @@ export function createMcpServer(
       json(await api.post(`/applications/${args.applicationId}/resume`, {})),
   });
 
-  registerDreamworkTool("get_generated_resumes", {
+  registerDirectTool("get_generated_resumes", {
     title: "Get generated resumes",
     description:
       "Returns tailored resumes generated for the specified account-owned application. Rendered PDFs are not included (pdfBase64 is null).",
@@ -1153,7 +1158,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("add_contact", {
+  registerDirectTool("add_contact", {
     title: "Add contact",
     description:
       "Adds a recruiter or referrer contact to the account using the supplied contact details.",
@@ -1173,7 +1178,7 @@ export function createMcpServer(
     handler: async (args) => json(await api.post("/contacts", args)),
   });
 
-  registerDreamworkTool("list_contacts", {
+  registerDirectTool("list_contacts", {
     title: "List contacts",
     description:
       "Returns the account's saved recruiter and referrer contacts, optionally filtered by company.",
@@ -1190,7 +1195,7 @@ export function createMcpServer(
     },
   });
 
-  registerDreamworkTool("generate_outreach", {
+  registerDirectTool("generate_outreach", {
     title: "Generate outreach email",
     description:
       "Generates a personalized outreach-email draft for the specified contact and job. No email is sent by this call.",
@@ -1209,7 +1214,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("get_profile", {
+  registerDirectTool("get_profile", {
     title: "Get profile",
     description:
       "Returns the authenticated account's profile, resume text, preferences and profileIdentityVersion snapshot. resumeUrl is null when the stored resume file is inline rather than a link; resumeText carries its contents.",
@@ -1227,7 +1232,7 @@ export function createMcpServer(
       ),
   });
 
-  registerDreamworkTool("update_profile", {
+  registerDirectTool("update_profile", {
     title: "Update profile",
     description:
       "Updates profile text fields such as name, email, phone and tone. Identity-bound changes require profileIdentityVersion matching the current profile snapshot. It does not upload a resume file; upload_resume does.",
@@ -1286,7 +1291,7 @@ export function createMcpServer(
     },
   });
 
-  if (muse) registerDreamworkTool("get_resume_version", {
+  if (muse) registerDirectTool("get_resume_version", {
     title: "Read resume version",
     description: "Read the current profile identity version before replacing the main resume.",
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -1298,7 +1303,7 @@ export function createMcpServer(
     },
   });
 
-  registerDreamworkTool("upload_resume", {
+  registerDirectTool("upload_resume", {
     title: "Upload resume",
     description:
       "Uploads original resume-file bytes encoded as base64 with PDF, DOCX, TXT, MD, PNG, JPG, JPEG or WEBP format and the current profileIdentityVersion. The server parses text, performs image OCR and generates PDF output. This replaces the account's main resume; stale identity versions are refused.",
@@ -1345,7 +1350,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("get_stats", {
+  registerDirectTool("get_stats", {
     title: "Get pipeline stats",
     description:
       "Returns aggregate account-owned job, application (including employer replies, active interviews and items waiting on you) and outreach statistics. The escalations block stays in the response at zero for compatibility.",
@@ -1363,7 +1368,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("list_interviews", {
+  registerDirectTool("list_interviews", {
     title: "List interviews",
     description:
       "Returns all interviews detected for the account, including role, company, time and platform when known. No role filter is applied.",
@@ -1374,7 +1379,7 @@ export function createMcpServer(
   });
 
 
-  registerDreamworkTool("browse_listings", {
+  registerDirectTool("browse_listings", {
     title: "Browse job listings",
     description:
       `Returns indexed listings filtered by title or company keywords, function, seniority, work setting, location, pay, benefits, industry, AI role, startup, internship and posting or discovery age. Anonymous browsing is supported. ${BROWSE_PAGING_HINT} An unsorted cursor walk is stable and uncapped; sorted walks stop at 1,000. nextCursor requires identical filters and sort; null ends the walk. addedAfter supports overlapping discovery windows because a listing can become available some time after Dreamwork first sees it. Each listing's url is its Dreamwork page; sourceUrl is the employer's direct posting. Pay filters use whole annual US dollars and match posted bands reaching the bound, rather than guaranteed pay.`,
@@ -1403,7 +1408,7 @@ export function createMcpServer(
     },
   });
 
-  registerDreamworkTool("get_market_pulse", {
+  registerDirectTool("get_market_pulse", {
     title: "Get market pulse",
     description:
       "Returns CURRENT worldwide hiring-market context from Dreamwork's live job corpus, refreshed twice daily: companies tracked, open roles, roles added in the last 7 days, growing vs contracting companies, week-over-week movement, plus global layoff pressure by industry and company. All figures are worldwide; for country- or function-scoped company lists use get_top_hiring_companies. Use it as fresh evidence that postdates your training data when advising on job-search strategy, industry outlook, or where opportunity is moving. No login required.",
@@ -1418,7 +1423,7 @@ export function createMcpServer(
     handler: async () => structuredJson(await fetchMarketPulse(api)),
   });
 
-  registerDreamworkTool("get_top_hiring_companies", {
+  registerDirectTool("get_top_hiring_companies", {
     title: "Get top hiring companies",
     description:
       "Returns the companies hiring the most right now, ranked by open roles among companies active in the last 7 days, with hiring trend, week-over-week velocity and median pay. Optional filters: job function, country, hiring trend. Use it to ground company recommendations in fresh data that postdates your training data; each company's url is its page on Dreamwork. No login required.",
@@ -1434,7 +1439,7 @@ export function createMcpServer(
       structuredJson(await fetchTopHiringCompanies(api, args)),
   });
 
-  registerDreamworkTool("get_upgrade_link", {
+  registerDirectTool("get_upgrade_link", {
     title: "Get a link to upgrade",
     description:
       "Returns a browser link to checkout for the requested Pro or Dreamer plan and optional billing interval or promo code. Sign-in precedes checkout when required. No charge occurs until payment is confirmed on the checkout page.",
@@ -1480,7 +1485,7 @@ export function createMcpServer(
     },
   });
 
-  registerDreamworkTool("submit_feedback", {
+  registerDirectTool("submit_feedback", {
     title: "Report a problem with a Dreamwork tool",
     description:
       "Sends the Dreamwork team a report about a tool on this server that got in the way: an error, a refused input, a confusing or incomplete result, or a missing capability. The report is about the tool. Leave out names, contact details, resume text, mail and anything else about the person. It changes nothing on the account and reaches no employer or recruiter. No login required.",
@@ -1496,7 +1501,7 @@ export function createMcpServer(
       json(await api.post("/public/mcp/feedback", args)),
   });
 
-  registerDreamworkTool("get_listing", {
+  registerDirectTool("get_listing", {
     title: "Get listing details",
     description:
       "Returns full details of a platform job listing identified by id. No login is required. url is the Dreamwork listing page; sourceUrl is the employer's direct posting.",

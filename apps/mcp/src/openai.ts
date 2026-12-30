@@ -2,9 +2,10 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { profileResponseSchema } from "@jobless/api-contracts";
 import { ACTIONS, type ActionDefinition, type OpenAiHiddenReason } from "@jobless/assistant-contracts";
 import { z } from "zod";
+import type { DirectToolName } from "./direct-tools.js";
 
-/** Hand-written tools the OpenAI distribution leaves out. Registry tools declare theirs as `mcp.openai`. */
-export const OPENAI_WITHHELD_TOOLS: Readonly<Record<string, OpenAiHiddenReason>> = {
+/** Direct tools the OpenAI distribution leaves out. Registry tools declare theirs as `mcp.openai`. */
+export const OPENAI_WITHHELD_TOOLS: Readonly<Partial<Record<DirectToolName, OpenAiHiddenReason>>> = {
   get_upgrade_link: "digital_commerce",
 };
 

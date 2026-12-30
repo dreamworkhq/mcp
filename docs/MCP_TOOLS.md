@@ -106,7 +106,7 @@ A `consequential` action does not run on the first call. It answers `held` with 
 
 ### Additional tools
 
-Tools that call a product route directly, with no registry action behind them. These need no key: `browse_listings`, `get_listing`, `get_market_pulse`, `get_platform_context`, `get_top_hiring_companies`, `get_upgrade_link`, `submit_feedback`.
+Tools that call a product route directly instead of through the registry. These need no key: `browse_listings`, `get_listing`, `get_market_pulse`, `get_platform_context`, `get_top_hiring_companies`, `get_upgrade_link`, `submit_feedback`.
 
 | Tool | Calls | What it does |
 |------|-------|--------------|

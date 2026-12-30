@@ -5,37 +5,14 @@ import test from "node:test";
 import { dataActions, toMcpToolDefinitions } from "@jobless/assistant-contracts";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { REPO_ROOT, renderAll } from "../scripts/tool-docs.js";
+import { DIRECT_TOOLS, type DirectTool } from "../src/direct-tools.js";
 import { PUBLIC_MCP_TOOL_NAMES } from "../src/mcp.js";
 import { withMcpClient } from "./session.js";
 
-// Material tools expose document bodies which the registry versions withhold.
-const HAND_WRITTEN_TOOLS = [
-  "add_contact",
-  "add_jobs",
-  "browse_listings",
-  "generate_outreach",
-  "generate_resume",
-  "get_application_materials",
-  "get_generated_resumes",
-  "get_listing",
-  "get_market_pulse",
-  "get_platform_context",
-  "get_top_hiring_companies",
-  "get_profile",
-  "get_stats",
-  "get_upgrade_link",
-  "list_contacts",
-  "list_interviews",
-  "reopen_application_materials",
-  "submit_feedback",
-  "update_application_materials",
-  "update_profile",
-  "upload_resume",
-];
-
+const directTools = Object.entries<DirectTool>(DIRECT_TOOLS);
 const EXPECTED_TOOLS = [
   ...toMcpToolDefinitions(dataActions).map((definition) => definition.name),
-  ...HAND_WRITTEN_TOOLS,
+  ...directTools.filter(([, tool]) => !tool.only).map(([name]) => name),
 ].sort();
 
 const { tools } = await withMcpClient({ token: "" }, (client) => client.listTools());
@@ -47,8 +24,18 @@ test("every keyless tool name is registered on the server", () => {
   }
 });
 
-test("registered tool catalog is the registry's exposed actions plus the hand-written set", () => {
+test("registered tool catalog is the registry's exposed actions plus the direct tools", () => {
   assert.deepEqual(tools.map((t) => t.name).sort(), EXPECTED_TOOLS);
+});
+
+test("a tool listed for one distribution is registered there", async () => {
+  for (const [name, { only }] of directTools) {
+    if (!only) continue;
+    await withMcpClient({ token: "", distribution: only }, async (client) => {
+      const offered = (await client.listTools()).tools.map((tool) => tool.name);
+      assert.ok(offered.includes(name), `${name}: not on ${only}`);
+    });
+  }
 });
 
 test("every tool declares a title, description, and deliberate annotations", () => {
