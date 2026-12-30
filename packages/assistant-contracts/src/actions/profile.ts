@@ -974,7 +974,7 @@ export const profileActions = [
     mcp: {
       expose: true,
       description:
-        "Returns the account's main resume grouped by role: each employer with its title, location, dates and bullets as read from the file's page layout, plus achievements placed under no role and a count of bullets whose extracted-text position disagrees with the layout. status is ready, pending (still being read; call again shortly) or unavailable (no resume, or it could not be read).",
+        "Returns the account's main resume grouped by role: each employer with its title, location, dates and bullets as read from the file's page layout, plus achievements placed under no role and a count of bullets whose extracted-text position disagrees with the layout. status is ready, pending (still being read; call again shortly) or unavailable (no resume, or it could not be read). When bullets sit under no role or out of order, tell the person before preparing applications.",
       readOnlyHint: true,
       openWorldHint: false,
     },
