@@ -18,9 +18,11 @@ export const autopilotActions = [
     risk: "read",
     title: "Read Autopilot settings",
     description:
-      "Read the saved minimum Matches score, whether Autopilot sends the default or tailored resume, and whether it skips roles whose posted pay tops out below the person's minimum salary (`requireSalaryMinimum`, with that minimum as `salaryMinimum`, null when none is saved). This does not start applications. Cover-letter settings and the minimum salary itself are available through profile preferences.",
+      "Read the saved minimum Matches score, whether Autopilot sends the default or tailored resume, and whether it skips roles whose posted pay tops out below the person's minimum salary (`requireSalaryMinimum`, with that minimum as `salaryMinimum`, null when none is saved). When `state` is `unavailable` the account cannot use Autopilot now: give `unavailableReason`, and say any settings here are kept but not in use. This does not start applications. Cover-letter settings and the minimum salary itself are available through profile preferences.",
     input: z.object({}),
     output: z.object({
+      state: autopilotStateSchema.optional(),
+      unavailableReason: z.string().nullable().optional(),
       scoreFloor: z.number().nullable(),
       scoreFloorDefault: z.number(),
       resumeVariant: z.enum(["default", "tailored"]),
@@ -37,7 +39,7 @@ export const autopilotActions = [
     mcp: {
       expose: true,
       description:
-        "Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. Reading settings starts no applications.",
+        "Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. state is unavailable, with unavailableReason, when this account cannot use Autopilot now; the saved settings are still returned. Reading settings starts no applications.",
       readOnlyHint: true,
       openWorldHint: false,
     },

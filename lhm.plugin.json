@@ -1126,7 +1126,7 @@
     {
       "name": "get_autopilot_settings",
       "title": "Read Autopilot settings",
-      "description": "Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. Reading settings starts no applications.",
+      "description": "Returns the saved minimum Matches score, the default-versus-tailored resume choice, and whether Autopilot skips roles whose posted pay tops out below the person's minimum salary, with that minimum. state is unavailable, with unavailableReason, when this account cannot use Autopilot now; the saved settings are still returned. Reading settings starts no applications.",
       "inputSchema": {
         "type": "object",
         "properties": {},
