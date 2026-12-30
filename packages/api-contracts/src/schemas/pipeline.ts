@@ -277,7 +277,7 @@ export const applicationViewActionSchema = responseComponent(
   {
     id: "ApplicationViewAction",
     description:
-      "One permitted action, in display order. An action that is not listed is not permitted. The list does not depend on the session: a guest without a verified email gets the same one, as on web, and has to sign in before sending or recording an application, which the API otherwise refuses with 403. mark_applied without `status` records the application (`POST /pipeline/:jobId/mark-applied`). A client that does not know the code can still offer it when `status` or `href` is present, and leaves it out otherwise.",
+      "One permitted action, in display order. An action that is not listed is not permitted. The list does not depend on the session: a guest without a verified email gets the same one, as on web, and has to sign in before sending or recording an application, which the API otherwise refuses with 403. cancel stops the application (`POST /jobs/:id/cancel-application`). mark_applied without `status` records it (`POST /pipeline/:jobId/mark-applied`). A job can have several applications, so send the row's `applicationId` in the body of both; when it is null, leave it out. A client that does not know the code can still offer it when `status` or `href` is present, and leaves it out otherwise.",
   },
 );
 
@@ -490,6 +490,11 @@ export const pipelineItemSchema = responseComponent(
       .optional(),
     /** Only a manually recorded job with no submission attempt can be reset. */
     canUndoApplied: z.boolean(),
+    /**
+     * Present when no status move or restore can change this row: an old
+     * migration fixed its status, or the job is waiting for the person's answers.
+     */
+    statusLocked: z.literal(true).optional(),
     /** Monotonic per-job pipeline status revision for optimistic concurrency fencing. */
     pipelineStatusVersion: z.int().nonnegative().optional(),
     /**
