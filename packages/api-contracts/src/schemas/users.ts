@@ -44,6 +44,50 @@ export const registerPushDeviceRequestSchema = requestComponent(
   { id: "RegisterPushDeviceRequest", description: "The iPhone app build that holds the token." },
 );
 
+export const aiConsentSchema = responseComponent(
+  z.object({
+    userId: uuidString,
+    acceptedVersion: z
+      .int()
+      .nullable()
+      .describe("The version of the AI consent text this account agrees to now; null when it never agreed or has withdrawn."),
+    withdrawalId: uuidString
+      .nullable()
+      .describe("The withdrawal in force, null when there is none. Send it back with the next acceptance."),
+    recordedAt: isoDateTime.nullable().describe("When the server recorded the answer in force; null when there is none. A yes given offline arrives later than it was given."),
+  }),
+  { id: "AiConsent", description: "An account's answer to the iPhone app's AI consent text." },
+);
+export type AiConsent = z.infer<typeof aiConsentSchema>;
+
+export const aiConsentConflictSchema = responseComponent(
+  z.object({ error: z.string(), code: z.enum(["ai_consent_withdrawn", "account_mismatch"]) }),
+  {
+    id: "AiConsentConflict",
+    description: "`ai_consent_withdrawn`: a withdrawal newer than this acceptance is in force. `account_mismatch`: another account is signed in.",
+  },
+);
+
+const aiConsentAnswer = {
+  version: z.int().positive().describe("The version of the text the person saw."),
+  expectedUserId: uuidString.describe("The account that answered. Another signed-in account gets a 409."),
+};
+
+export const acceptAiConsentRequestSchema = requestComponent(
+  z.strictObject({
+    ...aiConsentAnswer,
+    withdrawalId: uuidString
+      .nullable()
+      .describe("The withdrawal the person had already made when they agreed again. A newer one refuses the acceptance."),
+  }),
+  { id: "AcceptAiConsentRequest", description: "The person agreed to the AI consent text." },
+);
+
+export const withdrawAiConsentRequestSchema = requestComponent(z.strictObject(aiConsentAnswer), {
+  id: "WithdrawAiConsentRequest",
+  description: "The person took back their agreement to the AI consent text.",
+});
+
 export const completeOnboardingRequestSchema = requestComponent(
   z.object({
     timezone: timezoneNameSchema.optional(),

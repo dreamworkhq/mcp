@@ -650,6 +650,7 @@ export { communicationPreferencesResponseSchema, communicationPreferencesUpdateR
 export { phoneOptInStartRequestSchema, phoneOptInVerifyRequestSchema, phoneOptInResponseSchema, type PhoneOptInStartRequest, type PhoneOptInVerifyRequest, type PhoneOptInResponse } from "./schemas/users.js";
 export { smsFreeWeekResponseSchema, type SmsFreeWeekResponse } from "./schemas/users.js";
 export { smsActivationCodeRequestSchema, smsActivationCodeResponseSchema, smsPreferencesUpdateRequestSchema, smsPreferencesResponseSchema, publicSmsOnboardingStatusResponseSchema, smsOnboardingPreviewRequestSchema, smsOnboardingPreviewResponseSchema, smsOnboardingClaimRequestSchema, smsOnboardingClaimResponseSchema, type SmsActivationCodeRequest, type SmsActivationCodeResponse, type SmsPreferencesUpdateRequest, type SmsPreferencesResponse, type PublicSmsOnboardingStatusResponse, type SmsOnboardingPreviewRequest, type SmsOnboardingPreviewResponse, type SmsOnboardingClaimRequest, type SmsOnboardingClaimResponse } from "./schemas/users.js";
+export { acceptAiConsentRequestSchema, aiConsentConflictSchema, aiConsentSchema, withdrawAiConsentRequestSchema, type AiConsent } from "./schemas/users.js";
 export { applyPreferencesSchema, applyPreferencesUpdateRequestSchema, meFreeApplicationsSchema, type ApplyPreferences, type ApplyPreferencesUpdateRequest } from "./schemas/users.js";
 export type {
   FriendInvite,
