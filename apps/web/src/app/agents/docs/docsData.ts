@@ -440,7 +440,7 @@ export const MCP_TOOLS: McpTool[] = [
   },
   {
     name: "add_jobs",
-    purpose: "Adds a job to the account's private pipeline using title, company and optional description, URL, contact email and application method.",
+    purpose: "Adds a job to the account's private pipeline using title, company and optional description and URL.",
     calls: "POST /jobs",
   },
   {

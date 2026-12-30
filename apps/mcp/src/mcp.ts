@@ -917,7 +917,7 @@ export function createMcpServer(
   registerDreamworkTool("add_jobs", {
     title: "Add job manually",
     description:
-      "Adds a job to the account's private pipeline using title, company and optional description, URL, contact email and application method. For eligible accounts, a new job can also create and queue its application materials, using pack allowance. No application is submitted.",
+      "Adds a job to the account's private pipeline using title, company and optional description and URL. For eligible accounts, a new job can also create and queue its application materials, using pack allowance. No application is submitted.",
     annotations: {
       readOnlyHint: false,
       destructiveHint: true,
@@ -928,14 +928,6 @@ export function createMcpServer(
       company: z.string().describe("Company name"),
       description: z.string().optional().describe("The job description text"),
       url: z.url().optional().describe("Link to the employer's posting"),
-      contactEmail: z
-        .email()
-        .optional()
-        .describe("Address the posting says to send applications to"),
-      applicationMethod: z
-        .enum(["email", "web", "unknown"])
-        .optional()
-        .describe("How the employer takes applications for this job"),
     }),
     requiresAuth: true,
     handler: async (args) => {

@@ -67,7 +67,7 @@
     {
       "name": "add_jobs",
       "title": "Add job manually",
-      "description": "Adds a job to the account's private pipeline using title, company and optional description, URL, contact email and application method. For eligible accounts, a new job can also create and queue its application materials, using pack allowance. No application is submitted.",
+      "description": "Adds a job to the account's private pipeline using title, company and optional description and URL. For eligible accounts, a new job can also create and queue its application materials, using pack allowance. No application is submitted.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -87,21 +87,6 @@
             "description": "Link to the employer's posting",
             "type": "string",
             "format": "uri"
-          },
-          "contactEmail": {
-            "description": "Address the posting says to send applications to",
-            "type": "string",
-            "format": "email",
-            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-          },
-          "applicationMethod": {
-            "description": "How the employer takes applications for this job",
-            "type": "string",
-            "enum": [
-              "email",
-              "web",
-              "unknown"
-            ]
           }
         },
         "required": [
