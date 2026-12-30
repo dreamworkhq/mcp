@@ -135,6 +135,12 @@ export const turnRequestSchema = z.object({
    * newer text arrived after the dock probe.
    */
   smsHandoffId: z.string().min(1).max(120).nullish(),
+  /**
+   * The iPhone app's answer to "may this phone sell a plan", from its App
+   * Store country. The server reads it from the app only, where anything but
+   * `true` means no, so a value it can't read never fails the turn.
+   */
+  sellsPlans: z.boolean().optional().catch(undefined),
 });
 
 export type TurnRequest = z.infer<typeof turnRequestSchema>;

@@ -273,7 +273,9 @@ export const ASSISTANT_EVENTS = {
    * brain, brain_started, escalated, escalation_reason, tool_calls, steps, ms,
    * brain_ms, action_ms, tokens_in, tokens_out, tokens_cached, say_chars,
    * actions, source, outcome, settled, stage, error_code, in_flight_action_id,
-   * in_flight_ms}.
+   * in_flight_ms, app_plans, plan_sentences_removed}.
+   * The last two are on iPhone app turns only: whether Dream could offer the
+   * Plan page, and how many sentences that sold a plan never left the server.
    * `modality` is repeated from the start event on purpose: a conversation id
    * names a conversation rather than a turn, so the two events do not join,
    * and latency by modality is the question this event exists to answer.
