@@ -1549,6 +1549,20 @@ export const operations: readonly OperationDescriptor[] = [
         schema: listListingsQuery.offset,
       },
       {
+        name: "checkOpen",
+        in: "query",
+        required: false,
+        description: "Signed-in callers with a verified email only: leave out roles the employer has closed.",
+        schema: listListingsQuery.checkOpen,
+      },
+      {
+        name: "after",
+        in: "query",
+        required: false,
+        description: "Continues a `checkOpen` page; see `nextPage`.",
+        schema: listListingsQuery.after,
+      },
+      {
         name: "search",
         in: "query",
         required: false,

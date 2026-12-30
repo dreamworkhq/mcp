@@ -300,6 +300,34 @@ test("a sorted browse pages by the clamped page size, not what came back", async
   );
 });
 
+test("a sorted browse continues where the API says, past an empty page", async () => {
+  const page = (nextPage: { offset: number; after: string } | null) => ({
+    listings: [],
+    count: 30,
+    total: 30,
+    totalCapped: false,
+    pageSize: 25,
+    nextPage,
+    appliedLocation: null,
+    locationFilter: null,
+  });
+  const after = Array.from({ length: 5 }, () => PUBLIC_LISTING.id).join(",");
+  const first = await browseSequence([
+    { args: { sort: "newest" }, body: page({ offset: 21, after }) },
+  ]);
+  const { nextCursor } = first.results[0]!.structuredContent as { nextCursor: string };
+  const second = await browseSequence([
+    { args: { sort: "newest", cursor: nextCursor }, body: page(null) },
+  ]);
+  const sent = new URLSearchParams(second.paths[0]);
+  assert.equal(sent.get("offset"), "21");
+  assert.equal(sent.get("after"), after);
+  assert.equal(
+    (second.results[0]!.structuredContent as { nextCursor: unknown }).nextCursor,
+    null,
+  );
+});
+
 test("browse_listings reads a function by its label or its slug", async () => {
   const page = {
     listings: [PUBLIC_LISTING],

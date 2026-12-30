@@ -143,7 +143,17 @@ export const listingsResponseSchema = responseComponent(
       .int()
       .min(1)
       .describe(
-        "The clamped page size this request selected: what the server actually fetched rows for, after the caller's limit was clamped to the plan cap. A short page means rows retired during hydration, not that fewer were selected. A paging client advances its offset by this, never by the row count it received, or a row that retired mid-page is served twice.",
+        "The clamped page size this request selected: what the server actually fetched rows for, after the caller's limit was clamped to the plan cap. A short page means rows retired during hydration, not that fewer were selected. A paging client advances its offset by this, never by the row count it received, or a row that retired mid-page is served twice. A `checkOpen` walk follows `nextPage` instead.",
+      ),
+    nextPage: z
+      .object({
+        offset: z.int().min(0),
+        after: z.string().describe("Send back unchanged as `after`."),
+      })
+      .nullable()
+      .optional()
+      .describe(
+        "Only on a checked page (`checkOpen`): the `offset` and `after` to send for the next one, or null at the end of the walk. A checked page may be short or empty before the end.",
       ),
     appliedLocation: appliedLocationSchema.nullable(),
     locationFilter: appliedLocationFilterSchema.nullable(),
@@ -490,6 +500,14 @@ export const listListingsQuery = {
     .describe(
       "Row offset. Results are capped at 1000, so deeper offsets return an empty page with an honest total.",
     ),
+  checkOpen: z
+    .string()
+    .describe(
+      `Leave out roles the employer has closed: asks up to ten employers' pages, for three seconds in total. Needs an API key or OAuth token of an account with a verified email, up to 120 searches a minute; otherwise the page shows the stored state. ${truthy}`,
+    ),
+  after: z
+    .string()
+    .describe("`nextPage.after` from the previous checked page, sent with its `nextPage.offset`."),
   search: z.string().describe("Free-text search over title/company/location."),
   remote: z.string().describe(`Remote-only filter. ${truthy}`),
   workType: z.string().describe(csv("remote_type")),

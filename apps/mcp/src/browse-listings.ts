@@ -270,17 +270,14 @@ export const browseListingsOutputSchema = z.object({
     .nullable()
     .describe("True when `total` is a minimum, not the full count."),
   /**
-   * The clamped page size the API selected for this page: what the caller's
-   * limit became after the plan cap. A sorted walk's next page starts after
-   * this many rows, not after the rows received (a row that retired
-   * mid-page makes the page short), so an agent that pages by what it
-   * received instead repeats a listing.
+   * What the caller's limit became after the plan cap. A page can hold fewer
+   * listings (a role closed) and still not be the last.
    */
   pageSize: z
     .int()
     .nullable()
     .describe(
-      "Rows this page was allocated by the API after plan clamping; advance a sorted walk by this, never by the rows received.",
+      "Page size after plan clamping. A page can hold fewer listings before the walk ends; continue with nextCursor.",
     ),
   appliedFilters: appliedBrowseFilters,
   notes: z.array(z.string()),
@@ -384,7 +381,7 @@ function searchDigest(search: BrowseSearch): string {
 
 type BrowseCursor =
   | { v: 1; f: string; m: "inventory"; c: string }
-  | { v: 1; f: string; m: "offset"; o: number };
+  | { v: 1; f: string; m: "offset"; o: number; a?: string };
 
 const browseCursorSchema = z.discriminatedUnion("m", [
   z.object({
@@ -398,6 +395,7 @@ const browseCursorSchema = z.discriminatedUnion("m", [
     f: z.string(),
     m: z.literal("offset"),
     o: z.int().min(0).max(SORTED_WALK_LIMIT),
+    a: z.string().optional(),
   }),
 ]);
 
@@ -484,9 +482,12 @@ export function browseRequest(
   if (search.addedAfter) params.set("addedAfter", search.addedAfter);
   if (args.limit !== undefined) params.set("limit", String(args.limit));
 
+  params.set("checkOpen", "true");
+
   let offset: number | null = null;
   if (search.sort) {
     offset = cursor?.m === "offset" ? cursor.o : 0;
+    if (cursor?.m === "offset" && cursor.a) params.set("after", cursor.a);
     params.set("sort", API_SORT[search.sort]);
     params.set("offset", String(offset));
   } else {
@@ -610,18 +611,28 @@ export function browseResult(
   } else {
     total = page.total;
     totalCapped = page.totalCapped;
-    // `pageSize` is what the API selected after clamping the asked limit to
-    // the plan cap: the exact span of the ordering this page owns. Advance
-    // by it, never by the rows received: a row that retired during hydration
-    // makes the page short, and advancing by fewer would serve it twice.
+    // A checked page fills from spare rows, so the API names the next one. Any
+    // other page advances by `pageSize`, never by the rows received: a role
+    // that closed makes the page short, and advancing by fewer repeats a role.
     const asked = page.pageSize ?? request.askedLimit;
     pageSize = asked;
     const next = (request.offset ?? 0) + asked;
     const end = Math.min(page.total, SORTED_WALK_LIMIT);
+    const following =
+      page.nextPage === undefined
+        ? page.listings.length > 0 && next < end
+          ? { offset: next }
+          : null
+        : page.nextPage;
     nextCursor =
-      page.listings.length > 0 && next < end
-        ? encodeCursor({ v: 1, f: digest, m: "offset", o: next })
-        : null;
+      following &&
+      encodeCursor({
+        v: 1,
+        f: digest,
+        m: "offset",
+        o: following.offset,
+        ...("after" in following ? { a: following.after } : {}),
+      });
     if (nextCursor === null && page.totalCapped) {
       notes.push(
         "A sorted walk stops at 1,000 listings and more match. Leave sort unset to walk every match.",
