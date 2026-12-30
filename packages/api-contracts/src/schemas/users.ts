@@ -26,6 +26,24 @@ export const userTimezoneResponseSchema = responseComponent(
   { id: "UserTimezoneResponse", description: "The saved account time zone." },
 );
 
+export const PUSH_ENVIRONMENTS = ["sandbox", "production"] as const;
+export type PushEnvironment = (typeof PUSH_ENVIRONMENTS)[number];
+
+/** Apple does not fix the length of a device token. */
+export const pushDeviceTokenSchema = z.string().regex(/^[0-9a-f]{32,400}$/);
+
+export const registerPushDeviceRequestSchema = requestComponent(
+  z.strictObject({
+    environment: z
+      .enum(PUSH_ENVIRONMENTS)
+      .describe("Which Apple push service issued the token. Debug builds use sandbox."),
+    timezone: timezoneNameSchema
+      .optional()
+      .describe("The phone's IANA time zone. Saved only when the account has none."),
+  }),
+  { id: "RegisterPushDeviceRequest", description: "The iPhone app build that holds the token." },
+);
+
 export const completeOnboardingRequestSchema = requestComponent(
   z.object({
     timezone: timezoneNameSchema.optional(),
