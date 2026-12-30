@@ -1788,6 +1788,14 @@ export const operations: readonly OperationDescriptor[] = [
         schema: recommendedListingsQuery.offset,
       },
       {
+        name: "spare",
+        in: "query",
+        required: false,
+        description:
+          "Rows to add after the page without changing its order. Defaults to 0.",
+        schema: recommendedListingsQuery.spare,
+      },
+      {
         name: "aiRole",
         in: "query",
         required: false,

@@ -373,6 +373,11 @@ export const recommendationTimingSchema = responseComponent(
 export const recommendedListingsResponseSchema = responseComponent(
   z.object({
     listings: z.array(recommendedListingSchema),
+    /**
+     * Each listing's offset in the walk, in the order of `listings`. A row
+     * that closed after the pool was built is left out and keeps its offset.
+     */
+    listingOffsets: z.array(z.int()),
     count: z.int(),
     totalAvailable: z.int(),
     requestedLimit: z.int(),
@@ -408,7 +413,8 @@ export const recommendedListingsResponseSchema = responseComponent(
      * `awaitRanked` request whose build has nothing to show). "fallback":
      * newest-first rows, not ranked. "refreshing": a ranked pool of an older
      * profile version, or one built days ago, which the rebuild replaces. One
-     * built days ago is a single page: `totalAvailable` equals `count`.
+     * built days ago is a single page: `totalAvailable` equals `count`, less
+     * any `spare` rows.
      * "provisional" and the `awaitRanked` "building" are sent only when
      * first-pass serving is on.
      */
@@ -567,6 +573,13 @@ export const recommendedListingsQuery = {
     .default(200)
     .describe("Page size, clamped to 1-250. Defaults to 200."),
   offset: z.int().min(0).default(0).describe("Row offset. Defaults to 0."),
+  spare: z
+    .int()
+    .min(0)
+    .default(0)
+    .describe(
+      "Rows to add after the page, so a caller can drop some and still fill it. The page's order and the per-company spread stay those of `limit`. `limit` plus `spare` is clamped to 250.",
+    ),
   aiRole: z.string().describe(`AI roles only. ${truthy}`),
   startup: listListingsQuery.startup,
   function: z.string().describe(csv("function_primary")),
