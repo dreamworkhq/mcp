@@ -2955,6 +2955,10 @@ export const operations: readonly OperationDescriptor[] = [
           "A profile identity reset is in progress (`profile_identity_reset_in_progress`), the profile identity changed (`profile_identity_version_conflict`), or the resume text, PDF, structured cache, or default slot changed while persisting the parse (`resume_content_version_conflict`).",
         schema: profileRevisionConflictResponseSchema,
       },
+      "429": {
+        description: "The account's daily limit for resume model calls is reached (`daily_limit`).",
+        schema: errorResponseSchema,
+      },
       "500": {
         description: "Structured resume parsing failed.",
         schema: errorResponseSchema,
