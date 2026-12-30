@@ -680,3 +680,4 @@ export type {
   SmsLinkCardVideoPlan,
 } from "./sms-link-card.js";
 export type { MeetingSide, MeetingSummary, MeetingAction, MeetingFeedback, MeetingEvent, MeetingHistory } from "./meeting.js";
+export { appUpdateRequiredSchema, type AppUpdateRequired } from "./app-update.js";
