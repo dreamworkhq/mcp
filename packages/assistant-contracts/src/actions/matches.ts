@@ -74,6 +74,13 @@ const jobSummary = z.object({
 export const matchedJobSchema = jobSummary.extend({
   /** The match percent the person sees, null when never scored. */
   matchPercent: z.int().nullable(),
+  postedPay: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      "The employer's stated pay as the match list shows it, also when `publicSalary` is null. Null for an estimate or on-target earnings, and when no pay is shown.",
+    ),
   employmentType: z.string().nullable().optional(),
   /** When Dreamwork first saw the posting; `addedAfter` compares this. */
   firstSeenAt: z.string().nullable(),
