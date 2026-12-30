@@ -9,6 +9,7 @@ import {
 } from "./common.js";
 import {
   applicationSubmissionSummarySchema,
+  applicationViewSchema,
   productPipelineStatusSchema,
 } from "./pipeline.js";
 
@@ -82,6 +83,11 @@ export const jobApplicationProgressResponseSchema = responseComponent(
     employerConfirmedAt: isoDateTime.nullable(),
     /** Whether user material writes are currently allowed on the latest application row (same SQL predicate as applicationContentWriteGuard). */
     materialsEditable: z.boolean().nullable().optional(),
+    /**
+     * Only with `include=view`: the same object as the job's `GET /pipeline` card. The board also merges
+     * duplicate jobs for one role, which this one-job read does not see.
+     */
+    view: applicationViewSchema.optional(),
   }),
   {
     id: "JobApplicationProgressResponse",

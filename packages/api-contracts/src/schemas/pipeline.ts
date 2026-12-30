@@ -182,6 +182,156 @@ export const applicationSubmissionSummarySchema = responseComponent(
 );
 
 /**
+ * The application as every client shows it: words, place on the board and
+ * permitted actions, decided once in `packages/shared/src/application-view.ts`.
+ * Closed enums here type the producer. A client must accept codes it does not
+ * know, so each description names its fallback.
+ */
+export const applicationViewToneSchema = responseComponent(
+  z.enum(["neutral", "working", "good", "attention", "bad"]),
+  {
+    id: "ApplicationViewTone",
+    description:
+      "How the label reads. working: something is running. attention: the person has to act. Treat an unknown tone as neutral.",
+  },
+);
+
+export const applicationViewSectionSchema = responseComponent(
+  z.enum(["live", "sent", "unsent", "closed", "archived", "unlisted"]),
+  {
+    id: "ApplicationViewSection",
+    description:
+      "Where the row sits, in display order. live: can still be sent, or is being sent. sent: has gone. unsent: provably did not go through. closed: saved, and the role closed before it was sent. archived: ended by the person or by an outcome. unlisted: leave it off the board. The web board puts live and sent in one list under `Live applications`, folds closed into one line below it, and puts unsent above archived in one fold under `Archived`. Treat an unknown section as live.",
+  },
+);
+
+const applicationViewEffect = {
+  status: productPipelineStatusSchema
+    .optional()
+    .describe("When present, carry this out by moving the job to this pipeline status (`PATCH /pipeline/:jobId/status`). To restore a closed row, also send its current status as `expectedCurrentStatus` and its `pipelineStatusVersion` as `expectedPipelineStatusVersion`: a row that changed since then answers 409 and keeps its newer status."),
+  reopens: z
+    .literal(true)
+    .optional()
+    .describe(
+      "When present, reopen the application's materials (`POST /applications/:id/materials/reopen`), after the status move if there is one and only if that move answered SAVED.",
+    ),
+};
+
+export const applicationViewControlSchema = responseComponent(
+  z.object({
+    code: z.enum([
+      "prepare",
+      "preparing",
+      "needs_attention",
+      "send",
+      "apply_on_site",
+      "applying",
+      "applied",
+      "ended",
+      "checking",
+      "reply",
+      "reconnect",
+      "answer",
+      "role_closed",
+      "importing",
+      "import_failed",
+      "restore",
+    ]),
+    label: z.string(),
+    /** Shown in place of `label` when present, as a day in the reader's zone. */
+    date: isoDateTime.nullable(),
+    /** Only on reply: the conversation to open; null opens the inbox. */
+    threadId: uuidString.nullable().optional(),
+    ...applicationViewEffect,
+  }),
+  {
+    id: "ApplicationViewControl",
+    description:
+      "The one thing at the right edge of the row. prepare, needs_attention, send, apply_on_site, reply, reconnect, answer and restore are pressed; the rest report a state. Show the label of an unknown code as plain text; it can be pressed only when `status` is present.",
+  },
+);
+
+export const applicationViewActionSchema = responseComponent(
+  z.object({
+    code: z.enum([
+      "set_status",
+      "mark_applied",
+      "undo_applied",
+      "cancel",
+      "reconnect",
+      "help",
+      "open_employer",
+      "archive",
+      "restore",
+      "retry_import",
+    ]),
+    label: z.string(),
+    ...applicationViewEffect,
+    /** Only on set_status: the statuses the person may pick, in order. `label` names the current one. */
+    options: z
+      .array(z.object({ status: productPipelineStatusSchema, label: z.string() }))
+      .optional(),
+    /** An absolute URL that carries the action out when opened. */
+    href: z.string().optional(),
+  }),
+  {
+    id: "ApplicationViewAction",
+    description:
+      "One permitted action, in display order. An action that is not listed is not permitted. The list does not depend on the session: a guest without a verified email gets the same one, as on web, and has to sign in before sending or recording an application, which the API otherwise refuses with 403. mark_applied without `status` records the application (`POST /pipeline/:jobId/mark-applied`). A client that does not know the code can still offer it when `status` or `href` is present, and leaves it out otherwise.",
+  },
+);
+
+export const applicationViewSchema = responseComponent(
+  z.object({
+    kind: z
+      .enum([
+        "saved",
+        "needs_info",
+        "applying",
+        "submitted",
+        "you_applied",
+        "checking",
+        "unconfirmed",
+        "not_submitted",
+        "canceled",
+        "outcome",
+      ])
+      .describe("What the words describe. For an unknown kind, show `label` with `tone`."),
+    label: z.string().describe("The short status."),
+    tone: applicationViewToneSchema,
+    date: isoDateTime.nullable().describe("The day beside the label."),
+    lead: z
+      .string()
+      .nullable()
+      .describe(
+        "One sentence on what happened; null for a saved job nothing has tried to send. It holds at most one `{date}`, to replace with `leadDate` as a day in the reader's own zone.",
+      ),
+    leadDate: isoDateTime.nullable().describe("Set exactly when `lead` holds `{date}`."),
+    next: z.string().nullable().describe("The next step, when there is one to name."),
+    waitingSince: isoDateTime
+      .nullable()
+      .describe(
+        "When a reliable submission left. The client counts whole 24-hour days from it and shows nothing below one.",
+      ),
+    section: applicationViewSectionSchema,
+    rank: z
+      .int()
+      .nonnegative()
+      .describe(
+        "Order inside the section: rank ascending, then sortAt newest first, then (in live) addedAt newest first, then the order of the response.",
+      ),
+    sortAt: isoDateTime,
+    control: applicationViewControlSchema,
+    actions: z.array(applicationViewActionSchema),
+  }),
+  {
+    id: "ApplicationView",
+    description:
+      "How to show one application: status words, dates as instants, place on the board, the row's control and the permitted actions. The server never names a day, so a client formats every date in its own zone.",
+  },
+);
+
+/**
  * A listing's pay after the public salary verifier
  * (`apps/api/src/engine/public-salary-policy.ts`): the posting's own pay or an
  * accepted Dreamwork estimate, in the unit `currency` and `period` name.
@@ -362,6 +512,8 @@ export const pipelineItemSchema = responseComponent(
      * unsent saved job, and an application row with an attempt is behind it.
      */
     restoredAttempt: z.boolean(),
+    /** Only with `include=view`: what to show for this application, and what it permits. */
+    view: applicationViewSchema.optional(),
   }),
   {
     id: "PipelineItem",
@@ -417,9 +569,11 @@ export const pipelineQuery = {
     .default(200)
     .describe("Maximum cards returned (coerced from the query string)."),
   include: z
-    .literal("matchPercent")
+    .enum(["matchPercent", "view", "matchPercent,view", "view,matchPercent"])
     .optional()
-    .describe("`matchPercent` adds each card's match percent, scored against the feed."),
+    .describe(
+      "`matchPercent` adds each card's match percent, scored against the feed. `view` adds what to show for the application and what it permits.",
+    ),
   listingIds: z
     .string()
     .min(1)

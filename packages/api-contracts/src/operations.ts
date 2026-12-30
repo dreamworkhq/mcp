@@ -1410,6 +1410,14 @@ export const operations: readonly OperationDescriptor[] = [
           "Optional application id to pin submission-progress reads to one sibling application.",
         schema: z.uuid(),
       },
+      {
+        name: "include",
+        in: "query",
+        required: false,
+        description:
+          "Set to `view` to add what to show for the application and what it permits.",
+        schema: z.literal("view"),
+      },
     ],
     responses: {
       "200": {
@@ -2027,7 +2035,7 @@ export const operations: readonly OperationDescriptor[] = [
         in: "query",
         required: false,
         description:
-          "Set to `matchPercent` to include each card's match percent, scored against the feed.",
+          "What to add to each card: `matchPercent`, scored against the feed, and `view`, what to show for the application and what it permits. Comma-separated for both.",
         schema: pipelineQuery.include,
       },
       {
