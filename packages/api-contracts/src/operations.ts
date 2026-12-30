@@ -92,6 +92,7 @@ import {
   billingTrialStatusSchema,
   billingDreamerUpgradeRequestSchema,
   billingDreamerUpgradeResponseSchema,
+  billingLinkedAccountQuery,
   billingStartProNowErrorSchema,
   billingStartProNowPreviewSchema,
   billingStartProNowRequestSchema,
@@ -806,20 +807,33 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["billing"],
     auth: "user-session",
     contractMaturity: "consumer-adopted",
+    parameters: [
+      {
+        name: "account",
+        in: "query",
+        required: false,
+        description: "The account the billing link was made for. Omit it when the link carried none.",
+        schema: billingLinkedAccountQuery.account,
+      },
+    ],
     responses: {
       "200": {
         description: "Terms of the charge.",
         schema: billingStartProNowPreviewSchema,
       },
+      "400": {
+        description: "Malformed query.",
+        schema: validationErrorResponseSchema,
+      },
       "401": unauthorized,
       "403": {
         description:
-          "Account cannot perform billing side effects.",
+          "Account cannot perform billing side effects. The iPhone app is refused (billing_checkout_unavailable_in_app) while `IOS_WEB_CHECKOUT_ENABLED` is off.",
         schema: billingStartProNowErrorSchema,
       },
       "409": {
         description:
-          "The plan is already paid (billing_start_pro_already_active), or the account has no Pro trial to offer this for (billing_start_pro_unavailable): none is running, ending it would charge nothing, or the customer has been charged before and would get no fresh month.",
+          "The billing link was made for another account (billing_account_mismatch). The plan is already paid (billing_start_pro_already_active), or the account has no Pro trial to offer this for (billing_start_pro_unavailable): none is running, ending it would charge nothing, or the customer has been charged before and would get no fresh month.",
         schema: billingStartProNowErrorSchema,
       },
       "502": {
@@ -868,12 +882,12 @@ export const operations: readonly OperationDescriptor[] = [
       },
       "403": {
         description:
-          "Account cannot perform billing side effects.",
+          "Account cannot perform billing side effects. The iPhone app is refused (billing_checkout_unavailable_in_app) while `IOS_WEB_CHECKOUT_ENABLED` is off.",
         schema: billingStartProNowErrorSchema,
       },
       "409": {
         description:
-          "Not available (the same codes as the preview), Stripe no longer gives the confirmed terms (billing_start_pro_terms_changed; preview again), or the same charge is still in flight (billing_start_pro_in_progress).",
+          "The billing link was made for another account (billing_account_mismatch). Not available (the same codes as the preview), Stripe no longer gives the confirmed terms (billing_start_pro_terms_changed; preview again), or the same charge is still in flight (billing_start_pro_in_progress).",
         schema: billingStartProNowErrorSchema,
       },
       "429": {
@@ -945,7 +959,7 @@ export const operations: readonly OperationDescriptor[] = [
       "200": { description: "Stripe confirmed the new terms.", schema: billingTrialIntervalResponseSchema },
       "400": { description: "Invalid confirmation.", schema: validationErrorResponseSchema },
       "401": unauthorized,
-      "403": { description: "Account cannot change billing.", schema: errorResponseSchema },
+      "403": { description: "Account cannot change billing. The iPhone app is refused (billing_checkout_unavailable_in_app) while `IOS_WEB_CHECKOUT_ENABLED` is off.", schema: errorResponseSchema },
       "409": { description: "The offer or its terms changed.", schema: errorResponseSchema },
       "502": { description: "Stripe did not confirm the result.", schema: errorResponseSchema },
       "503": { description: "Stripe is unavailable.", schema: errorResponseSchema },
@@ -985,23 +999,32 @@ export const operations: readonly OperationDescriptor[] = [
     tags: ["billing"],
     auth: "user-session",
     contractMaturity: "consumer-adopted",
+    parameters: [
+      {
+        name: "account",
+        in: "query",
+        required: false,
+        description: "The account the billing link was made for. Omit it when the link carried none.",
+        schema: billingLinkedAccountQuery.account,
+      },
+    ],
     responses: {
       "200": {
         description: "Terms of the upgrade.",
         schema: billingDreamerUpgradePreviewSchema,
       },
       "400": {
-        description: "The Dreamer plan is not available.",
+        description: "Malformed query, or the Dreamer plan is not available.",
         schema: billingDreamerUpgradeErrorSchema,
       },
       "401": unauthorized,
       "403": {
-        description: "Account cannot perform billing side effects.",
+        description: "Account cannot perform billing side effects. The iPhone app is refused (billing_checkout_unavailable_in_app) while `IOS_WEB_CHECKOUT_ENABLED` is off.",
         schema: billingDreamerUpgradeErrorSchema,
       },
       "409": {
         description:
-          "Not upgradable here: the portal handles it (billing_upgrade_use_portal), the plan is not Pro (billing_upgrade_not_pro), or there is no active, renewing, single-item subscription (billing_upgrade_unavailable).",
+          "The billing link was made for another account (billing_account_mismatch). Not upgradable here: the portal handles it (billing_upgrade_use_portal), the plan is not Pro (billing_upgrade_not_pro), or there is no active, renewing, single-item subscription (billing_upgrade_unavailable).",
         schema: billingDreamerUpgradeErrorSchema,
       },
       "502": {
@@ -1047,12 +1070,12 @@ export const operations: readonly OperationDescriptor[] = [
         schema: billingDreamerUpgradeErrorSchema,
       },
       "403": {
-        description: "Account cannot perform billing side effects.",
+        description: "Account cannot perform billing side effects. The iPhone app is refused (billing_checkout_unavailable_in_app) while `IOS_WEB_CHECKOUT_ENABLED` is off.",
         schema: billingDreamerUpgradeErrorSchema,
       },
       "409": {
         description:
-          "Not upgradable here (the same codes as the preview), the subscription or its prices no longer match the confirmed terms or the preview is too old (billing_upgrade_terms_changed; preview again), or the same attempt is still in flight at Stripe (billing_upgrade_in_progress).",
+          "The billing link was made for another account (billing_account_mismatch). Not upgradable here (the same codes as the preview), the subscription or its prices no longer match the confirmed terms or the preview is too old (billing_upgrade_terms_changed; preview again), or the same attempt is still in flight at Stripe (billing_upgrade_in_progress).",
         schema: billingDreamerUpgradeErrorSchema,
       },
       "502": {
