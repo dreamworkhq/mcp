@@ -245,6 +245,11 @@ interface ActionDefinitionFields<
    * and a held approval for the rest of that turn.
    */
   carriesThirdPartyMail?: true;
+  /**
+   * The result carries other text a stranger wrote: a posting, a company
+   * profile or a form question, or a piece of recruiter mail in a wider read.
+   */
+  carriesThirdPartyText?: "listing" | "mail";
   anchor?: Anchor;
   invalidates: ReadonlyArray<InvalidationKey>;
   event: AssistantEventName;

@@ -150,6 +150,7 @@ export const researchActions = [
     kind: "data",
     messaging: { mode: "allow" },
     risk: "read",
+    carriesThirdPartyText: "listing",
     title: "Read a company profile",
     description:
       "Read what Dreamwork's own job data says about one employer: what it does, size, industry, whether its hiring is growing or contracting (open roles, roles opened and closed in the last 30 days), the functions and places it hires for most, its remote mix, posted pay range, common tech, and a few of its open roles. Take a name or a domain. A name must match one employer exactly; when several share it the call fails and names their domains, so ask which one they mean and call again with that domain. Use it when the person asks about a company, before an interview, or to judge a role's employer. These are hiring facts from postings, not news: say so when the person asks about funding, layoffs at the company, or culture, and do not fill that in from memory as if current. For market-wide context use get_market_pulse.",
@@ -199,6 +200,7 @@ export const researchActions = [
     kind: "data",
     messaging: { mode: "allow" },
     risk: "read",
+    carriesThirdPartyText: "listing",
     title: "Analyze fit for a role",
     description:
       "Compare the person's resume with what one role asks for, on six axes scored 1-10 (experience depth, impact, skillset, domain, leadership, trajectory), with the axes where they are strong and where the role asks for more. The role has to be on their board: a listing they have not saved answers that it is not saved, and a link they pasted is imported with import_job first, which adds it to their board, so ask before doing that. The first analysis of a role takes a few seconds; `pending` means ask again. Explain gaps as what to address in the application or interview, never as a reason they cannot apply.",
@@ -226,6 +228,7 @@ export const researchActions = [
     kind: "data",
     messaging: { mode: "allow" },
     risk: "read",
+    carriesThirdPartyText: "listing",
     title: "Prepare for an interview",
     description:
       "Gather what you need to prep the person for an interview for one role: the role's description, the fit analysis (when the role is on their board) and the employer's profile. You then write the prep yourself from it: the five or so questions this role's description makes likely, a gap from the fit analysis they should be ready to answer and how, one or two specifics about the employer worth bringing up, and two questions for them to ask. Ground every question in the description or the fit result, never in generic interview lists. When `fit` or `company` is `failed`, say that part could not be read rather than that none exists; when `company` is `ambiguous`, leave the employer out rather than guess. Offer it when a recruiter wants to book time or the role's status is Interviewing.",

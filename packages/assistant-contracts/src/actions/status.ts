@@ -111,6 +111,7 @@ export const statusActions = [
     id: "get_application_status",
     kind: "data",
     risk: "read",
+    carriesThirdPartyText: "mail",
     title: "Read what happened to one application",
     description:
       "Read what actually happened to one application: a timeline of events plus the three facts the product may claim — submitted, confirmed by the employer, replied to. Each is a separate check against a separate record, and `truth.coverage` says how far the read could see: it covers mail sent to the person's Dreamwork application address, so mail an employer sent anywhere else is unknown, never a no, and an answer asserting \"nothing came back\" has to say so without suggesting they connect an inbox. Takes an application id, or a board card's `matchId`, which it resolves. It is the only action that can assert an outcome: the board's column cannot. `status` `awaiting_confirmation` or `unconfirmed` means the submission may already have reached the employer, and `already_applied` means an earlier application to the role went in and this attempt sent nothing new; for all three `safeToRetry` is false, so never say it did not go through and never offer to apply again.",

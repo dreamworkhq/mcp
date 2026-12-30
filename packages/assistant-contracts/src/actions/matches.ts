@@ -282,6 +282,7 @@ export const matchesActions = [
     id: "get_job",
     kind: "data",
     risk: "read",
+    carriesThirdPartyText: "listing",
     title: "Read one role",
     description:
       "Read one role in full: title, company, location and remote terms, salary band, posted date, the description text, this person's match score, and whether the role is saved, in which board column, with an application and materials. The job's `url` is its page on Dreamwork — give the person that link; `sourceUrl` is the employer's direct posting, for when they ask for it. Take the id from the situation's `job`, a visible card, or `list_matches`; a saved role and a corpus listing are both accepted. Use it before saying anything specific about a role and before applying. `whyItMatches` is usually empty here — the matcher records its reasons on the feed, so quote those from `list_matches` rather than inventing any.",
