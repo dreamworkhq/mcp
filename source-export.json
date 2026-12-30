@@ -1,6 +1,6 @@
 {
   "version": "1.12.1",
-  "sourceCommit": "4d5d57d58b0c63bf309dfe70bc09a1a2815d34b9",
+  "sourceCommit": "4ae95688f231481d14be292763b8ce79abbabd8a",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -111,6 +111,7 @@
     "packages/assistant-contracts/src/actions/status.ts",
     "packages/assistant-contracts/src/actions/view.ts",
     "packages/assistant-contracts/src/browser.ts",
+    "packages/assistant-contracts/src/channel.ts",
     "packages/assistant-contracts/src/destinations.ts",
     "packages/assistant-contracts/src/envelope.ts",
     "packages/assistant-contracts/src/events.ts",
