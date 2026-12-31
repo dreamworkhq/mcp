@@ -26,6 +26,16 @@ export const userTimezoneResponseSchema = responseComponent(
   { id: "UserTimezoneResponse", description: "The saved account time zone." },
 );
 
+export const signOutAllRequestSchema = requestComponent(
+  z.strictObject({ userId: uuidString.describe("The account shown at confirmation.") }),
+  { id: "SignOutAllRequest", description: "Prevent signing out a different account after a switch." },
+);
+
+export const signOutAllRefusalSchema = responseComponent(
+  z.object({ error: z.string(), code: z.literal("recent_sign_in_required").optional() }),
+  { id: "SignOutAllRefusal", description: "Offer local logout only when the account matches and needs a fresh sign-in." },
+);
+
 export const PUSH_ENVIRONMENTS = ["sandbox", "production"] as const;
 export type PushEnvironment = (typeof PUSH_ENVIRONMENTS)[number];
 
