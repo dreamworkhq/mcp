@@ -470,6 +470,17 @@ export type {
   AiTrafficTopPage,
   AiTrafficWeeklySeries,
 } from "./admin-ai-traffic.js";
+export type {
+  WarehouseFailure,
+  WarehouseUnavailable,
+} from "./admin-warehouse.js";
+export type {
+  AdminMcpUsage,
+  AdminMcpUsageData,
+  McpUsageDay,
+  McpUsagePeriodDays,
+  McpUsageRank,
+} from "./admin-mcp-usage.js";
 export {
   adminClearStickyProxyHostResponseSchema,
   adminProxyEgressResponseSchema,
