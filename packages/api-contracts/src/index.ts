@@ -481,6 +481,13 @@ export type {
   McpUsagePeriodDays,
   McpUsageRank,
 } from "./admin-mcp-usage.js";
+export type {
+  AdminLogPage,
+  AdminLogRow,
+  AdminLogSearch,
+  AdminLogSearchQuery,
+  LogSeverity,
+} from "./admin-logs.js";
 export {
   adminClearStickyProxyHostResponseSchema,
   adminProxyEgressResponseSchema,

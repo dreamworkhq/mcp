@@ -1,6 +1,6 @@
 {
   "version": "1.12.1",
-  "sourceCommit": "35b8a71b9d9fb17a3fb9f8c935b77000855aa9e3",
+  "sourceCommit": "8a6d2673d25aec5c05086e80d249c74c4aa2f416",
   "managedFiles": [
     ".cursor-plugin/plugin.json",
     ".github/workflows/ci.yml",
@@ -56,6 +56,7 @@
     "package.json",
     "packages/api-contracts/package.json",
     "packages/api-contracts/src/admin-ai-traffic.ts",
+    "packages/api-contracts/src/admin-logs.ts",
     "packages/api-contracts/src/admin-mcp-usage.ts",
     "packages/api-contracts/src/admin-proxy-egress.ts",
     "packages/api-contracts/src/admin-scorecard.ts",
