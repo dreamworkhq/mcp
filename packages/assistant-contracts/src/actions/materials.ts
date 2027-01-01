@@ -78,7 +78,7 @@ export type DiffSummary = z.infer<typeof diffSummarySchema>;
  * above the API's would let the brain send an instruction that validates here
  * and 400s at the route.
  */
-const REFINE_INSTRUCTION_MAX_CHARS = 600;
+const REFINE_INSTRUCTION_MAX_CHARS = 2000;
 
 /**
  * How long an edit to the materials can be put back through its receipt.

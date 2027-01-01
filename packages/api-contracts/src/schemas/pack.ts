@@ -73,7 +73,7 @@ export const refineScopeSchema = z.discriminatedUnion("kind", [
 
 export const refinePackRequestSchema = z.object({
   asset: z.enum(["coverLetter", "resume", "answers"]),
-  instruction: z.string().max(600).optional(),
+  instruction: z.string().max(2000).optional(),
   mode: z.enum(["revise", "fresh"]).default("revise"),
   scope: refineScopeSchema.optional(),
 });

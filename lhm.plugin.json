@@ -551,7 +551,7 @@
           "instruction": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 600
+            "maxLength": 2000
           },
           "choices": {
             "description": "For a question with fixed choices: the exact option the person chose. When the question takes several, send the complete list that must remain, because it replaces the stored one. `Yes` or `No` for a yes/no question. Omit for a written answer.",
@@ -597,7 +597,7 @@
           "instruction": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 600,
+            "maxLength": 2000,
             "description": "What to change, in the person's words."
           },
           "scope": {
@@ -706,7 +706,7 @@
           "instruction": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 600
+            "maxLength": 2000
           },
           "scope": {
             "oneOf": [
