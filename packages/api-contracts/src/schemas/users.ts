@@ -464,6 +464,7 @@ export const communicationPreferencesResponseSchema = responseComponent(z.object
   smsPaused: z.boolean().describe("Whether proactive Dream texts are currently paused or snoozed without removing the bound contact."),
   smsPausedUntil: isoDateTime.nullable().describe("ISO timestamp when an active snooze automatically expires, or null."),
   smsCadence: z.enum(["normal", "daily_1", "high_only_90"]).describe("Proactive fresh-match text cadence preference."),
+  smsWithPush: z.boolean().describe("Whether this person is texted about employer mail and questions that an iPhone notification already told them about. Off unless they turned it on."),
   smsEligible: z.boolean(),
   smsFreeWeekEndsAt: isoDateTime.nullable().describe("When the free week that is the only thing letting this account text ends. Still set during the three days after it, when Dream answers texts but sends no new matches; null for an account with a plan or with no free week."),
   smsChannelEnabled: z.boolean().describe("Whether the text channel is open to this account for opt-in: the deployment's kill switch and its rollout cohort."),
@@ -533,13 +534,15 @@ export const smsPreferencesUpdateRequestSchema = requestComponent(z.strictObject
   paused: z.boolean().optional(),
   pausedUntil: isoDateTime.nullable().optional(),
   cadence: z.enum(["normal", "daily_1", "high_only_90"]).optional(),
-}).refine((value) => Object.keys(value).length > 0, "Specify paused, pausedUntil, or cadence"), { id: "SmsPreferencesUpdateRequest", description: "Non-destructive pause/snooze and cadence preferences for an already-bound SMS/iMessage handle." });
+  withPush: z.boolean().optional().describe("Text employer mail and questions even when an iPhone notification already told the person."),
+}).refine((value) => Object.keys(value).length > 0, "Specify paused, pausedUntil, cadence, or withPush"), { id: "SmsPreferencesUpdateRequest", description: "Pause or snooze, cadence, and texts beside iPhone notifications, for an already-bound SMS/iMessage handle." });
 
 export const smsPreferencesResponseSchema = responseComponent(z.object({
   paused: z.boolean(),
   pausedUntil: isoDateTime.nullable(),
   cadence: z.enum(["normal", "daily_1", "high_only_90"]),
-}), { id: "SmsPreferencesResponse", description: "Current SMS/iMessage pause/snooze and cadence settings." });
+  withPush: z.boolean(),
+}), { id: "SmsPreferencesResponse", description: "Current SMS/iMessage pause or snooze, cadence, and texts beside iPhone notifications." });
 
 export const publicSmsOnboardingStatusResponseSchema = responseComponent(z.object({
   valid: z.boolean(),

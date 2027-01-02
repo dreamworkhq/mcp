@@ -3821,12 +3821,12 @@ export const operations: readonly OperationDescriptor[] = [
     fastifyPath: "/users/me/sms/preferences",
     summary: "Pause, snooze, or adjust SMS/iMessage cadence",
     description:
-      "Updates pause/snooze state or fresh-match cadence for a bound SMS/iMessage handle without removing the bound contact or touching profile phone fields.",
+      "Updates pause/snooze state, fresh-match cadence, or texts beside iPhone notifications for a bound SMS/iMessage handle without removing the bound contact or touching profile phone fields.",
     tags: ["users"],
     auth: "user-session",
     contractMaturity: "handler-verified",
     requestBody: {
-      description: "Pause toggle, optional future snooze timestamp, or cadence choice.",
+      description: "Pause toggle, optional future snooze timestamp, cadence choice, or texts beside iPhone notifications.",
       contentType: "application/json",
       required: true,
       schema: smsPreferencesUpdateRequestSchema,
